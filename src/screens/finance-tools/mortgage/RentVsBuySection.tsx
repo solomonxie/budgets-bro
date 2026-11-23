@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { ResultRow } from '../../../components/ui/ResultRow';
 import { AssumptionNote } from '../CalcScreen';
 import { useCalcField } from '../useCalcField';
+import { RentVsBuyChart } from './RentVsBuyChart';
 import { SliderField, steps } from './SliderField';
 import { Section, text } from './parts';
 import type { PlanInputs } from './planInputs';
@@ -100,6 +101,11 @@ export function RentVsBuySection({
     appreciation.bps,
     investReturn.bps,
   ]);
+  // Day one for the buyer: the sale price after selling costs, less the loan.
+  const buyStartCents = Math.round(
+    (homeValueCents * (10000 - SELLING_COST_BPS)) / 10000 -
+      Math.max(0, homeValueCents - r.downCents),
+  );
   // Year one's average: the first month alone overstates it slightly.
   const interestCents = useMemo(() => {
     const year = r.schedule.slice(0, 12);
@@ -192,6 +198,13 @@ export function RentVsBuySection({
               amount: formatMoney(Math.round(interestCents)),
             })}
             tone={vsRent.tone}
+          />
+          <RentVsBuyChart
+            rows={result.rows}
+            buyStartCents={buyStartCents}
+            rentStartCents={result.upfrontCents}
+            breakEvenYear={result.breakEvenYear}
+            inflationBps={inflation.bps}
           />
           <Text style={text.subheading}>{t('mortgagePlan.rentAfter')}</Text>
           {MILESTONES.map((years) => {

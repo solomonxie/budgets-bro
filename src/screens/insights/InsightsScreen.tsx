@@ -24,6 +24,7 @@ import {
   formatMonthLabel,
   formatMonthShort,
 } from '../../domain/month';
+import { DisclosureChevron } from '../../components/ui/DisclosureChevron';
 import { formatMoney, formatMoneyCompact } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
@@ -83,6 +84,7 @@ export function InsightsScreen() {
   const [hiddenCategoryIds, setHiddenCategoryIds] = useState<Set<number>>(
     new Set(),
   );
+  const [othersOpen, setOthersOpen] = useState(false);
   const [scrubIndex, setScrubIndex] = useState<number | null>(null);
   const trendScrollRef = useRef<ScrollView>(null);
 
@@ -278,31 +280,70 @@ export function InsightsScreen() {
 
       <View style={styles.card}>
         <Text style={styles.label}>{t('insights.topCategories')}</Text>
-        {segments.map((seg, i) => (
-          <Pressable
-            key={seg.categoryId}
-            style={styles.legendRow}
-            onPress={() => openCategoryTransactions(seg.categoryId)}
-          >
-            <View style={styles.legendLeft}>
-              <View
-                style={[
-                  styles.colorDot,
-                  {
-                    backgroundColor: i < TOP_N ? SERIES_COLORS[i] : OTHER_COLOR,
-                  },
-                ]}
-              />
-              <Text style={styles.legendName}>
-                {seg.icon ? `${seg.icon} ` : ''}
-                {seg.name}
-              </Text>
+        {segments.map((seg, i) => {
+          const isOthers = seg.categoryId === -1;
+          return (
+            <View key={seg.categoryId}>
+              <Pressable
+                style={styles.legendRow}
+                onPress={() =>
+                  isOthers
+                    ? setOthersOpen((open) => !open)
+                    : openCategoryTransactions(seg.categoryId)
+                }
+              >
+                <View style={styles.legendLeft}>
+                  <View
+                    style={[
+                      styles.colorDot,
+                      {
+                        backgroundColor:
+                          i < TOP_N ? SERIES_COLORS[i] : OTHER_COLOR,
+                      },
+                    ]}
+                  />
+                  <Text style={styles.legendName}>
+                    {seg.icon ? `${seg.icon} ` : ''}
+                    {seg.name}
+                  </Text>
+                  {isOthers ? (
+                    <DisclosureChevron expanded={othersOpen} size={14} />
+                  ) : null}
+                </View>
+                <Text style={styles.legendValue}>
+                  {formatMoney(seg.spentCents)}
+                </Text>
+              </Pressable>
+              {isOthers && othersOpen ? (
+                <>
+                  {other.map((c) => (
+                    <Pressable
+                      key={c.categoryId}
+                      style={[styles.legendRow, styles.legendSubRow]}
+                      onPress={() => openCategoryTransactions(c.categoryId)}
+                    >
+                      <Text style={styles.legendSubName} numberOfLines={1}>
+                        {c.icon ? `${c.icon} ` : ''}
+                        {c.name}
+                      </Text>
+                      <Text style={styles.legendSubValue}>
+                        {formatMoney(c.spentCents)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  <Pressable
+                    style={[styles.legendRow, styles.legendSubRow]}
+                    onPress={() => openCategoryTransactions(-1)}
+                  >
+                    <Text style={styles.legendSeeAll}>
+                      {t('insights.othersTransactions')}
+                    </Text>
+                  </Pressable>
+                </>
+              ) : null}
             </View>
-            <Text style={styles.legendValue}>
-              {formatMoney(seg.spentCents)}
-            </Text>
-          </Pressable>
-        ))}
+          );
+        })}
         {segments.length === 0 ? (
           <Text style={styles.empty}>{t('insights.noSpending')}</Text>
         ) : null}
@@ -538,6 +579,10 @@ const styles = StyleSheet.create({
   colorDot: { width: 9, height: 9, borderRadius: 999 },
   legendName: { fontSize: 14, color: colors.text },
   legendValue: { fontSize: 14, fontWeight: '700', color: colors.text },
+  legendSubRow: { paddingLeft: 17 },
+  legendSubName: { flex: 1, fontSize: 13, color: colors.textMuted },
+  legendSubValue: { fontSize: 13, color: colors.textMuted },
+  legendSeeAll: { fontSize: 13, color: colors.accent },
   empty: { color: colors.textMuted, fontSize: 13 },
   trendChartRow: { flexDirection: 'row' },
   yAxis: { position: 'relative' },

@@ -1060,6 +1060,7 @@ export const zh: Record<keyof typeof en, string> = {
   'insights.topCategories': '主要分类',
   'insights.noSpending': '本月暂无支出记录。',
   'insights.categoryTrends': '分类趋势',
+  'insights.othersTransactions': '查看这些交易',
   'insights.trendHint':
     '全部时间——拖动滚动，点按图标可隐藏或显示该分类。虚线是你的 12 个月平均。',
   'insights.notEnoughHistory': '历史数据不足。',

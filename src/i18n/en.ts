@@ -1083,6 +1083,7 @@ export const en = {
   'insights.topCategories': 'Top Categories',
   'insights.noSpending': 'No spending recorded this month.',
   'insights.categoryTrends': 'Category Trends',
+  'insights.othersTransactions': 'See these transactions',
   'insights.trendHint':
     'All time — drag to scroll, tap an icon to hide or show that category. The dashed line is your 12-month average.',
   'insights.notEnoughHistory': 'Not enough history yet.',

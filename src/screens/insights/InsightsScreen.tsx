@@ -160,8 +160,23 @@ export function InsightsScreen() {
         values,
       };
     });
+    // Everything past the top few still counts toward each month's total.
+    const shown = new Set(topCategoryIds);
+    const othersValues = trendMonths.map((m) =>
+      trendPoints
+        .filter((p) => p.month === m && !shown.has(p.categoryId))
+        .reduce((sum, p) => sum + p.spentCents, 0),
+    );
+    if (othersValues.some((v) => v > 0))
+      series.push({
+        categoryId: -1,
+        name: t('transactions.allOthers'),
+        icon: null,
+        color: OTHER_COLOR,
+        values: othersValues,
+      });
     return { series };
-  }, [trendPoints, trendMonths]);
+  }, [trendPoints, trendMonths, t]);
 
   const visibleSeries = trend.series.filter(
     (s) => !hiddenCategoryIds.has(s.categoryId),

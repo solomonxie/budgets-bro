@@ -10,11 +10,21 @@ interface TakeFromSheetProps {
   cents: number;
   // Every other category with at least `cents` available, richest first.
   sources: CategoryBudgetItem[];
+  // Unassigned cash on hand; offered as a source when it covers `cents`.
+  unassignedCents: number;
+  onPickUnassigned: () => void;
   onPick: (source: CategoryBudgetItem) => void;
   onClose: () => void;
 }
 
-export function TakeFromSheet({ cents, sources, onPick, onClose }: TakeFromSheetProps) {
+export function TakeFromSheet({
+  cents,
+  sources,
+  unassignedCents,
+  onPickUnassigned,
+  onPick,
+  onClose,
+}: TakeFromSheetProps) {
   const t = useT();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -22,6 +32,19 @@ export function TakeFromSheet({ cents, sources, onPick, onClose }: TakeFromSheet
         title={t('budget.takeFromTitle', { amount: formatMoneyExact(cents) })}
         onClose={onClose}
       >
+        {unassignedCents >= cents ? (
+          <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            onPress={onPickUnassigned}
+          >
+            <Text style={styles.name} numberOfLines={1}>
+              {t('budget.breakdownUnassigned')}
+            </Text>
+            <Text style={styles.available}>
+              {formatMoneyExact(unassignedCents)}
+            </Text>
+          </Pressable>
+        ) : null}
         {sources.map((s) => (
           <Pressable
             key={s.category.id}
@@ -35,7 +58,7 @@ export function TakeFromSheet({ cents, sources, onPick, onClose }: TakeFromSheet
             <Text style={styles.available}>{formatMoneyExact(s.balanceCents)}</Text>
           </Pressable>
         ))}
-        {sources.length === 0 ? (
+        {sources.length === 0 && unassignedCents < cents ? (
           <Text style={styles.empty}>
             {t('budget.takeFromNone', { amount: formatMoneyExact(cents) })}
           </Text>

@@ -175,6 +175,14 @@ export function BudgetScreen() {
     await moveAssigned(source.category.id, target.category.id, cents);
   };
 
+  const pickTakeFromUnassigned = () => {
+    if (!takeFrom) return;
+    const { target, cents } = takeFrom;
+    setTakeFrom(null);
+    setEditingItem(null);
+    setAssigned(target.category.id, target.assignedThisMonthCents + cents);
+  };
+
   // Moving, renaming and deleting a category are things you do to the
   // category, not to its money — they live behind the panel's "⋯" rather
   // than beside the controls for assigning.
@@ -636,6 +644,8 @@ export function BudgetScreen() {
         <TakeFromSheet
           cents={takeFrom.cents}
           sources={takeFromSources(takeFrom.target, takeFrom.cents)}
+          unassignedCents={unassignedCents}
+          onPickUnassigned={pickTakeFromUnassigned}
           onPick={pickTakeFrom}
           onClose={() => setTakeFrom(null)}
         />

@@ -163,3 +163,21 @@ export function formatAmountExpression(
     ? `${sum} = ${formatCents(amountCents(expr, scale), symbol, scale)}`
     : sum;
 }
+
+// The page's two-line amount: the running total big, the sum behind it small
+// and symbol-free ("35.05 + 19.03"). `sub` is empty until an operator exists.
+export function formatAmountParts(
+  expr: AmountExpression,
+  symbol = '$',
+  scale: AmountScale = 1,
+): { total: string; sub: string } {
+  if (expr.leftCents == null || expr.operator == null)
+    return { total: formatAmountExpression(expr, symbol, scale), sub: '' };
+  const right = expr.digits
+    ? formatCents(digitsToCents(expr.digits, scale), '', scale)
+    : '';
+  return {
+    total: formatCents(amountCents(expr, scale), symbol, scale),
+    sub: `${formatCents(expr.leftCents, '', scale)} ${expr.operator} ${right}`.trimEnd(),
+  };
+}

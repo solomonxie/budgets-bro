@@ -59,6 +59,7 @@ import {
   amountFromCents,
   isEmptyAmount,
   formatAmountExpression,
+  formatAmountParts,
 } from '../../domain/amountExpression';
 import {
   formatPurchaseItems,
@@ -123,7 +124,7 @@ function AddTransactionForm() {
   // cents, plus one pending arithmetic operation. No TextInput behind the
   // number at all (see domain/amountExpression).
   const [amount, setAmount] = useState<AmountExpression>(EMPTY_AMOUNT);
-  const amountDisplay = formatAmountExpression(amount, '$', 1, true);
+  const { total: amountDisplay, sub: amountSub } = formatAmountParts(amount);
   const [direction, setDirection] = useState<'out' | 'in'>('out');
   const [payee, setPayee] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
@@ -718,6 +719,7 @@ function AddTransactionForm() {
             <BlinkingCaret style={styles.amountCaret} resetKey={amount} />
           ) : null}
         </Pressable>
+        {amountSub ? <Text style={styles.amountSub}>{amountSub}</Text> : null}
         {/* Right most of the time, so a line under the amount it moves
             rather than a field competing with the ones that change. */}
         <View style={[styles.accountLink, canRepeat && styles.accountRow]}>
@@ -1133,6 +1135,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   amountPlaceholder: { color: colors.textMuted },
+  amountSub: {
+    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
   amountRow: {
     flexDirection: 'row',
     justifyContent: 'center',

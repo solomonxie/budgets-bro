@@ -63,6 +63,7 @@ import type {
   AccountsStackParamList,
   RootStackParamList,
 } from '../../navigation/types';
+import { searchInputProps } from '../../components/ui/searchInputProps';
 
 // Nothing at all for a row that doesn't take a category — a savings
 // withdrawal or a transfer isn't "Uncategorized", it's simply not the kind
@@ -713,8 +714,7 @@ export function AccountDetailScreen() {
                   onChangeText={setQuery}
                   placeholderTextColor={colors.textMuted}
                   keyboardAppearance="dark"
-                  clearButtonMode="while-editing"
-                  autoCorrect={false}
+                  {...searchInputProps}
                 />
               </View>
             ) : null}

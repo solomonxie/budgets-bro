@@ -35,6 +35,7 @@ import type {
   RootStackParamList,
   TransactionsFilterParams,
 } from '../../navigation/types';
+import { searchInputProps } from '../../components/ui/searchInputProps';
 
 type Route = RouteProp<
   { Transactions: TransactionsFilterParams },
@@ -213,6 +214,7 @@ export function TransactionsScreen() {
           onChangeText={setQuery}
           placeholderTextColor={colors.textMuted}
           keyboardAppearance="dark"
+          {...searchInputProps}
         />
         <Pressable onPress={() => (selectMode ? exit() : setSelectMode(true))}>
           <Text style={styles.selectLink}>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Keyboard,
@@ -17,6 +17,7 @@ import { ExpandedPanel, useExpandingField } from './ExpandingField';
 import { useT } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { searchInputProps } from './searchInputProps';
 
 interface Option {
   id: number;
@@ -133,6 +134,18 @@ export function SearchableDropdownField({
   // (e.g. the Spend form's amount field) the instant this Modal closes,
   // popping its keyboard back up regardless of what was actually picked.
   const [focusSearch, setFocusSearch] = useState(autoFocusSearch);
+  const wasExpanded = useRef(false);
+  const expanded = inline?.expanded ?? false;
+  useEffect(() => {
+    if (!inline) return;
+    if (wasExpanded.current && !expanded) {
+      setQuery('');
+      Keyboard.dismiss();
+    }
+    wasExpanded.current = expanded;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expanded]);
+
   const openPicker = (focus = autoFocusSearch) => {
     Keyboard.dismiss();
     setFocusSearch(focus);
@@ -163,27 +176,26 @@ export function SearchableDropdownField({
   const hasExactMatch = options.some((o) => o.label.toLowerCase() === q);
 
   const searchBox = (
-    <TextInput
-      style={[styles.search, inline && row && styles.searchInline]}
-      placeholder={searchPlaceholder}
-      placeholderTextColor={colors.textMuted}
-      keyboardAppearance="dark"
-      value={query}
-      onChangeText={setQuery}
-      autoFocus={focusSearch}
-      returnKeyType="done"
-      onSubmitEditing={() => {
-        if (shown[0]) onSelect(shown[0]);
-        else if (typed) onUseText(typed);
-        else return;
-        close();
-      }}
-      autoCorrect={false}
-      autoComplete="off"
-      spellCheck={false}
-      textContentType="none"
-      importantForAutofill="no"
-    />
+    <View style={[styles.searchWrap, inline && row && styles.searchWrapInline]}>
+      <Text style={styles.searchIcon}>⌕</Text>
+      <TextInput
+        style={styles.searchInput}
+        placeholder={searchPlaceholder}
+        placeholderTextColor={colors.textMuted}
+        keyboardAppearance="dark"
+        value={query}
+        onChangeText={setQuery}
+        autoFocus={focusSearch}
+        returnKeyType="done"
+        onSubmitEditing={() => {
+          if (shown[0]) onSelect(shown[0]);
+          else if (typed) onUseText(typed);
+          else return;
+          close();
+        }}
+        {...searchInputProps}
+      />
+    </View>
   );
 
   const optionRows = (
@@ -358,32 +370,25 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginHorizontal: spacing.sm,
   },
-  search: {
-    borderWidth: 1,
-    borderColor: 'transparent',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: colors.text,
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 10,
+    paddingHorizontal: 12,
     backgroundColor: colors.surface,
     marginTop: spacing.sm,
     marginBottom: spacing.xs,
   },
-  // Unfolded in place *inside a FieldCard* the box is a row of that card,
-  // not a box inside it: full width, square, its text on the same left edge
-  // as the label above it. Only there — a field standing on its own (the
-  // payee manager in Settings, the review page's cards) has no card edge to
-  // run to, so full-bleed just overhangs its section and cuts its own
-  // corners off. Those keep the bordered box.
-  searchInline: {
-    borderWidth: 0,
-    borderRadius: 0,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-    marginTop: 0,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.md,
+  searchWrapInline: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.xs,
+  },
+  searchIcon: { fontSize: 18, color: colors.textMuted, marginRight: 8 },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: colors.text,
   },
   list: { flex: 1, marginTop: spacing.xs },
   option: {

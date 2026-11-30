@@ -30,6 +30,7 @@ import type { AmountExpression } from '../../domain/amountExpression';
 import { useT } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { searchInputProps } from '../../components/ui/searchInputProps';
 
 // Whole units throughout: cents on a converted figure are noise.
 const SCALE = 100;
@@ -259,7 +260,7 @@ export function ExchangeInsightsScreen() {
               keyboardAppearance="dark"
               value={query}
               onChangeText={setQuery}
-              autoCorrect={false}
+              {...searchInputProps}
               autoCapitalize="none"
               returnKeyType="done"
               onSubmitEditing={() => {

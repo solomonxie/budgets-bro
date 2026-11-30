@@ -24,6 +24,7 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import type { Payee } from '../../domain/types';
 import type { RootStackParamList } from '../../navigation/types';
+import { searchInputProps } from '../../components/ui/searchInputProps';
 
 const MAX_ROWS = 30;
 // The last keyboard height seen; a guess until the first open.
@@ -174,12 +175,8 @@ export function QuickPayeeScreen() {
           returnKeyType="done"
           submitBehavior="submit"
           autoFocus
-          autoCorrect={false}
           autoCapitalize="words"
-          autoComplete="off"
-          spellCheck={false}
-          textContentType="none"
-          clearButtonMode="while-editing"
+          {...searchInputProps}
         />
         <ScrollView
           style={styles.list}

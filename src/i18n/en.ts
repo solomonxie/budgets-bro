@@ -365,7 +365,7 @@ export const en = {
   'settings.demoMode': 'Demo Mode',
   'settings.spendHeading': 'Spending',
   'settings.payeeFirst': 'Pick payee first',
-  'settings.payeeFirstHint': 'Spend opens a payee search before the amount.',
+  'settings.payeeFirstHint': 'Entry opens a payee search before the amount.',
   'settings.demoModeHint': 'Sample household data, kept apart from yours. Backups pause while it’s on.',
   'settings.demoModeFailed': 'Couldn’t switch demo mode.',
   'settings.version': 'Version',

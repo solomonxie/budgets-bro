@@ -32,6 +32,10 @@ export type AccountsStackParamList = {
   Housing: undefined;
   HouseDetail: { houseId?: number } | undefined;
   HouseCompare: { houseIds: number[] };
+  PaymentReview: undefined;
+  TrackedPrices: undefined;
+  PayeeTrend: undefined;
+  IncomeTrend: undefined;
 };
 
 // Opened from a house: a new plan at its price.

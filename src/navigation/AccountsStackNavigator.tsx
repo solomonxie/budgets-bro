@@ -14,6 +14,9 @@ import { CostOfLivingScreen } from '../screens/insights/CostOfLivingScreen';
 import { HomesScreen } from '../screens/housing/HomesScreen';
 import { HouseDetailScreen } from '../screens/housing/HouseDetailScreen';
 import { HouseCompareScreen } from '../screens/housing/HouseCompareScreen';
+import { TrackedPricesScreen } from '../screens/insights/TrackedPricesScreen';
+import { IncomeTrendScreen, PayeeTrendScreen } from '../screens/insights/PayeeTrendScreen';
+import { PaymentReviewScreen } from '../screens/insights/PaymentReviewScreen';
 import type { AccountsStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AccountsStackParamList>();
@@ -47,6 +50,10 @@ export function AccountsStackNavigator() {
       <Stack.Screen name="Housing" component={HomesScreen} options={{ title: t('insights.housing') }} />
       <Stack.Screen name="HouseDetail" component={HouseDetailScreen} options={{ headerShown: false, presentation: 'modal' }} />
       <Stack.Screen name="HouseCompare" component={HouseCompareScreen} options={{ title: t('housing.compareGuideHeading') }} />
+      <Stack.Screen name="PaymentReview" component={PaymentReviewScreen} options={{ title: t('insights.paymentReview') }} />
+      <Stack.Screen name="TrackedPrices" component={TrackedPricesScreen} options={{ title: t('insights.trackedPrices') }} />
+      <Stack.Screen name="PayeeTrend" component={PayeeTrendScreen} options={{ title: t('insights.payeeTrend') }} />
+      <Stack.Screen name="IncomeTrend" component={IncomeTrendScreen} options={{ title: t('insights.incomeTrend') }} />
     </Stack.Navigator>
   );
 }

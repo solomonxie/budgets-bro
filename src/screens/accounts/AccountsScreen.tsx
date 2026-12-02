@@ -17,9 +17,7 @@ import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { WealthSummary } from './WealthSummary';
 import { ToolsSheet } from './ToolsSheet';
-import type { ToolScreen, ToolTarget } from './toolsCatalog';
-
-const SPEND_TOOLS: string[] = ['PaymentReview', 'TrackedPrices', 'PayeeTrend', 'IncomeTrend'];
+import type { ToolTarget } from './toolsCatalog';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { GuideSection } from '../../components/ui/GuideSection';
@@ -91,12 +89,7 @@ export function AccountsScreen() {
     setToolsOpen(false);
     if (target.screen === 'FinanceTool')
       navigation.navigate('FinanceTool', { tool: target.tool });
-    else if (SPEND_TOOLS.includes(target.screen))
-      rootNavigation.navigate('Tabs', {
-        screen: 'Insights',
-        params: { screen: target.screen, initial: false },
-      });
-    else navigation.navigate(target.screen as ToolScreen);
+    else navigation.navigate(target.screen);
   };
   const openBabySteps = useCallback(
     () => navigation.navigate('BabySteps'),

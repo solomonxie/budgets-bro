@@ -581,10 +581,7 @@ export function AccountDetailScreen() {
                   action={{
                     label: t('accountDetail.debtOpenBabySteps'),
                     onPress: () =>
-                      rootNavigation.navigate('Tabs', {
-                        screen: 'Insights',
-                        params: { screen: 'BabySteps', initial: false },
-                      }),
+                      navigation.navigate('BabySteps'),
                   }}
                 />
               </View>

@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -47,6 +48,7 @@ type Nav = NativeStackNavigationProp<AccountsStackParamList, 'AccountsList'>;
 const HERO_CHART_HEIGHT = 170;
 
 export function AccountsScreen() {
+  const { width: windowWidth } = useWindowDimensions();
   const { t, language } = useI18n();
   const navigation = useNavigation<Nav>();
   const openAddAccount = useAppStore((s) => s.openAddAccount);
@@ -201,8 +203,8 @@ export function AccountsScreen() {
       ) : (
         <View style={styles.netWorthHero}>
           <Svg
-            style={StyleSheet.absoluteFill}
-            width="100%"
+            style={styles.heroBackdrop}
+            width={windowWidth}
             height="100%"
             pointerEvents="none"
           >
@@ -477,6 +479,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
     gap: spacing.xs,
   },
+  heroBackdrop: { position: 'absolute', top: 0, bottom: 0, left: 0 },
   heroChart: { marginTop: spacing.sm },
   toolsPill: {
     backgroundColor: colors.tint,

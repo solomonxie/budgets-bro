@@ -9,7 +9,7 @@ OUT=${2:-/tmp/wealthworth-shots/sim-$LANG_CODE}
 SCHEME=WealthWorth
 BUNDLE_ID=$(sed -n 's/^APP_BUNDLE_ID *= *//p' ios/Local.xcconfig)
 DERIVED=/tmp/wealthworth-shots/sim-derived
-SHOTS="01-qbr:qbr 02-prices:prices 03-payee:payee 04-loan:loan 05-house:house 06-insights:insights 07-flow:budgets 08-settings:settings"
+SHOTS="${SHOTS:-01-qbr:qbr 02-prices:prices 03-payee:payee 04-loan:loan 05-house:house 06-insights:insights 07-flow:budgets 08-settings:settings 09-wealth:accounts 10-entry:spend}"
 NAME="WealthWorth Shots"
 
 SIM=$(xcrun simctl list devices | sed -n "s/.*$NAME (\([0-9A-F-]*\)).*/\1/p" | head -1)

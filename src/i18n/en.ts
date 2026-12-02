@@ -1094,7 +1094,7 @@ export const en = {
     'Its categories move to “Ungrouped” — they aren’t deleted.',
   'budget.deleteCategoryConfirmTitle': 'Delete "{name}"?',
   'budget.pendingApprovals': 'Scheduled transactions to approve: {count}',
-  'flow.freeToSpend': '{month} · Free to spend',
+  'flow.spentThisMonth': '{month} · Spent so far',
   'flow.ofIn': 'of {amount} in',
   'flow.day': 'day {day}',
   'flow.underPace': '{amount} under usual pace',

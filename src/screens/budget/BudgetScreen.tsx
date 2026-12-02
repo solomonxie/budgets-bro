@@ -74,7 +74,6 @@ export function BudgetScreen() {
     groups,
     itemsByGroup,
     unassignedCents,
-    breakdown,
     setAssigned,
     moveAssigned,
   } = useBudget(month);
@@ -165,7 +164,6 @@ export function BudgetScreen() {
   const groupYs = useRef(new Map<number, number>());
   const rowBoxes = useRef(new Map<number, { y: number; height: number }>());
   const viewportHeight = useRef(0);
-  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<number[]>([]);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [assigningId, setAssigningId] = useState<number | null>(null);
@@ -346,27 +344,13 @@ export function BudgetScreen() {
     >
       <FlowHeader
         month={month}
-        freeCents={unassignedCents}
+        spentCents={totalSpentCents}
         incomeCents={incomeCents}
         pace={pace}
         calendarOpen={calendarOpen}
         onToggleCalendar={toggleCalendar}
-        onPressFigure={() => setBreakdownOpen((v) => !v)}
       />
 
-      {unassignedCents < 0 ? (
-        <Pressable
-          style={[styles.slim, styles.slimNegative]}
-          onPress={() => setBreakdownOpen((v) => !v)}
-        >
-          <Text style={[styles.slimText, styles.slimNegativeText]} numberOfLines={1}>
-            {t('budget.unassignedBannerNegative', {
-              amount: formatMoney(-unassignedCents),
-            })}
-          </Text>
-          <Text style={styles.slimNegativeText}>›</Text>
-        </Pressable>
-      ) : null}
       <BackupBanner slim />
       <FlaggedBanner slim />
       {pending.length > 0 ? (
@@ -387,61 +371,6 @@ export function BudgetScreen() {
         onClose={() => setPendingModalOpen(false)}
       />
 
-      {breakdownOpen && breakdown != null ? (
-        <View style={styles.breakdownCard}>
-          <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>
-              {t('budget.breakdownCash')}
-            </Text>
-            <Text style={styles.breakdownValue}>
-              {formatMoney(breakdown.cashCents)}
-            </Text>
-          </View>
-          <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>
-              {t('budget.breakdownEnvelopes')}
-            </Text>
-            <Text style={styles.breakdownValue}>
-              {`−${formatMoney(breakdown.envelopesCents)}`}
-            </Text>
-          </View>
-          {breakdown.assignedAheadCents !== 0 ? (
-            <View style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabel}>
-                {t('budget.breakdownAhead')}
-              </Text>
-              <Text style={styles.breakdownValue}>
-                {formatMoney(breakdown.assignedAheadCents)}
-              </Text>
-            </View>
-          ) : null}
-          <View style={[styles.breakdownRow, styles.breakdownTotalRow]}>
-            <Text style={styles.breakdownTotalLabel}>
-              {t('budget.breakdownUnassigned')}
-            </Text>
-            <Text style={styles.breakdownTotalValue}>
-              {formatMoney(breakdown.unassignedCents)}
-            </Text>
-          </View>
-          <Text style={styles.breakdownNote}>{t('budget.breakdownNote')}</Text>
-          {unassignedCents !== 0 ? (
-            <Text style={styles.breakdownAdvice}>
-              {t(
-                unassignedCents > 0
-                  ? 'budget.breakdownAdvicePositive'
-                  : 'budget.breakdownAdviceNegative',
-              )}
-            </Text>
-          ) : null}
-          {breakdown.cardDebtCents > 0 ? (
-            <Text style={styles.breakdownWarning}>
-              {t('budget.breakdownCardWarning', {
-                amount: formatMoney(breakdown.cardDebtCents),
-              })}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
 
       {calendarOpen ? (
         <SpendCalendar

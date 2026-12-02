@@ -7,40 +7,37 @@ import { formatMonthName } from './flowFormat';
 
 interface FlowHeaderProps {
   month: string;
-  freeCents: number;
+  spentCents: number;
   incomeCents: number | null;
   // Only for the month in progress: today's day and the gap to usual pace.
   pace: { day: number; deltaCents: number } | null;
   calendarOpen: boolean;
   onToggleCalendar: () => void;
-  onPressFigure: () => void;
 }
 
 export function FlowHeader({
   month,
-  freeCents,
+  spentCents,
   incomeCents,
   pace,
   calendarOpen,
   onToggleCalendar,
-  onPressFigure,
 }: FlowHeaderProps) {
   const { t, language } = useI18n();
-  const negative = freeCents < 0;
   return (
     <View style={styles.top}>
-      <Pressable style={styles.left} onPress={onPressFigure}>
+      <View style={styles.left}>
         <Text style={styles.label}>
-          {t('flow.freeToSpend', {
+          {t('flow.spentThisMonth', {
             month: formatMonthName(month, localeTag(language)),
           })}
         </Text>
         <Text
-          style={[styles.big, negative && styles.bigNegative]}
+          style={styles.big}
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          {negative ? `−${formatMoney(-freeCents)}` : formatMoney(freeCents)}
+          {formatMoney(spentCents)}
         </Text>
         {incomeCents != null ? (
           <Text style={styles.sub}>
@@ -61,7 +58,7 @@ export function FlowHeader({
             ) : null}
           </Text>
         ) : null}
-      </Pressable>
+      </View>
       <Pressable style={styles.chip} onPress={onToggleCalendar} hitSlop={8}>
         <Text style={styles.chipText}>
           {`${t('flow.calendar')} ${calendarOpen ? '▴' : '▾'}`}
@@ -96,7 +93,6 @@ const styles = StyleSheet.create({
     color: colors.accent,
     lineHeight: 42,
   },
-  bigNegative: { color: colors.negative },
   sub: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
   chip: {
     borderWidth: 1,

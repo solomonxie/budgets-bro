@@ -1073,7 +1073,7 @@ export const zh: Record<keyof typeof en, string> = {
     '其下的分类将移至「未分组」——不会被删除。',
   'budget.deleteCategoryConfirmTitle': '删除「{name}」？',
   'budget.pendingApprovals': '{count} 笔定期交易待确认',
-  'flow.freeToSpend': '{month} · 可自由支配',
+  'flow.spentThisMonth': '{month} · 已花费',
   'flow.ofIn': '本月收入 {amount}',
   'flow.day': '第 {day} 天',
   'flow.underPace': '比平时少花 {amount}',

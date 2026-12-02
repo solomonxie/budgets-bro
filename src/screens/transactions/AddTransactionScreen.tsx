@@ -51,7 +51,16 @@ import { RepeatField } from '../../components/ui/RepeatField';
 import { ConflictCard } from '../../components/ui/ConflictCard';
 import { useRowConflicts } from '../../hooks/useSyncConflicts';
 import { resolveConflict } from '../../sync/conflicts';
-import { useT } from '../../i18n';
+import { localeTag, useI18n } from '../../i18n';
+import * as budgetsRepo from '../../db/repositories/budgetsRepo';
+import {
+  relativeDay,
+  signedPercent,
+  spendImpact,
+} from '../../domain/spendImpact';
+import type { SpendImpactBasis } from '../../domain/spendImpact';
+import { formatMoney } from '../../domain/money';
+import { TONE_COLORS, formatDayShort } from '../budget/flowFormat';
 import {
   AmountExpression,
   EMPTY_AMOUNT,
@@ -88,6 +97,10 @@ const DEFAULT_RULE: RecurrenceRule = {
 // The large row a panel unfolds from, plus a little air above it.
 const PANEL_ROW_ALLOWANCE = 50 + spacing.sm;
 
+function signedMoney(cents: number): string {
+  return cents < 0 ? `−${formatMoney(-cents)}` : formatMoney(cents);
+}
+
 type Nav = NativeStackNavigationProp<RootStackParamList, 'AddTransaction'>;
 type Route = RouteProp<RootStackParamList, 'AddTransaction'>;
 
@@ -107,7 +120,7 @@ export function AddTransactionScreen() {
 }
 
 function AddTransactionForm() {
-  const t = useT();
+  const { t, language } = useI18n();
   const navigation = useNavigation<Nav>();
   const params = useRoute<Route>().params;
   const editingTransactionId = params?.transactionId ?? null;
@@ -690,6 +703,157 @@ function AddTransactionForm() {
     isScheduled ? 'addTransactionModal.startDateLabel' : 'common.date',
   );
 
+  const labelOf = (c: { icon: string | null; name: string }) =>
+    c.icon ? `${c.icon} ${c.name}` : c.name;
+  const chosenCategory = categories.find((c) => c.id === categoryId);
+  const categoryLabel = chosenCategory ? labelOf(chosenCategory) : '';
+  const categoryPickable = direction === 'out' && takesCategory;
+  const loanCategory =
+    direction === 'out' &&
+    isTransfer &&
+    linkedTarget != null &&
+    isLoanLikeType(linkedTarget.type);
+  const loanCategoryLabel = (() => {
+    if (!loanCategory) return '';
+    const c = categories.find((cat) => cat.id === presetLoanCategoryId);
+    return c ? labelOf(c) : t('common.uncategorized');
+  })();
+
+  const cell = (
+    text: string,
+    placeholder: string,
+    align: 'left' | 'right',
+    onPress: (() => void) | null,
+    active = false,
+  ) => {
+    const content = (
+      <Text
+        style={[
+          styles.cellText,
+          align === 'right' && styles.cellTextRight,
+          !text && styles.cellPlaceholder,
+          active && styles.cellActive,
+        ]}
+        numberOfLines={1}
+      >
+        {text || placeholder}
+      </Text>
+    );
+    if (!onPress) return <View style={styles.cell}>{content}</View>;
+    return (
+      <Pressable
+        style={({ pressed }) => [styles.cell, pressed && styles.cellPressed]}
+        onPress={onPress}
+      >
+        {content}
+      </Pressable>
+    );
+  };
+
+  const whoWhatRow = (openPayee: (() => void) | null, payeeOpen: boolean) => (
+    <View style={styles.splitRow}>
+      {cell(
+        payee,
+        t(isLoanAccount ? 'spend.paidFromPlaceholder' : 'spend.payeePlaceholder'),
+        'left',
+        openPayee,
+        payeeOpen,
+      )}
+      {categoryPickable
+        ? cell(categoryLabel, t('common.category'), 'right', () =>
+            setCategorySignal((n) => n + 1),
+          )
+        : loanCategory
+          ? cell(loanCategoryLabel, t('common.category'), 'right', null)
+          : null}
+    </View>
+  );
+
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsShown = detailsOpen || memoConflict != null;
+  const itemCount = itemRows.filter(
+    (item) => item.key.trim() || item.value,
+  ).length;
+  const detailsParts = useMemo(() => {
+    const rel = relativeDay(date, currentDateISO());
+    const parts = [
+      {
+        text:
+          rel === 'today'
+            ? t('spend.detailsToday')
+            : rel === 'yesterday'
+              ? t('spend.detailsYesterday')
+              : formatDayShort(date, localeTag(language)),
+        filled: rel !== 'today',
+      },
+    ];
+    if (!isScheduled)
+      parts.push(
+        itemCount > 0
+          ? {
+              text:
+                itemCount === 1
+                  ? t('spend.detailsOneItem')
+                  : t('spend.detailsItemCount', { count: itemCount }),
+              filled: true,
+            }
+          : { text: t('spend.detailsItems'), filled: false },
+      );
+    parts.push(
+      memo.trim()
+        ? { text: memo.trim(), filled: true }
+        : { text: t('spend.detailsMemo'), filled: false },
+    );
+    return parts;
+  }, [date, isScheduled, itemCount, memo, t, language]);
+
+  // Fetched once per category, never per keystroke; the arrows below are
+  // recomputed in memory as the amount changes.
+  const dataVersion = useAppStore((s) => s.dataVersion);
+  const impactKey =
+    !isEditing && !isScheduled && categoryPickable && categoryId != null
+      ? `${boardId}:${categoryId}:${dataVersion}`
+      : null;
+  const impactCache = useRef(new Map<string, SpendImpactBasis>());
+  const [impactBasis, setImpactBasis] = useState<{
+    key: string;
+    basis: SpendImpactBasis;
+  } | null>(null);
+  useEffect(() => {
+    if (impactKey == null || categoryId == null) return;
+    const cached = impactCache.current.get(impactKey);
+    if (cached) {
+      setImpactBasis({ key: impactKey, basis: cached });
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const basis = await budgetsRepo.spendImpactBasis(
+        await getDb(),
+        boardId,
+        categoryId,
+      );
+      impactCache.current.set(impactKey, basis);
+      if (!cancelled) setImpactBasis({ key: impactKey, basis });
+    })().catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // categoryId and boardId are part of impactKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [impactKey]);
+  const typedCents = amountCents(amount);
+  const impact = useMemo(
+    () =>
+      impactBasis &&
+      impactBasis.key === impactKey &&
+      typedCents > 0 &&
+      date.slice(0, 7) === currentMonth()
+        ? spendImpact(impactBasis.basis, typedCents)
+        : null,
+    [impactBasis, impactKey, typedCents, date],
+  );
+
   return (
     <View style={styles.flex}>
       {/* Amount and direction stay pinned above the scroll: the pad further
@@ -821,117 +985,149 @@ function AddTransactionForm() {
           <PanelRevealContext.Provider value={revealPanel}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
               <View style={styles.form}>
-                {/* One card, one row per field — outlined boxes stacked
-                above an outlined pad was all border and no form. */}
-                <FieldCard large>
-                  {payeeReadOnly ? (
-                    <FieldRow label={t('common.payee')} value={payee} />
-                  ) : (
-                    <SearchableDropdownField
-                      compact
-                      row
-                      autoFocusSearch={false}
-                      openSignal={payeeSignal}
-                      label={t('common.payee')}
-                      valueLabel={payee}
-                      placeholder={t(
-                        isLoanAccount
-                          ? 'spend.paidFromPlaceholder'
-                          : 'spend.payeePlaceholder',
-                      )}
-                      searchPlaceholder={t('spend.payeeSearchPlaceholder')}
-                      options={payeePickerOptions}
-                      onSelect={(o) => selectPayee(o.label, o.id)}
-                      onEditOption={(o) =>
-                        setRenamingPayee({ id: o.id, name: o.label })
-                      }
-                      onUseText={isLoanAccount ? () => {} : setPayee}
-                    />
-                  )}
-                  {/* An inflow's source is its payee, so it needs no category and
-                  no second field naming where it came from. */}
-                  {direction === 'in' ? null : !takesCategory ? (
-                    isTransfer &&
-                    linkedTarget &&
-                    isLoanLikeType(linkedTarget.type) ? (
-                      // The loan's own payment category, set on the loan account
-                      // — shown, not picked (see transactionsRepo).
-                      <FieldRow
-                        label={t('common.category')}
-                        value={(() => {
-                          const c = categories.find(
-                            (cat) => cat.id === presetLoanCategoryId,
-                          );
-                          return c
-                            ? `${c.icon ? c.icon + ' ' : ''}${c.name}`
-                            : t('common.uncategorized');
-                        })()}
-                      />
-                    ) : null
-                  ) : (
-                    <DropdownField
-                      compact
-                      row
-                      label={t('common.category')}
-                      openSignal={categorySignal}
-                      valueLabel={
-                        categoryId == null
-                          ? ''
-                          : (() => {
-                              const c = categories.find(
-                                (cat) => cat.id === categoryId,
-                              );
-                              return c
-                                ? `${c.icon ? c.icon + ' ' : ''}${c.name}`
-                                : '';
-                            })()
-                      }
-                    >
-                      {(close) => (
+                {impact ? (
+                  <View style={styles.impact}>
+                    <Text style={styles.impactText} numberOfLines={2}>
+                      {impact.vsUsual ? (
                         <>
-                          <DropdownOption
-                            label={t('common.uncategorized')}
-                            selected={categoryId == null}
-                            onPress={() => {
-                              setCategoryId(null);
-                              close();
-                            }}
-                          />
-                          {groups.map((group) => {
-                            const groupCategories = categories.filter(
-                              (c) => c.groupId === group.id,
-                            );
-                            if (groupCategories.length === 0) return null;
-                            return (
-                              <View key={group.id}>
-                                <DropdownGroupLabel label={group.name} />
-                                {groupCategories.map((c) => (
-                                  <DropdownOption
-                                    key={c.id}
-                                    label={`${c.icon ? c.icon + ' ' : ''}${c.name}`}
-                                    selected={categoryId === c.id}
-                                    onPress={() => {
-                                      setCategoryId(c.id);
-                                      close();
-                                    }}
-                                  />
-                                ))}
-                              </View>
-                            );
-                          })}
+                          {`${categoryLabel} `}
+                          <Text
+                            style={[
+                              styles.impactStrong,
+                              { color: TONE_COLORS[impact.vsUsual.tone] },
+                            ]}
+                          >
+                            {t('spend.impactVsUsual', {
+                              before: signedPercent(impact.vsUsual.before),
+                              after: signedPercent(impact.vsUsual.after),
+                            })}
+                          </Text>
+                          {' · '}
                         </>
-                      )}
-                    </DropdownField>
-                  )}
-                  <DateField
-                    row
-                    label={dateLabel}
-                    value={date}
-                    onChange={setDate}
-                  />
+                      ) : null}
+                      {`${t('spend.impactFree')} `}
+                      <Text
+                        style={[
+                          styles.impactStrong,
+                          impact.freeAfterCents < 0
+                            ? styles.impactNegative
+                            : styles.impactPositive,
+                        ]}
+                      >
+                        {`${signedMoney(impact.freeBeforeCents)} → ${signedMoney(impact.freeAfterCents)}`}
+                      </Text>
+                    </Text>
+                  </View>
+                ) : null}
+                {/* One card: payee and category share a row, the rest folds
+                into one summary line until tapped. */}
+                <FieldCard large>
+                  <View>
+                    {payeeReadOnly ? (
+                      whoWhatRow(null, false)
+                    ) : (
+                      <SearchableDropdownField
+                        compact
+                        row
+                        autoFocusSearch={false}
+                        openSignal={payeeSignal}
+                        label={t('common.payee')}
+                        valueLabel={payee}
+                        searchPlaceholder={t('spend.payeeSearchPlaceholder')}
+                        options={payeePickerOptions}
+                        onSelect={(o) => selectPayee(o.label, o.id)}
+                        onEditOption={(o) =>
+                          setRenamingPayee({ id: o.id, name: o.label })
+                        }
+                        onUseText={isLoanAccount ? () => {} : setPayee}
+                        renderField={whoWhatRow}
+                      />
+                    )}
+                    {categoryPickable ? (
+                      <DropdownField
+                        compact
+                        label={t('common.category')}
+                        openSignal={categorySignal}
+                        valueLabel={categoryLabel}
+                        renderField={() => null}
+                      >
+                        {(close) => (
+                          <>
+                            <DropdownOption
+                              label={t('common.uncategorized')}
+                              selected={categoryId == null}
+                              onPress={() => {
+                                setCategoryId(null);
+                                close();
+                              }}
+                            />
+                            {groups.map((group) => {
+                              const groupCategories = categories.filter(
+                                (c) => c.groupId === group.id,
+                              );
+                              if (groupCategories.length === 0) return null;
+                              return (
+                                <View key={group.id}>
+                                  <DropdownGroupLabel label={group.name} />
+                                  {groupCategories.map((c) => (
+                                    <DropdownOption
+                                      key={c.id}
+                                      label={labelOf(c)}
+                                      selected={categoryId === c.id}
+                                      onPress={() => {
+                                        setCategoryId(c.id);
+                                        close();
+                                      }}
+                                    />
+                                  ))}
+                                </View>
+                              );
+                            })}
+                          </>
+                        )}
+                      </DropdownField>
+                    ) : null}
+                  </View>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.detailsRow,
+                      pressed && styles.cellPressed,
+                    ]}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setDetailsOpen((v) => !v);
+                    }}
+                  >
+                    <Text style={styles.detailsText} numberOfLines={1}>
+                      {detailsParts.map((part, i) => (
+                        <Text
+                          key={i}
+                          style={part.filled ? styles.detailsFilled : null}
+                        >
+                          {(i > 0 ? ' · ' : '') + part.text}
+                        </Text>
+                      ))}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.chevron,
+                        detailsShown && styles.chevronOpen,
+                      ]}
+                    >
+                      ›
+                    </Text>
+                  </Pressable>
+                  {detailsShown ? (
+                    <DateField
+                      row
+                      label={dateLabel}
+                      value={date}
+                      onChange={setDate}
+                    />
+                  ) : null}
                   {/* Only on a real row: the scheduled-transaction table has no
                   items column, so a template would drop them silently. */}
-                  {isScheduled ? null : (
+                  {detailsShown && !isScheduled ? (
                     <View ref={itemsRef}>
                       <FieldRow
                         label={t('purchaseItems.label')}
@@ -984,10 +1180,11 @@ function AddTransactionForm() {
                         </ExpandedPanel>
                       ) : null}
                     </View>
-                  )}
+                  ) : null}
                   {/* A row of the card like any other: placeholder alone until
                   there is a note, then the label above it. One line — Return
                   finishes the note rather than starting a second line. */}
+                  {detailsShown ? (
                   <View>
                     <Pressable
                       ref={memoRef}
@@ -1023,6 +1220,7 @@ function AddTransactionForm() {
                       />
                     ) : null}
                   </View>
+                  ) : null}
                 </FieldCard>
                 {isScheduled ? (
                   <>
@@ -1246,6 +1444,42 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
+  impact: {
+    backgroundColor: colors.positiveTint,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.positiveFaded,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  impactText: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  impactStrong: { fontWeight: '700' },
+  impactPositive: { color: colors.positive },
+  impactNegative: { color: colors.negative },
+  splitRow: { flexDirection: 'row', minHeight: 50 },
+  cell: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+  },
+  cellPressed: { backgroundColor: colors.border },
+  cellText: { fontSize: 16, color: colors.text },
+  cellTextRight: { textAlign: 'right' },
+  cellPlaceholder: { color: colors.textMuted },
+  cellActive: { color: colors.accent },
+  detailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 50,
+    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
+  },
+  detailsText: { flex: 1, fontSize: 16, color: colors.textMuted },
+  detailsFilled: { color: colors.text },
+  chevron: { fontSize: 22, color: colors.textMuted },
+  chevronOpen: { transform: [{ rotate: '90deg' }], color: colors.accent },
   deleteButton: {
     alignItems: 'center',
     paddingVertical: spacing.md,

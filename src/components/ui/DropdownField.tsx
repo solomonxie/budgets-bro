@@ -51,9 +51,11 @@ interface DropdownFieldProps {
   // Bump to open the picker from outside (a Next button).
   openSignal?: number;
   info?: ReactNode;
+  // Draws the field itself — see SearchableDropdownField's `renderField`.
+  renderField?: (open: () => void, expanded: boolean) => ReactNode;
 }
 
-export function DropdownField({ label, valueLabel, placeholder = 'Select…', children, compact, hideLabel, row, link, center, info, openSignal }: DropdownFieldProps) {
+export function DropdownField({ label, valueLabel, placeholder = 'Select…', children, compact, hideLabel, row, link, center, info, openSignal, renderField }: DropdownFieldProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const pendingRef = useRef<(() => void) | null>(null);
@@ -97,7 +99,9 @@ export function DropdownField({ label, valueLabel, placeholder = 'Select…', ch
 
   return (
     <View>
-      {link ? (
+      {renderField ? (
+        renderField(openPicker, inline?.expanded ?? open)
+      ) : link ? (
         <Pressable onPress={openPicker} hitSlop={8} style={center && styles.center}>
           <Text style={styles.linkText} numberOfLines={1}>
             {valueLabel || placeholder} ▾

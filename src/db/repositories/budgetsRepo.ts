@@ -14,6 +14,7 @@ import {
   unassignedCashCents,
 } from '../../domain/budgetMath';
 import type { CategoryMonthTotals } from '../../domain/budgetMath';
+import type { SpendImpactBasis } from '../../domain/spendImpact';
 import {
   ASSIGNED_THIS_MONTH,
   CUMULATIVE_ASSIGNED,
@@ -33,6 +34,7 @@ import {
   DAILY_OUTFLOW_IN_MONTH,
   CATEGORY_ACTIVITY_BY_MONTH,
   RECENT_CATEGORY_TRANSACTIONS,
+  CATEGORY_MONTH_AND_TRAILING_YEAR,
 } from '../../../databases/queries/budgets';
 
 async function sumOrZero(
@@ -494,4 +496,34 @@ export async function recentCategoryTransactions(
     amountCents: r.amount_cents,
     payeeName: r.payee_name,
   }));
+}
+
+// What Add Transaction needs to show a spend's effect: this month's spent,
+// the usual (12-month average, as averageMonthlySpentByCategory) and the
+// Flow header's free to spend.
+export async function spendImpactBasis(
+  db: SQLiteDatabase,
+  boardId: number,
+  categoryId: number,
+): Promise<SpendImpactBasis> {
+  const month = currentMonth();
+  const monthStart = `${month}-01`;
+  const [row, freeCents] = await Promise.all([
+    db.getFirstAsync<{ month_total: number | null; year_total: number | null }>(
+      CATEGORY_MONTH_AND_TRAILING_YEAR,
+      monthStart,
+      monthStart,
+      categoryId,
+      `${lastNMonths(previousMonth(month), 12)[0]}-01`,
+      `${nextMonth(month)}-01`,
+      currentDateISO(),
+      boardId,
+    ),
+    unassignedCashNow(db, boardId),
+  ]);
+  return {
+    spentCents: Math.max(0, -(row?.month_total ?? 0)),
+    usualCents: Math.round(Math.max(0, -(row?.year_total ?? 0)) / 12),
+    freeCents,
+  };
 }

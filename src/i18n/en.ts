@@ -230,7 +230,7 @@ export const en = {
   'firstRun.foundMeta': '{date} · {count} transactions',
   'firstRun.restoreSelected': 'Restore selected ({count})',
   'firstRun.title': 'Welcome to Wealth Worth',
-  'firstRun.body': 'How would you like to start? You can change your mind later in Settings.',
+  'firstRun.body': 'Net worth, loans, homes and prices, kept on this iPhone. How do you want to start? You can change it later in Settings.',
   'firstRun.tryDemo': 'Try with sample data',
   'firstRun.startEmpty': 'Start empty',
   'firstRun.restore':

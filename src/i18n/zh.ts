@@ -225,7 +225,7 @@ export const zh: Record<keyof typeof en, string> = {
   'firstRun.foundMeta': '{date} · {count} 笔交易',
   'firstRun.restoreSelected': '恢复所选（{count}）',
   'firstRun.title': '欢迎使用 Wealth Worth',
-  'firstRun.body': '想怎么开始？之后也可以在设置中更改。',
+  'firstRun.body': '净资产、贷款、房子和物价，都只存在这台 iPhone 上。想怎么开始？之后可在设置中更改。',
   'firstRun.tryDemo': '用示例数据试试',
   'firstRun.startEmpty': '从空账本开始',
   'firstRun.restore':

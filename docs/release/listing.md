@@ -120,7 +120,7 @@ Before resubmitting: App Store Connect → Apps → make sure no other app or ol
 Reply (App Review → the message → **Reply**), attach a ~90 s recording of the distinct features from a fresh "Try with sample data" launch:
 
 ```
-Hello, thank you for the review. We've resubmitted build <BUILD> with updated metadata, screenshots and first-launch flow so the app's distinct features are visible straight away. Wealth Worth is not a template or a repackaged budgeting app; it was written from scratch, by one developer, around features we have not found together in any other app on the App Store:
+Hello, thank you for the review. We've resubmitted build <BUILD> with updated metadata, screenshots and first-launch flow so the app's distinct features are visible straight away. Wealth Worth is not a template or a repackaged finance app; it was written from scratch, by one developer, around features we have not found together in any other app on the App Store:
 
 1. Quarterly Review (Insights → Quarterly Review): detects recurring payments from the user's own spending (same payee, exact amount) and asks for one decision per bill each quarter: keep, find an alternative, switch billing period, or cancel and ask for a refund. Decisions become to-dos; nothing is changed automatically.
 2. Tracked Prices (Insights → Tracked Prices): items recorded inside a purchase, with each item's price and purchase frequency over time.
@@ -148,7 +148,7 @@ If rejected again with the same reason: appeal to the App Review Board (develope
 
 App Store Connect slot **iPhone 6.9" Display** takes `1320 × 2868`. Upload that one set; App Store Connect scales it for smaller phones.
 
-Lead with what no other budgeting app shows; generic screens last (Guideline 4.3).
+Lead with net worth, loans, homes and prices; generic screens last (Guideline 4.3).
 Upload in filename order:
 
 1. `01-qbr` — Quarterly Review
@@ -204,50 +204,48 @@ App Preview video: skip for 1.0.
 Promotional Text (≤170, no price wording — Guideline 2.3.7). No other app's name anywhere in the metadata (2.3.7, and 4.3 reads it as a clone):
 
 ```
-Every quarter it lists your recurring bills to keep or cancel. It tracks what the things you buy cost, and how many months your cash would last. Offline, no account.
+Net worth, loan health, home shortlists and what the things you buy cost over time. Runway and tax insights too. On your iPhone only: no account, no server.
 ```
 
 Description:
 
 ```
-Wealth Worth is a budgeting app that doesn't stop at the budget. Every quarter it lists your recurring bills to keep or cancel. It shows which things you buy are getting more expensive, how many months your cash would last without income, and whether your loans fit your take-home pay. Everything stays on your iPhone. No account, no server, no bank login.
+Wealth Worth shows what you own, what you owe, and where it is heading. Everything stays on your iPhone: no account, no server, no bank login.
 
-ONLY IN WEALTH WORTH
-• Quarterly Review — every recurring payment, found from your own spending (same payee, same amount), comes up once a quarter: keep it, find an alternative, switch monthly/annual billing, or cancel and ask for a refund. Each decision becomes a to-do. Nothing changes until you act.
-• Tracked Prices — note what was in the bag, then see each item's price over time and how often you buy it.
-• Runway — how many months your cash would last without income, month by month.
-• Loan health — every loan measured against your take-home pay, plus a mortgage stress test at higher rates.
-• Payee and Income Trends — who your money goes to and who pays you, ranked month by month.
-• Homes — a shortlist you fill in while viewing a house, ranked by what matters to you and compared side by side against local prices.
-• Cost of Living — what a city costs, next to what you actually spend.
-• Full history — every change to every row is recorded, and a whole import can be undone in one tap.
-• No bank feed, on purpose — you enter each spend yourself, which is how you notice it.
+NET WORTH AND ACCOUNTS
+• Every account and loan in one net worth, with balance trends
+• Multi-currency: enter in one currency, read totals in another
+• Runway: how many months your cash would last without income
 
-BUDGETING
-• Zero-based: give every dollar a category before the month starts
-• Accounts, payees, categories, running balances, flagged transactions
-• Multi-currency: type in one currency, read the totals in the rest
-• Baby Steps, each with a 12-month pace
+LOANS AND HOMES
+• Loan health: each loan measured against your take-home pay, plus a mortgage stress test at higher rates
+• Homes: a shortlist you fill in while viewing, ranked by what matters to you and compared side by side against local prices
+• One mortgage page: monthly cost, cash to close, income needed, payment schedule with extra payments, renewal, refinance, rent vs. buy
 
-CALCULATORS
-• One mortgage page: buy or hold, every answer from one set of inputs — monthly cost, cash to close, income needed, payment schedule with extra payments, renewal, refinance, rent vs. buy
-• Amortization, auto loan, payoff, debt-to-income
-• Compound interest, investment growth, tax savings
-• Canadian purchase and mortgage rules
+PRICE MEMORY
+• Note what was in a purchase, then see each item's price over time and how often you buy it
+• Payee and income trends, ranked month by month
+• Quarterly Review: recurring payments found from your own spending, each one kept, switched or cancelled once a quarter
+
+TAX AND PLANNING
+• Tax-year insights and a tax-savings calculator
+• Cost of Living: a city's costs next to what you actually spend
+• Amortization, auto loan, payoff, debt-to-income, compound interest, investment growth
+• Budget tab for a monthly category plan, if you want one
 
 YOUR DATA
 • A local database on the device; works with the network off
-• Optional backup to your own iCloud Drive or your own S3 bucket
-• Export as plain files or CSV; import a Register CSV export
+• Full history: every change recorded; a whole import undone in one tap
+• Optional backup to your own iCloud Drive or S3 bucket; export as plain files or CSV
 • Face ID, Touch ID or passcode lock
 
 No ads, no analytics, no upsell.
 ```
 
-Keywords (≤100 — "budget" is omitted, the name already indexes it):
+Keywords (≤100; name and subtitle words already index, so not repeated):
 
 ```
-subscriptions,recurring,bills,runway,price,inflation,networth,zero-based,expense,offline,mortgage
+assets,debt,mortgage,rentvsbuy,house,price,inflation,runway,tax,accounts,offline,private,tracker
 ```
 
 App Review Notes (also the Guideline 2.1 answers Apple asked to keep here):
@@ -267,10 +265,10 @@ WHAT IS DISTINCT (with sample data on)
 - Homes (Insights → Homes): a viewing shortlist with upkeep, distances, a checklist and offer deadlines, a weighted score, and side-by-side comparison against local prices.
 - Cost of Living (Insights → Cost of Living): a city's costs next to the user's actual spending.
 - History (Settings → History): every change to every row is recorded, and a whole import can be undone in one tap.
-These run entirely on the device with no bank connection, no account and no server. We are not aware of another budgeting app that combines them.
+These run entirely on the device with no bank connection, no account and no server. We are not aware of another app that combines them.
 
 PURPOSE AND AUDIENCE
-Wealth Worth is a zero-based budgeting app for individuals and households who want to plan their money privately, on their own iPhone. You give every dollar of income a job (a category) before the month starts, record spending as it happens, and see what's left in each category. It solves overspending and "where did the money go" without handing bank logins or financial data to a company: there is no account, no server, and no bank connection.
+Wealth Worth is a personal finance manager for individuals and households who want to see their whole financial picture privately, on their own iPhone: net worth across accounts, how loans fit take-home pay, which home to buy and whether to rent, what the things they buy cost over time, tax-year insights, and how long their cash would last. A monthly budget is one tab among these. It does this without handing bank logins or financial data to a company: there is no account, no server, and no bank connection.
 
 HOW TO USE THE MAIN FEATURES (with Demo Mode on)
 - Budget tab: the month's categories, what's assigned and what's left. Tap a category's amount to assign money.
@@ -303,7 +301,7 @@ What's New: not shown for a first version. From 1.1 on, write it here.
 | Field | Value |
 |---|---|
 | Name | `Wealth Worth` |
-| Subtitle (30/30) | `Quarterly review of every bill` |
+| Subtitle (23/30) | `Net worth, loans & homes` |
 | Category — Primary | Finance |
 | Category — Secondary | Productivity |
 | Content Rights | **No**, it does not contain, show, or access third-party content |

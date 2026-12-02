@@ -12,8 +12,12 @@ export type ToolScreen =
   | 'CostOfLiving'
   | 'Housing';
 
+export type SpendToolScreen = 'PaymentReview' | 'TrackedPrices' | 'PayeeTrend' | 'IncomeTrend';
+
 export type ToolTarget =
-  { screen: 'FinanceTool'; tool: FinanceToolId } | { screen: ToolScreen };
+  | { screen: 'FinanceTool'; tool: FinanceToolId }
+  | { screen: ToolScreen }
+  | { screen: SpendToolScreen };
 
 export interface ToolEntry {
   id: string;
@@ -122,6 +126,38 @@ const screenEntries: ToolEntry[] = [
     subtitleKey: 'tools.subTaxInsights',
     target: { screen: 'TaxInsights' },
   },
+  {
+    id: 'paymentReview',
+    group: 'plan',
+    glyph: '📋',
+    titleKey: 'insights.paymentReview',
+    subtitleKey: 'insights.paymentReviewDesc',
+    target: { screen: 'PaymentReview' },
+  },
+  {
+    id: 'trackedPrices',
+    group: 'plan',
+    glyph: '🥚',
+    titleKey: 'insights.trackedPrices',
+    subtitleKey: 'insights.trackedPricesDesc',
+    target: { screen: 'TrackedPrices' },
+  },
+  {
+    id: 'payeeTrend',
+    group: 'plan',
+    glyph: '🏪',
+    titleKey: 'insights.payeeTrend',
+    subtitleKey: 'insights.payeeTrendDesc',
+    target: { screen: 'PayeeTrend' },
+  },
+  {
+    id: 'incomeTrend',
+    group: 'plan',
+    glyph: '💼',
+    titleKey: 'insights.incomeTrend',
+    subtitleKey: 'insights.incomeTrendDesc',
+    target: { screen: 'IncomeTrend' },
+  },
 ];
 
 const ORDER = [
@@ -138,6 +174,10 @@ const ORDER = [
   'babySteps',
   'exchange',
   'taxInsights',
+  'paymentReview',
+  'trackedPrices',
+  'payeeTrend',
+  'incomeTrend',
 ];
 
 const rank = (id: string) => {

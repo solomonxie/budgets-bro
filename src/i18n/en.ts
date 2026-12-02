@@ -1954,7 +1954,7 @@ export const en = {
   // Early repayment (China)
 
   'nav.budget': 'Flow',
-  'nav.spend': 'Spend',
+  'nav.spend': 'Entry',
   'nav.accounts': 'Accounts',
   'nav.insights': 'Insights',
   'nav.transactions': 'Transactions',

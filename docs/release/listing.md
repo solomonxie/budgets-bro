@@ -95,7 +95,7 @@ Recording (the build Apple reviews, on the iPhone, current iOS):
 1. iPhone Settings → Control Center → add **Screen Recording**. Turn on Do Not Disturb.
 2. Fresh install from TestFlight → **Try with sample data** (keeps your real numbers out). Swipe the app away.
 3. Start recording, then launch the app from the Home Screen.
-4. ~2 minutes, distinct features first: Insights → Quarterly Review (decide one bill) → Tracked Prices (one item's trend) → Runway card → Accounts → a loan → Health / stress test → Insights → Homes → Flow (assign an amount) → Spend (payee, category, one item, Save) → Settings (History, app lock, backups).
+4. ~2 minutes, distinct features first: Insights → Quarterly Review (decide one bill) → Tracked Prices (one item's trend) → Runway card → Accounts → a loan → Health / stress test → Insights → Homes → Flow (assign an amount) → Entry (payee, category, one item, Save) → Settings (History, app lock, backups).
 5. Stop. Photos → trim → share the video.
 
 Reply: `App Review` in App Store Connect → the message → **Reply**, attach the video (or a link, e.g. an unlisted YouTube/iCloud link, if it's too large), paste:
@@ -272,7 +272,7 @@ Wealth Worth is a personal finance manager for individuals and households who wa
 
 HOW TO USE THE MAIN FEATURES (with Demo Mode on)
 - Flow tab: the month's categories, what's assigned and what's left. Tap a category's amount to assign money.
-- Spend tab: enter an amount, pick a payee, category and account, Save.
+- Entry tab: enter an amount, pick a payee, category and account, Save.
 - Accounts tab: balances, net worth; tap an account for its transactions and balance trend.
 - Insights tab: spending breakdown, trends, Baby Steps plan, payee and price trends, mortgage/loan/investment calculators.
 - Settings (top-left icon): budgets, language (English/Chinese), app lock (Face ID/passcode), export/import, backups, remove all app data.

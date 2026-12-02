@@ -27,6 +27,7 @@ interface SpendCalendarProps {
   dataVersion: number;
   onPrevious: () => void;
   onNext: () => void;
+  onSelectDay: (date: string) => void;
 }
 
 export function SpendCalendar({
@@ -35,6 +36,7 @@ export function SpendCalendar({
   dataVersion,
   onPrevious,
   onNext,
+  onSelectDay,
 }: SpendCalendarProps) {
   const { t, language } = useI18n();
   const locale = localeTag(language);
@@ -89,12 +91,18 @@ export function SpendCalendar({
         {weeks.map((week, w) => (
           <View key={w} style={styles.week}>
             {week.map((d) => (
-              <View key={d.day} style={styles.cell}>
+              <Pressable
+                key={d.day}
+                style={styles.cell}
+                onPress={() =>
+                  onSelectDay(`${month}-${String(d.day).padStart(2, '0')}`)
+                }
+              >
                 <View
                   style={[styles.fill, { opacity: outflow ? ALPHA[d.level] : 0.05 }]}
                 />
                 <Text style={styles.dayNum}>{d.day}</Text>
-              </View>
+              </Pressable>
             ))}
             {Array.from({ length: 7 - week.length }, (_, i) => (
               <View key={`pad${i}`} style={styles.pad} />

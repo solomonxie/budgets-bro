@@ -352,6 +352,7 @@ export function BudgetScreen() {
           dataVersion={dataVersion}
           onPrevious={() => setMonth(previousMonth(month))}
           onNext={() => setMonth(nextMonth(month))}
+          onSelectDay={(date) => navigation.navigate('Transactions', { date })}
         />
       ) : null}
 

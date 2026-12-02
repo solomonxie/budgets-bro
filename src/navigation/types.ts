@@ -9,7 +9,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 // "Details" button, and Insights' category/"All Others" rows) so back
 // navigation returns to wherever the user actually came from instead of
 // always landing on Budget.
-export type TransactionsFilterParams = { categoryId?: number; categoryIds?: number[]; month?: string } | undefined;
+export type TransactionsFilterParams = { categoryId?: number; categoryIds?: number[]; month?: string; date?: string } | undefined;
 
 export type BudgetStackParamList = {
   BudgetHome: undefined;

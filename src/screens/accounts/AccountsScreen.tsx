@@ -15,6 +15,7 @@ import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { NetWorthBreakdown } from './NetWorthBreakdown';
+import { NetWorthSparkline } from './NetWorthSparkline';
 import { AssetsDebtsCard } from './AssetsDebtsCard';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { GuideSection } from '../../components/ui/GuideSection';
@@ -83,6 +84,10 @@ export function AccountsScreen() {
     [trend],
   );
 
+  const sparkValues = useMemo(
+    () => trend.slice(-12).map((p) => p.netWorthCents),
+    [trend],
+  );
   const netWorth = useMemo(
     () =>
       computeNetWorth(
@@ -189,14 +194,17 @@ export function AccountsScreen() {
               </Text>
             </Pressable>
           </View>
-          <Text
-            style={[
-              styles.netWorthValue,
-              netWorth.netWorthCents < 0 && styles.negative,
-            ]}
-          >
-            {formatMoney(netWorth.netWorthCents)}
-          </Text>
+          <View>
+            <NetWorthSparkline values={sparkValues} />
+            <Text
+              style={[
+                styles.netWorthValue,
+                netWorth.netWorthCents < 0 && styles.negative,
+              ]}
+            >
+              {formatMoney(netWorth.netWorthCents)}
+            </Text>
+          </View>
           <View style={styles.netWorthBreakdown}>
             {monthChangeCents != null ? (
               <Text

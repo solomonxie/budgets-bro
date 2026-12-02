@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -15,8 +15,10 @@ import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { NetWorthBreakdown } from './NetWorthBreakdown';
-import { NetWorthSparkline } from './NetWorthSparkline';
-import { AssetsDebtsCard } from './AssetsDebtsCard';
+import { WealthSummary } from './WealthSummary';
+import { ToolsSheet } from './ToolsSheet';
+import type { ToolTarget } from './toolsCatalog';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { GuideSection } from '../../components/ui/GuideSection';
 import { DraggableList } from '../../components/ui/DraggableList';
@@ -42,6 +44,8 @@ import { KIND_LABEL_KEY } from './accountTypeGuide';
 
 type Nav = NativeStackNavigationProp<AccountsStackParamList, 'AccountsList'>;
 
+const HERO_CHART_HEIGHT = 170;
+
 export function AccountsScreen() {
   const { t, language } = useI18n();
   const navigation = useNavigation<Nav>();
@@ -61,6 +65,35 @@ export function AccountsScreen() {
   // The month a finger is on, or was left on. Nothing is explained until
   // one is picked — the chart is read by dragging along it.
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable
+          style={({ pressed }) => [
+            styles.toolsPill,
+            pressed && styles.rowPressed,
+          ]}
+          onPress={() => setToolsOpen(true)}
+          hitSlop={6}
+        >
+          <Text style={styles.toolsPillText}>🧰 {t('tools.title')}</Text>
+        </Pressable>
+      ),
+    });
+  }, [navigation, t]);
+
+  const openTool = (target: ToolTarget) => {
+    setToolsOpen(false);
+    if (target.screen === 'FinanceTool')
+      navigation.navigate('FinanceTool', { tool: target.tool });
+    else navigation.navigate(target.screen);
+  };
+  const openBabySteps = useCallback(
+    () => navigation.navigate('BabySteps'),
+    [navigation],
+  );
 
   const toggleAccountIncluded = (accountId: number) => {
     setExcludedAccountIds((prev) => {
@@ -84,10 +117,6 @@ export function AccountsScreen() {
     [trend],
   );
 
-  const sparkValues = useMemo(
-    () => trend.slice(-12).map((p) => p.netWorthCents),
-    [trend],
-  );
   const netWorth = useMemo(
     () =>
       computeNetWorth(
@@ -170,12 +199,24 @@ export function AccountsScreen() {
           </Pressable>
         </View>
       ) : (
-        <View style={styles.netWorthCard}>
+        <View style={styles.netWorthHero}>
+          <Svg
+            style={StyleSheet.absoluteFill}
+            width="100%"
+            height="100%"
+            pointerEvents="none"
+          >
+            <Defs>
+              <LinearGradient id="wealthHero" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.heroNavy} />
+                <Stop offset="1" stopColor={colors.background} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#wealthHero)" />
+          </Svg>
           <View style={styles.netWorthHeader}>
             <View style={styles.netWorthTitleRow}>
               <Text style={styles.netWorthLabel}>{t('accounts.netWorth')}</Text>
-              {/* The number is a dozen derivations summed — the ⓘ is where
-                  they're spelled out, rather than on the card all the time. */}
               <InfoButton
                 title={t('netWorthInfo.title')}
                 paragraphs={[
@@ -188,66 +229,69 @@ export function AccountsScreen() {
                 closeLabel={t('common.done')}
               />
             </View>
-            <Pressable onPress={() => setAccountPickerOpen(true)}>
+            <Pressable onPress={() => setAccountPickerOpen(true)} hitSlop={6}>
               <Text style={styles.customizeLink}>
                 {t('accounts.customize')}
               </Text>
             </Pressable>
           </View>
-          <View>
-            <NetWorthSparkline values={sparkValues} />
-            <Text
-              style={[
-                styles.netWorthValue,
-                netWorth.netWorthCents < 0 && styles.negative,
-              ]}
-            >
-              {formatMoney(netWorth.netWorthCents)}
+          <Text
+            style={[
+              styles.netWorthValue,
+              netWorth.netWorthCents < 0 && styles.negative,
+            ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatMoney(netWorth.netWorthCents)}
+          </Text>
+          {monthChangeCents != null || growth ? (
+            <Text style={styles.netWorthPart}>
+              {monthChangeCents != null ? (
+                <Text
+                  style={
+                    monthChangeCents < 0 ? styles.negative : styles.positive
+                  }
+                >
+                  {t('accounts.monthChange', {
+                    amount: `${monthChangeCents < 0 ? '▼' : '▲'} ${formatMoneyCompact(Math.abs(monthChangeCents))}`,
+                  })}
+                </Text>
+              ) : null}
+              {monthChangeCents != null && growth ? ' · ' : null}
+              {growth ? (
+                <Text
+                  style={growth.percent < 0 ? styles.negative : styles.positive}
+                >
+                  {growth.fullYear
+                    ? t('accounts.growth12m', {
+                        rate: formatRate(growth.percent),
+                      })
+                    : t('accounts.growthSince', {
+                        rate: formatRate(growth.percent),
+                        month: formatMonthLabel(
+                          growth.month,
+                          localeTag(language),
+                        ),
+                      })}
+                </Text>
+              ) : null}
             </Text>
-          </View>
-          <View style={styles.netWorthBreakdown}>
-            {monthChangeCents != null ? (
-              <Text
-                style={[
-                  styles.netWorthPart,
-                  monthChangeCents < 0 ? styles.negative : styles.positive,
-                ]}
-              >
-                {t('accounts.monthChange', {
-                  amount: `${monthChangeCents < 0 ? '▼' : '▲'} ${formatMoneyCompact(Math.abs(monthChangeCents))}`,
-                })}
-              </Text>
-            ) : null}
-            {growth ? (
-              <Text
-                style={[
-                  styles.netWorthPart,
-                  growth.percent < 0 ? styles.negative : styles.positive,
-                ]}
-              >
-                {growth.fullYear
-                  ? t('accounts.growth12m', {
-                      rate: formatRate(growth.percent),
-                    })
-                  : t('accounts.growthSince', {
-                      rate: formatRate(growth.percent),
-                      month: formatMonthLabel(
-                        growth.month,
-                        localeTag(language),
-                      ),
-                    })}
-              </Text>
-            ) : null}
-          </View>
-          {/* Needs two points to be a line — a board opened today is just the
-              number above. */}
+          ) : null}
+          {/* Needs two points to be a line. */}
           {trendPoints.length > 1 ? (
-            <BalanceTrendChart
-              points={trendPoints}
-              valueLabel={t('accounts.netWorth')}
-              selectedIndex={selectedIndex}
-              onSelectIndex={setSelectedIndex}
-            />
+            <View style={styles.heroChart}>
+              <BalanceTrendChart
+                points={trendPoints}
+                valueLabel={t('accounts.netWorth')}
+                selectedIndex={selectedIndex}
+                onSelectIndex={setSelectedIndex}
+                height={HERO_CHART_HEIGHT}
+                horizontalInset={spacing.md * 2}
+                fitToData
+                summaryWhenSelectedOnly
+              />
+            </View>
           ) : null}
           {/* The line is a dozen derivations summed; when a month reads wrong,
               the only useful question is which account made it that way. */}
@@ -272,7 +316,16 @@ export function AccountsScreen() {
           ) : null}
         </View>
       )}
-      {!isEmpty ? <AssetsDebtsCard netWorth={netWorth} /> : null}
+      {!isEmpty ? (
+        <WealthSummary
+          netWorth={netWorth}
+          accounts={accounts}
+          onOpenBabySteps={openBabySteps}
+        />
+      ) : null}
+      {toolsOpen ? (
+        <ToolsSheet onClose={() => setToolsOpen(false)} onOpen={openTool} />
+      ) : null}
 
       <Modal
         visible={accountPickerOpen}
@@ -416,14 +469,24 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: spacing.xs,
   },
-  netWorthCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: spacing.md,
-    gap: spacing.sm,
+  netWorthHero: {
+    marginHorizontal: -spacing.md,
+    marginTop: -spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.xs,
   },
+  heroChart: { marginTop: spacing.sm },
+  toolsPill: {
+    backgroundColor: colors.tint,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    borderRadius: 16,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 5,
+  },
+  toolsPillText: { color: colors.accent, fontSize: 14, fontWeight: '700' },
   netWorthHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -443,13 +506,12 @@ const styles = StyleSheet.create({
   },
   customizeLink: { fontSize: 12, fontWeight: '700', color: colors.accent },
   netWorthValue: {
-    fontSize: 40,
+    fontSize: 44,
     fontWeight: '800',
     letterSpacing: -0.5,
     color: colors.text,
   },
-  netWorthBreakdown: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  netWorthPart: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  netWorthPart: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',

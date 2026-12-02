@@ -20,6 +20,10 @@ interface BottomSheetProps {
   // two options, but a long one stops at this many pixels rather than
   // running to the card's own 65%-of-screen ceiling.
   listMaxHeight?: number;
+  // A sheet you browse rather than pick from: Done on the right instead of
+  // Cancel on the left, and room for more than a short list.
+  doneLabel?: string;
+  tall?: boolean;
   children: ReactNode;
 }
 
@@ -32,7 +36,7 @@ interface BottomSheetProps {
 // scrolled to its top (scrollY <= 0) so it never fights the list's own
 // scroll — dragging down mid-list just scrolls back up like normal; once
 // you're at the top, the same drag starts pulling the sheet down instead.
-export function BottomSheet({ title, onClose, stickyContent, listHeight, listMaxHeight, children }: BottomSheetProps) {
+export function BottomSheet({ title, onClose, stickyContent, listHeight, listMaxHeight, doneLabel, tall, children }: BottomSheetProps) {
   const t = useT();
   const translateY = useRef(new Animated.Value(0)).current;
   const scrollY = useRef(0);
@@ -63,17 +67,27 @@ export function BottomSheet({ title, onClose, stickyContent, listHeight, listMax
     // of sliding up above the keyboard.
     <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <Pressable style={styles.backdropTouch} onPress={() => onClose()}>
-        <Animated.View style={[styles.card, { transform: [{ translateY }] }]} {...panResponder.panHandlers}>
+        <Animated.View style={[styles.card, tall && styles.cardTall, { transform: [{ translateY }] }]} {...panResponder.panHandlers}>
           <Pressable onPress={(e) => e.stopPropagation()}>
             <View style={styles.handle} />
             <View style={styles.header}>
-              <Pressable onPress={() => onClose()} hitSlop={10}>
-                <Text style={styles.headerBtn}>{t('common.cancel')}</Text>
-              </Pressable>
+              {doneLabel ? (
+                <Text style={[styles.headerBtn, styles.headerBtnGhost]}>{doneLabel}</Text>
+              ) : (
+                <Pressable onPress={() => onClose()} hitSlop={10}>
+                  <Text style={styles.headerBtn}>{t('common.cancel')}</Text>
+                </Pressable>
+              )}
               <Text style={styles.title} numberOfLines={1}>
                 {title}
               </Text>
-              <Text style={[styles.headerBtn, styles.headerBtnGhost]}>{t('common.cancel')}</Text>
+              {doneLabel ? (
+                <Pressable onPress={() => onClose()} hitSlop={10}>
+                  <Text style={styles.headerBtn}>{doneLabel}</Text>
+                </Pressable>
+              ) : (
+                <Text style={[styles.headerBtn, styles.headerBtnGhost]}>{t('common.cancel')}</Text>
+              )}
             </View>
             {stickyContent}
             <ScrollView
@@ -109,6 +123,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     paddingHorizontal: spacing.md,
   },
+  cardTall: { maxHeight: '88%' },
   handle: { width: 36, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginTop: 10, marginBottom: 8 },
   header: {
     flexDirection: 'row',

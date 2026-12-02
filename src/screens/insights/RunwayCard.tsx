@@ -35,14 +35,14 @@ const MAX_SCALE_MONTHS = 12;
 
 // Muted steps from the categorical palette the trends chart uses, so the
 // bars sit with the rest of the page instead of shouting over it.
-const LEVEL_COLOR: Record<RunwayLevel, string> = {
+export const LEVEL_COLOR: Record<RunwayLevel, string> = {
   paycheck: '#d95926',
   thin: '#c98500',
   covered: '#199e70',
   strong: colors.positive,
 };
 
-const LEVEL_KEY = {
+export const LEVEL_KEY = {
   paycheck: 'runway.paycheck',
   thin: 'runway.thin',
   covered: 'runway.covered',

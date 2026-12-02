@@ -24,6 +24,14 @@ export type AccountsStackParamList = {
   // Insights'.
   FinanceTool: { tool: FinanceToolId };
   MortgageInsights: MortgageParams;
+  // The Tools sheet's pages, pushed here so Back lands on Wealth.
+  BabySteps: undefined;
+  TaxInsights: undefined;
+  ExchangeInsights: undefined;
+  CostOfLiving: undefined;
+  Housing: undefined;
+  HouseDetail: { houseId?: number } | undefined;
+  HouseCompare: { houseIds: number[] };
 };
 
 // Opened from a house: a new plan at its price.

@@ -6,6 +6,8 @@ export const colors = {
   textMuted: '#98A0B3',
   border: '#232C42',
   tint: '#2A2312',
+  // Top of the Wealth hero's gradient, fading into `background`.
+  heroNavy: '#1A2647',
   accent: '#E9B949',
   positive: '#4ADE80',
   // The spent share of a budget bar: the same green at half strength, so the

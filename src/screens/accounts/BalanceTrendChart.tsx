@@ -145,6 +145,8 @@ export function BalanceTrendChart({
   const { scrollEnabled, handlers } = useChartScrub({
     count,
     chartWidth,
+    holdOnly: summaryWhenSelectedOnly,
+    holdMs: summaryWhenSelectedOnly ? 300 : undefined,
     onSelect: (i) => {
       setOwnIndex(i);
       onSelectIndex?.(i);
@@ -157,8 +159,13 @@ export function BalanceTrendChart({
 
   return (
     <View style={styles.container}>
-      {summaryWhenSelectedOnly && !selected ? null : (
-        <View style={styles.summaryRow}>
+      {(
+        <View
+          style={[
+            styles.summaryRow,
+            summaryWhenSelectedOnly && !selected && { opacity: 0 },
+          ]}
+        >
           <SummaryStat
             label={
               selected

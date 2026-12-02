@@ -12,6 +12,9 @@ const insights = (screen: string) => () => screenshotNav.navigate('Tabs', { scre
 const account = (accountId: number) => () =>
   screenshotNav.navigate('Tabs', { screen: 'Accounts', params: { screen: 'AccountDetail', params: { accountId } } });
 
+const wealth = (screen: string, params?: object) => () =>
+  screenshotNav.navigate('Tabs', { screen: 'Accounts', params: { screen, params, initial: false } });
+
 const ROUTES: Record<string, () => void> = {
   qbr: insights('PaymentReview'),
   prices: insights('TrackedPrices'),
@@ -21,6 +24,14 @@ const ROUTES: Record<string, () => void> = {
   budgets: () => screenshotNav.navigate('Tabs', { screen: 'Budget' }),
   spend: () => screenshotNav.navigate('AddTransaction'),
   accounts: () => screenshotNav.navigate('Tabs', { screen: 'Accounts' }),
+  steps: wealth('BabySteps'),
+  tax: wealth('TaxInsights'),
+  exchange: wealth('ExchangeInsights'),
+  cost: wealth('CostOfLiving'),
+  homes: wealth('Housing'),
+  tool: wealth('FinanceTool', { tool: 'loanPayoff' }),
+  history: () => screenshotNav.navigate('Tabs', { screen: 'Budget', params: { screen: 'Transactions', initial: false } }),
+  trend: insights('IncomeTrend'),
   chequing: account(1),
   mortgage: insights('MortgageInsights'),
   insights: insights('InsightsHome'),

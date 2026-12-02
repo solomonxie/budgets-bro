@@ -103,7 +103,7 @@ function Tabs() {
         <Tab.Screen
           name="Insights"
           component={InsightsStackNavigator}
-          options={{ tabBarLabel: t('nav.insights'), tabBarButton: () => null }}
+          options={{ tabBarLabel: t('nav.insights'), tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }}
         />
         <Tab.Screen
           name="Budget"

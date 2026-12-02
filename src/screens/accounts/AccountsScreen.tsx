@@ -15,7 +15,6 @@ import { useAccounts } from '../../hooks/useAccounts';
 import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
-import { NetWorthBreakdown } from './NetWorthBreakdown';
 import { WealthSummary } from './WealthSummary';
 import { ToolsSheet } from './ToolsSheet';
 import type { ToolScreen, ToolTarget } from './toolsCatalog';
@@ -82,7 +81,7 @@ export function AccountsScreen() {
           onPress={() => setToolsOpen(true)}
           hitSlop={6}
         >
-          <Text style={styles.toolsPillText}>🧰 {t('tools.title')}</Text>
+          <Text style={styles.toolsPillText}>{t('tools.title')}</Text>
         </Pressable>
       ),
     });
@@ -167,8 +166,6 @@ export function AccountsScreen() {
     bumpDataVersion();
   };
 
-  const selectedPoint =
-    selectedIndex != null ? (trend[selectedIndex] ?? null) : null;
 
   const groups = useMemo(() => {
     return ACCOUNT_KIND_ORDER.map((kind) => {
@@ -302,26 +299,8 @@ export function AccountsScreen() {
               />
             </View>
           ) : null}
-          {/* The line is a dozen derivations summed; when a month reads wrong,
-              the only useful question is which account made it that way. */}
           {trendPoints.length > 1 ? (
-            <Pressable
-              onPress={() => setSelectedIndex(null)}
-              disabled={selectedPoint == null}
-              hitSlop={6}
-            >
-              <Text style={styles.breakdownLink}>
-                {selectedPoint != null
-                  ? t('common.hide')
-                  : t('netWorthBreakdown.explain')}
-              </Text>
-            </Pressable>
-          ) : null}
-          {selectedPoint != null ? (
-            <NetWorthBreakdown
-              point={selectedPoint}
-              accounts={accounts.map((a) => a.account)}
-            />
+            <Text style={styles.breakdownLink}>{t('netWorthBreakdown.explain')}</Text>
           ) : null}
         </View>
       )}

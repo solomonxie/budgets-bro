@@ -411,7 +411,7 @@ export const en = {
   'netWorthBreakdown.sourceLedger': 'from transactions',
   'netWorthBreakdown.sourceDerived': 'estimated',
   'netWorthBreakdown.explain':
-    'Tap the line, or hold and slide along it, to see a month.',
+    'Hold the line, then slide to read any month.',
   'netWorthInfo.title': 'How net worth is calculated',
   'netWorthInfo.recomputed':
     'Assets minus debts, recalculated every time you look — no total is stored. Fix a transaction from March and March’s point on the line moves too.',
@@ -420,7 +420,7 @@ export const en = {
   'netWorthInfo.debts':
     'Debts: what each credit card owes, plus each loan or mortgage’s remaining balance — your last statement balance carried forward by the payments since, each one paying that period’s interest first. A full payment never comes off the balance, because that isn’t what the bank does either.',
   'netWorthInfo.history':
-    'Each month on the line uses what was true at that month’s end. Before your first entered value, the earliest one you did enter is carried back rather than invented — so early history is an honest estimate. Tap the line to see one month, and the breakdown underneath names the accounts behind it.',
+    'Each month on the line uses what was true at that month’s end. Before your first entered value, the earliest one you did enter is carried back rather than invented — so early history is an honest estimate. Hold the line and slide to read any month.',
   'netWorthInfo.excluded':
     'Accounts turned off under Customize are left out entirely, chart included.',
   'accounts.netWorth': 'Net Worth',

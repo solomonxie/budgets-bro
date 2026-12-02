@@ -7,7 +7,7 @@ App Store Connect → TestFlight → External Testing → **+** group → add th
 Beta App Description (≤4000):
 
 ```
-Wealth Worth is a budgeting app that doesn't stop at the budget. It lists your recurring bills each quarter to keep or cancel, shows which things you buy are getting more expensive, and tells you how many months your cash would last without income. Everything stays on your iPhone: no account, no server, no bank connection.
+Wealth Worth is a private personal finance app: net worth, loans, homes and prices in one place. It lists your recurring bills each quarter to keep or cancel, shows which things you buy are getting more expensive, and tells you how many months your cash would last without income. Everything stays on your iPhone: no account, no server, no bank connection.
 
 To look around without your own numbers, tap "Try with sample data" on first launch. Settings (top-left icon) → Demo Mode turns it off again.
 
@@ -19,7 +19,7 @@ Worth trying first:
 • Payee and Income Trends, Homes, Cost of Living (Insights)
 • History (Settings) — every change recorded, a whole import undone in one tap
 
-Also in this beta: zero-based budgeting, multi-currency, 13+ calculators, iCloud Drive / S3 backup, CSV export, Face ID lock, English and Simplified Chinese.
+Also in this beta: a monthly Flow plan, multi-currency, 13+ calculators, iCloud Drive / S3 backup, CSV export, Face ID lock, English and Simplified Chinese.
 
 Your data never leaves your phone unless you turn on a backup yourself.
 ```

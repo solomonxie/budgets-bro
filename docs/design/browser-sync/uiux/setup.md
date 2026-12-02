@@ -7,7 +7,7 @@ copied into the extension, same tests).
 ```
 ╔══════════════════════════════════════════════════════════════════════════╗
 ║                                                                          ║
-║          Budgets Bro                                                     ║
+║          Wealth Worth                                                     ║
 ║          Your budget, from your own bucket.                              ║
 ║                                                                          ║
 ║     S3 BUCKET                              ( Paste info to add )         ║ ← swaps fields for
@@ -53,7 +53,7 @@ saving    ⟳ Asking Chrome for access to my-bucket…    ← Chrome's own host-
           ⟳ Checking bucket access…
 fail      ⚠ AccessDenied: Access Denied                fields kept, Connect re-enabled
           This key can't list my-bucket/byo-budget/. Its policy needs s3:ListBucket.
-no data   ⚠ No Budgets Bro data in my-bucket/byo-budget/
+no data   ⚠ No Wealth Worth data in my-bucket/byo-budget/
           Check the folder matches the bucket synced on your phone.  ( Use it anyway )
 denied    ⚠ Chrome access to the bucket was declined.      [ Try again ]
 draft     Recent attempts                                   ← keyed bucket+prefix+key id
@@ -68,7 +68,7 @@ with zips but no `sync/` goes straight to Waiting.
 ║                                                                          ║
 ║          ⟳                                                               ║
 ║          Waiting for your phone                                          ║
-║          Open Budgets Bro on your iPhone, go to Settings › Backup        ║
+║          Open Wealth Worth on your iPhone, go to Settings › Backup        ║
 ║          and turn on Sync with browser under my-bucket. Your boards      ║
 ║          appear here as soon as the phone has published them.           ║
 ║                                                                          ║
@@ -96,16 +96,16 @@ The unsent-count clause only when > 0.
 ## Copy
 | Key | String |
 |---|---|
-| `setup.title` | Budgets Bro |
+| `setup.title` | Wealth Worth |
 | `setup.subtitle` | Your budget, from your own bucket. |
 | `setup.paste` / `setup.backToFields` | Paste info to add / Back to fields |
 | `setup.connect` | Connect |
 | `setup.scopeHint` | Stored only in this Chrome profile, never synced to your Google account. Use a key limited to this one bucket. |
-| `setup.noData` | No Budgets Bro data in {bucket}/{prefix} |
+| `setup.noData` | No Wealth Worth data in {bucket}/{prefix} |
 | `setup.noDataHint` | Check the folder matches the bucket synced on your phone. |
 | `setup.denied` | Chrome access to the bucket was declined. |
 | `waiting.title` | Waiting for your phone |
-| `waiting.body` | Open Budgets Bro on your iPhone, go to Settings › Backup and turn on Sync with browser under {bucket}. Your boards appear here as soon as the phone has published them. |
+| `waiting.body` | Open Wealth Worth on your iPhone, go to Settings › Backup and turn on Sync with browser under {bucket}. Your boards appear here as soon as the phone has published them. |
 | `download.progress` | Downloading your budget… {done} of {total} |
 | `setup.disconnect` | Disconnect this browser |
 | `setup.disconnectBody` | Removes the key and the cached budget from this browser. |

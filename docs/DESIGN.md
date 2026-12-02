@@ -1,4 +1,4 @@
-# Budgets Bro MVP — Design Doc
+# Wealth Worth MVP — Design Doc
 
 ## Problem
 Existing YNAB-style budgeting apps are subscription-based, cloud-backend-dependent, and require trusting a third party with financial data. There's no free, privacy-first alternative that does zero-based/envelope budgeting well and includes basic financial calculators, without routing data through a vendor-run server.
@@ -10,7 +10,7 @@ Existing YNAB-style budgeting apps are subscription-based, cloud-backend-depende
 - Self-contained financial calculators module (mortgage, loan/interest, amortization).
 - Receipt capture: a photo shared in from Photos becomes transactions to review — on-device OCR, no photo-library permission ([`design/receipt-capture/DESIGN.md`](design/receipt-capture/DESIGN.md)).
 - SQLite as the single on-device source of truth; iCloud and S3 as optional backup targets.
-- Zero backend servers operated by Budgets Bro — client-only app, for both cost and privacy.
+- Zero backend servers operated by Wealth Worth — client-only app, for both cost and privacy.
 - Lightweight and blazing fast: small install, instant to open, no spinner for anything the phone can do itself. See Size and speed budget below.
 
 ## Non-goals (MVP cut lines)
@@ -47,7 +47,7 @@ Envelope/zero-based budgeting, YNAB-style. Transfers are linked transaction pair
 
 Balances are computed, not stored, to avoid drift bugs.
 
-**Correcting a balance**: no reconciliation UI/terminology — if an account's real-world balance drifts from what Budgets Bro computes, the user enters the actual balance and Budgets Bro creates one uncategorized adjustment transaction for the difference (payee "Balance Adjustment"). It flows through the same Unassigned Cash math as any other uncategorized transaction, positive or negative — no special-cased reconciliation logic needed. Reachable from the Edit Account sheet — a "Current Balance" field right under Starting Balance; changing it and saving posts the adjustment. Both fields carry a hint saying which balance they mean.
+**Correcting a balance**: no reconciliation UI/terminology — if an account's real-world balance drifts from what Wealth Worth computes, the user enters the actual balance and Wealth Worth creates one uncategorized adjustment transaction for the difference (payee "Balance Adjustment"). It flows through the same Unassigned Cash math as any other uncategorized transaction, positive or negative — no special-cased reconciliation logic needed. Reachable from the Edit Account sheet — a "Current Balance" field right under Starting Balance; changing it and saving posts the adjustment. Both fields carry a hint saying which balance they mean.
 
 ## Loan/mortgage payments today (shipped)
 A loan/mortgage-*typed* account (`accounts.type IN ('loan','mortgage')`) owns exactly one auto-generated, auto-renamed **payee** named after it (`payees.linked_account_id`) — not a category. Selecting that payee on *any* transaction, regardless of category, posts a second, mirrored transaction into the linked account for the same amount (opposite sign), paired via `transfer_account_id` — so an $800 outflow with payee "Dachang House debt" both spends from whatever category it's budgeted under *and* reduces that loan account's balance by $800, automatically. (An earlier version of this linked a category instead — payee turned out to be the right unit, since a debt payment isn't inherently one category, and category-linking collided with the auto-generated category taking the "one link per account" slot.)
@@ -193,7 +193,7 @@ jszip.
 
 Reproduce:
 ```
-du -sh /tmp/budgetsbro-device/Build/Products/Release-iphoneos/BudgetsBro.app
+du -sh /tmp/wealthworth-device/Build/Products/Release-iphoneos/WealthWorth.app
 npx react-native bundle --platform ios --dev false --entry-file index.ts \
   --bundle-output /tmp/bb.bundle --sourcemap-output /tmp/bb.map
 # then sum sourcesContent lengths in /tmp/bb.map, grouped by node_modules package
@@ -219,7 +219,7 @@ Runtime shape:
 - **Restore**: pick a backup source → download → validate schema-version tag → full replace of local DB (destructive-and-confirmed, no merge/dedupe for MVP).
 - **S3 credential validation, on save, before the key is accepted** (fail closed — reject and explain, don't silently store an unusable/unsafe credential):
   1. **Reachable**: sign and send a lightweight request (e.g. `HEAD` the bucket) — confirms the endpoint/region/bucket name resolve at all.
-  2. **Read/write**: write a small marker object (e.g. `.budgetsbro/write-test`) and read it back, then delete it — confirms the credential can actually do both, not just list.
+  2. **Read/write**: write a small marker object (e.g. `.wealthworth/write-test`) and read it back, then delete it — confirms the credential can actually do both, not just list.
   3. **Not public**: check the bucket's Public Access Block config / ACL — reject if the bucket is publicly readable or writable; this is a personal finance backup target, not a public one.
   4. **No anonymous access**: repeat the reachability check with no credentials — must fail. If an unauthenticated request succeeds, the bucket policy is too permissive regardless of what this app's own IAM user can do.
   - Any step failing shows a specific, actionable error (which check failed and why) instead of a generic "invalid credentials" — the user provisioned this bucket themselves and needs to know what to fix in AWS.

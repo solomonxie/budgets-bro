@@ -10,9 +10,9 @@
 set -e
 cd "$(dirname "$0")/.."
 
-SCHEME=BudgetsBro
+SCHEME=WealthWorth
 BUNDLE_ID=$(sed -n 's/^APP_BUNDLE_ID *= *//p' ios/Local.xcconfig)
-DERIVED=${DERIVED_DATA:-/tmp/budgetsbro-device}
+DERIVED=${DERIVED_DATA:-/tmp/wealthworth-device}
 
 # A paired phone reads "connected" while attached and "available (paired)" once
 # it has settled — either will take a build, only "unavailable" won't.

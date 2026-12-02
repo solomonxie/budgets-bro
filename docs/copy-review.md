@@ -7,7 +7,7 @@ Judged against: `AGENTS.md`, `DESIGN.md`, `UIUX-DESIGN.md` (Languages → Copy),
 
 ## Rules
 
-- **Sentence case** for every button, title, heading, menu item, tab and label. Today the app is split roughly half Title Case, half sentence case (`+ Add Account` vs `+ Add item`, `Clear History` vs `Select all`), so neither is the house style yet. Sentence case wins because it reads calmer and matches most hints. Keep capitals for proper nouns and product names: YNAB, iCloud Drive, S3, Face ID, Budgets Bro, Baby Steps (Ramsey's term). Section headings are uppercased by style, so their source case doesn't matter there, but fix it anyway so zh/en source stays consistent.
+- **Sentence case** for every button, title, heading, menu item, tab and label. Today the app is split roughly half Title Case, half sentence case (`+ Add Account` vs `+ Add item`, `Clear History` vs `Select all`), so neither is the house style yet. Sentence case wins because it reads calmer and matches most hints. Keep capitals for proper nouns and product names: YNAB, iCloud Drive, S3, Face ID, Wealth Worth, Baby Steps (Ramsey's term). Section headings are uppercased by style, so their source case doesn't matter there, but fix it anyway so zh/en source stays consistent.
 - **Say what the user sees, not what the code does.** No "row", "leg", "table", "database", "SQLite", "cache", "sync", "prune", "rewind", "migration", "ledger", "on-budget", "envelope", "reading", "log" (as a verb).
 - **One word per concept.** Use the glossary below.
 - **Short.** Hints: 1–2 sentences. Guide bodies: 2–3 sentences. Put the reasoning in `DESIGN.md`, not on screen.
@@ -108,7 +108,7 @@ Judged against: `AGENTS.md`, `DESIGN.md`, `UIUX-DESIGN.md` (Languages → Copy),
 | settings.aiKeyStrategyRoundRobin | Round robin | Take turns | 轮询使用 | 轮流使用 | jargon |
 | settings.deleteS3ConfigConfirmTitle | Delete "{name}"? | Delete “{name}”? | 删除"{name}"？ | 删除「{name}」？ | quotes |
 | settings.privacyHeading | Privacy by Design | Privacy | 隐私即设计 | 隐私 | slogan; zh translationese |
-| settings.privacyBody | Everything lives in one file on this iPhone and is worked out here — the app runs fine with… | Everything stays on this iPhone and works offline. There's no Budgets Bro server and no account, so we never see your data. It goes only where you send it: your iCloud or S3 for backups, your AI key for analysis. Delete the app and the data goes with it. | 所有数据都在这台 iPhone 上的一个文件里… | 所有数据都在这台 iPhone 上，断网也能用。Budgets Bro 没有服务器、无需注册，我们看不到你的任何数据。数据只去你指定的地方：备份到你的 iCloud 或 S3，AI 分析用你自己的密钥。删除应用，数据也随之删除。 | long |
+| settings.privacyBody | Everything lives in one file on this iPhone and is worked out here — the app runs fine with… | Everything stays on this iPhone and works offline. There's no Wealth Worth server and no account, so we never see your data. It goes only where you send it: your iCloud or S3 for backups, your AI key for analysis. Delete the app and the data goes with it. | 所有数据都在这台 iPhone 上的一个文件里… | 所有数据都在这台 iPhone 上，断网也能用。Wealth Worth 没有服务器、无需注册，我们看不到你的任何数据。数据只去你指定的地方：备份到你的 iCloud 或 S3，AI 分析用你自己的密钥。删除应用，数据也随之删除。 | long |
 | settings.lockHeading | App Lock | App lock | — | — | case |
 | settings.bankHeading | Bank Sync | Bank connection | 银行同步 | 银行连接 | it's not a feature; "sync" |
 | settings.newBoardTitle | New Board | New budget | — | — | glossary |
@@ -166,13 +166,13 @@ Judged against: `AGENTS.md`, `DESIGN.md`, `UIUX-DESIGN.md` (Languages → Copy),
 |---|---|---|---|---|---|
 | backup.hint | Each switch backs this board up automatically, every time it changes. iCloud also… | Turn a place on and this budget is backed up there whenever it changes. With iCloud, it comes back by itself if you reinstall. Keys are never included. | 每个开关都会在账本发生变化时自动备份一次… | 打开任意一个，账本每次变动都会自动备份到那里。使用 iCloud 时，重装应用后会自动恢复。密钥不会进入备份。 | "each switch" |
 | backup.icloudNotEntitled | This build of the app isn’t signed for iCloud | iCloud isn't available in this version of the app | 此版本的应用没有 iCloud 签名权限 | 此版本应用暂不支持 iCloud | dev-speak |
-| backup.icloudLocation | = | = | 在「文件」→ iCloud 云盘 → Budgets Bro | 「文件」→ iCloud 云盘 → Budgets Bro | "在" dangles |
+| backup.icloudLocation | = | = | 在「文件」→ iCloud 云盘 → Wealth Worth | 「文件」→ iCloud 云盘 → Wealth Worth | "在" dangles |
 | backup.deleteConnection | Delete Connection | Remove this backup | 删除该连接 | 移除此备份位置 | "connection" jargon |
 | backup.saveCopyHere | + Back Up This Board Here | + Back up now | + 把当前账本备份到这里 | + 立即备份 | wordy |
 | backup.saveCopyFailed | Could not write the backup. | Couldn't save the backup. | 备份写入失败。 | 备份失败。 | "write" |
 | backup.never | never synced | Not backed up yet | 从未同步 | 尚未备份 | glossary |
 | backup.infoTitle | How a backup keeps this yours | How backups work | 备份如何让数据始终属于你 | 备份是怎么工作的 | clever |
-| backup.infoNoServer | Your board lives in one SQLite file on this iPhone… because we run none. | Your budget lives only on this iPhone. There's no Budgets Bro server, account or login, so nothing of yours sits on a machine we run. | …一个 SQLite 文件… | 你的账本只存在这台 iPhone 上。Budgets Bro 没有服务器、没有账号、无需登录，你的数据不会放在我们的任何机器上。 | "SQLite" |
+| backup.infoNoServer | Your board lives in one SQLite file on this iPhone… because we run none. | Your budget lives only on this iPhone. There's no Wealth Worth server, account or login, so nothing of yours sits on a machine we run. | …一个 SQLite 文件… | 你的账本只存在这台 iPhone 上。Wealth Worth 没有服务器、没有账号、无需登录，你的数据不会放在我们的任何机器上。 | "SQLite" |
 | backup.infoDestination | A backup is a full copy of one board, zipped on this device and written straight to… | A backup is a full copy of one budget, sent straight from this iPhone to your own iCloud Drive or S3 bucket. Nothing passes through us. | …你的 iCloud Drive… | 备份是一个账本的完整副本，从本机直接存到你自己的 iCloud 云盘或 S3 存储桶，不经过我们。 | long; zh "iCloud Drive" vs 云盘 |
 | backup.infoSecrets | Keys are never in a backup… marked this-device-only… only board tables — … | Keys are never backed up. Your AI and S3 keys stay in this iPhone's Keychain and never move to another phone. A backup holds only your budget: accounts, categories, payees and transactions. | …备份只读取账本表… | 密钥从不进入备份。AI 和 S3 密钥只存在本机钥匙串中，也不会转移到新手机。备份只包含账本内容：账户、分类、收付方和交易。 | "tables" |
 | backup.infoFullCopy | Every sync writes the whole board, not a change since last time… | Each backup is complete on its own, so the newest file is all you need. | 每次同步写入的都是整个账本… | 每个备份都是完整的，只需最新的那一个就够了。 | sync; long |
@@ -303,7 +303,7 @@ Judged against: `AGENTS.md`, `DESIGN.md`, `UIUX-DESIGN.md` (Languages → Copy),
 |---|---|---|---|---|---|
 | accountInfo.trackingKindBody | What kind of registered account this is. It does not change any arithmetic — a balance is a balance — but… | Which kind of registered plan this is — retirement, first home, education — so reports can tell them apart. It doesn't change any numbers. | 用于标明这是哪一类注册账户。它不会改变任何计算——余额就是余额——… | 标明这是哪类注册计划（退休、首套房、教育），方便报表区分。不影响任何数字。 | long |
 | accountInfo.trackingKindScope | Only plans whose rules the app could actually describe are offered, and nothing here claims… | Only plans the app can describe correctly are listed. Contribution limits and taxes aren't tracked yet. | …而不是被归入一个它并不遵循的计划。 | 只列出应用能准确描述的计划。暂不涉及供款上限和税务。 | legalistic |
-| accountInfo.latestBalanceBody | Type what the bank actually says. Budgets Bro posts one uncategorized adjustment for the difference, payee "Balance Adjustment"… | Enter what your bank shows. The app adds one uncategorized “Balance adjustment” transaction for the difference. | — | — | "posts" |
+| accountInfo.latestBalanceBody | Type what the bank actually says. Wealth Worth posts one uncategorized adjustment for the difference, payee "Balance Adjustment"… | Enter what your bank shows. The app adds one uncategorized “Balance adjustment” transaction for the difference. | — | — | "posts" |
 | accountInfo.latestBalanceFlow | That adjustment runs through Unassigned Cash like any other uncategorized transaction… There is no separate reconciliation mode: this is it. | The adjustment changes your Unassigned money, up or down — money that isn't there has to leave the budget too. | …这里没有单独的对账模式，这就是对账。 | 这笔调整会让「未分配」相应增减——不存在的钱也要从预算中扣除。 | dev-voice |
 | accountInfo.rateHistoryBody | A rate is a fact with a date on it, not one number… | Rates change — a renewal, a central-bank move. Each change starts on its own date and leaves earlier months alone. | 利率是带日期的事实，而不是一个数字… | 利率会变，比如续约或央行调息。每次变动从各自的日期起生效，不影响之前。 | philosophical |
 | accountInfo.rateHistoryUse | Every projection reads the rate that was in force at the time. Adding a change rewrites nothing… Backdate freely… | Every figure uses the rate in effect at the time. You can add past changes too. | — | 所有数字都按当时生效的利率计算，也可以补录过去的变动。 | long |
@@ -689,7 +689,7 @@ Nothing below goes through `t()`, so zh users see English.
 | src/screens/tax/TaxInsightsScreen.tsx:27–40 | province names hardcoded in English | use the existing `province.*` keys; add NT, NU, YT ("Northwest Territories" / 西北地区, "Nunavut" / 努纳武特地区, "Yukon" / 育空地区) |
 | src/screens/tax/TaxInsightsScreen.tsx:61 | `toLocaleDateString('en-US', …)` | use the app locale; zh deadlines currently read "April 30, 2027" |
 | src/secure/appLock.ts:46–47 | `'Face ID'`, `'Touch ID'` | keys: "Face ID" / "面容 ID", "Touch ID" / "触控 ID" |
-| src/sync/parseBackupZip.ts:48 | `Not a recognized backup — pick the .zip from Settings’ "Export Board as .zip".` | "This isn't a Budgets Bro backup. Choose a .zip made with Export this budget." / "这不是 Budgets Bro 的备份。请选择用「导出当前账本」生成的 .zip。" — names a button that doesn't exist |
+| src/sync/parseBackupZip.ts:48 | `Not a recognized backup — pick the .zip from Settings’ "Export Board as .zip".` | "This isn't a Wealth Worth backup. Choose a .zip made with Export this budget." / "这不是 Wealth Worth 的备份。请选择用「导出当前账本」生成的 .zip。" — names a button that doesn't exist |
 | src/import/pickYnabExport.ts:45, src/import/pickAppExport.ts:28 | `That file could not be read.` | "Couldn't open that file." / "无法打开该文件。" |
 | src/import/pickYnabExport.ts:51 | `No Register CSV found inside the zip.` | "This doesn't look like a YNAB export. Choose the .zip from YNAB's Export budget." / "这不像是 YNAB 导出文件，请选择 YNAB「导出预算」生成的 .zip。" |
 | src/import/appExportImporter.ts:19 | `${name} (Imported)`, `'Imported Board'` | "{name} (restored)" / "{name}（恢复）", "Restored budget" / "恢复的账本" |

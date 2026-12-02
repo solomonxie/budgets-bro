@@ -1,4 +1,4 @@
-# Budgets Bro
+# Wealth Worth
 
 > 🚧 Work in progress.
 
@@ -37,7 +37,7 @@ then `npm run ios` does the rest — it picks the connected device itself, or ta
 a UDID: `scripts/install-ios-device.sh <udid>`.
 
 First build from cold is slow (~10-20 min); later ones reuse DerivedData under
-`/tmp/budgetsbro-device`.
+`/tmp/wealthworth-device`.
 
 `ios/` is a real Xcode project, committed and edited by hand — there is no
 prebuild step to regenerate it. After adding a native dependency, or if the

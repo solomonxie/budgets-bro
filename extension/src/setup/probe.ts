@@ -2,7 +2,7 @@ import type { Bucket } from '../../../sync-core/bucket';
 
 // What is under the prefix. 'ready': the phone has published a checkpoint.
 // 'waiting': it's the phone's bucket (daily zips or a started log) but no
-// checkpoint yet. 'empty': nothing of Budgets Bro's — likely a wrong folder.
+// checkpoint yet. 'empty': nothing of Wealth Worth's — likely a wrong folder.
 export type BucketState = 'ready' | 'waiting' | 'empty';
 
 export async function probe(bucket: Bucket): Promise<BucketState> {

@@ -1,9 +1,9 @@
 {
  "name": {
-  "message": "Budgets Bro"
+  "message": "Wealth Worth"
  },
  "description": {
-  "message": "Your Budgets Bro ledger, from your own bucket."
+  "message": "Your Wealth Worth ledger, from your own bucket."
  },
  "setupSubtitle": {
   "message": "Your budget, from your own bucket."
@@ -21,7 +21,7 @@
   "message": "Secret Access Key"
  },
  "setupPrefix": {
-  "message": "Folder (key prefix), e.g. budgets-bro/"
+  "message": "Folder (key prefix), e.g. wealth-worth/"
  },
  "setupShowSecret": {
   "message": "Show secret"
@@ -92,7 +92,7 @@
   "message": "Checking bucket access…"
  },
  "setupNoData": {
-  "message": "No Budgets Bro data in $ARG1$",
+  "message": "No Wealth Worth data in $ARG1$",
   "placeholders": {
    "arg1": {
     "content": "$1"
@@ -135,7 +135,7 @@
   "message": "Waiting for your phone"
  },
  "waitingBody": {
-  "message": "Open Budgets Bro on your iPhone, go to Settings › Backup and turn on Sync with browser under $ARG1$. Your boards appear here as soon as the phone has published them.",
+  "message": "Open Wealth Worth on your iPhone, go to Settings › Backup and turn on Sync with browser under $ARG1$. Your boards appear here as soon as the phone has published them.",
   "placeholders": {
    "arg1": {
     "content": "$1"

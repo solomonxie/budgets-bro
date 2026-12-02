@@ -105,7 +105,7 @@ export class S3Bucket implements Bucket {
     key: string,
     opts: { query?: Record<string, string>; body?: Uint8Array; headers?: Record<string, string> } = {},
   ) {
-    const query = { 'x-budgetsbro-nonce': nonce(), ...opts.query };
+    const query = { 'x-wealthworth-nonce': nonce(), ...opts.query };
     const signed = signS3Request({
       method,
       hostname: `${this.c.bucket}.s3.${this.c.region}.amazonaws.com`,

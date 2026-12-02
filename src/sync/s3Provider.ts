@@ -11,7 +11,7 @@ const CONFIGS_KEY = 'sync_s3_configs';
 // Keeps backups namespaced if the bucket is ever shared with another app,
 // without the user having to think one up. Keys under it are dated — see
 // backupPath.ts.
-export const DEFAULT_S3_KEY_PREFIX = 'budgets-bro';
+export const DEFAULT_S3_KEY_PREFIX = 'wealth-worth';
 
 // Bucket identifies the config (no separate display name) — region is
 // auto-detected (see detectBucketRegion), never typed by the user. keyPrefix
@@ -160,7 +160,7 @@ function nonce(): string {
 // (e.g. `publicAccessBlock`) — it carries an empty value, so both the
 // canonical query string and the URL read `name=`.
 //
-// Every request also gets a unique `x-budgetsbro-nonce` query param, signed like
+// Every request also gets a unique `x-wealthworth-nonce` query param, signed like
 // any other. Without it, iOS's URLSession (which fetch sits on top of)
 // caches responses by URL and can transparently attach a conditional
 // revalidation header (If-Modified-Since/If-None-Match) to a *later*
@@ -187,7 +187,7 @@ function signRequest(
 ): { url: string; headers: Record<string, string> } {
   const hostname = `${config.bucket}.s3.${config.region}.amazonaws.com`;
   const path = objectKey ? `/${objectKey}` : '/';
-  const query: Record<string, string> = { 'x-budgetsbro-nonce': nonce(), ...extraQuery };
+  const query: Record<string, string> = { 'x-wealthworth-nonce': nonce(), ...extraQuery };
   if (subresource) query[subresource] = '';
 
   // Signed here rather than by AWS's own signer — see sync-core/sigv4.ts for why,
@@ -321,7 +321,7 @@ export async function testS3Connection(input: S3ConnectionInput): Promise<string
   const config: S3Config = { id: '_test_', bucket, region, accessKeyId: input.accessKeyId.trim(), secretAccessKey: input.secretAccessKey.trim() };
   await checkReachable(config);
 
-  const key = joinKey(keyPrefix, `.budgets-bro-connection-test-${Date.now()}`);
+  const key = joinKey(keyPrefix, `.wealth-worth-connection-test-${Date.now()}`);
   const marker = utf8ToBytes('ok');
   await put(config, key, marker);
   try {

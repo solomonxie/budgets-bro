@@ -125,7 +125,7 @@ export const en = {
     'iCloud isn’t available in this version of the app',
   'backup.icloudNotReady': 'iCloud isn’t ready yet — try again shortly',
   'backup.icloud': 'iCloud Drive',
-  'backup.icloudLocation': 'In Files → iCloud Drive → Budgets Bro',
+  'backup.icloudLocation': 'In Files → iCloud Drive → Wealth Worth',
   'backup.deleteConnection': 'Delete Connection',
   'backup.saveCopyHere': '+ Back up here now',
   'backup.saveCopyTitle': 'Name this backup',
@@ -137,7 +137,7 @@ export const en = {
   'backup.daysAgo': '{count} d ago',
   'backup.infoTitle': 'How backups work',
   'backup.infoNoServer':
-    'Your board lives only on this iPhone. There’s no Budgets Bro server, no account and no login — nothing of yours sits on a machine we run.',
+    'Your board lives only on this iPhone. There’s no Wealth Worth server, no account and no login — nothing of yours sits on a machine we run.',
   'backup.infoDestination':
     'Each board is backed up as a full copy, zipped on this iPhone and sent straight to storage you own: your iCloud Drive, or your S3 bucket with your own keys. Nothing passes through us.',
   'backup.infoSecrets':
@@ -214,22 +214,22 @@ export const en = {
   'dataSafety.backUpNow': 'Back up now',
   'dataSafety.infoTitle': 'How your data is kept safe',
   'dataSafety.infoWhere':
-    'Your data lives on this iPhone. There’s no Budgets Bro server and no account, so there’s nothing on our side that can lose it, leak it or lock you out of it.',
+    'Your data lives on this iPhone. There’s no Wealth Worth server and no account, so there’s nothing on our side that can lose it, leak it or lock you out of it.',
   'dataSafety.infoLayers':
-    'It’s protected in layers. Every change is recorded and can be undone (History). Once a day, every board is copied into Files on this iPhone (On My iPhone → Budgets Bro → Backups, kept 30 days) and to your iCloud Drive (last 10 days, plus one per month for a year) or S3 bucket (kept forever). Before anything big — an import, a restore, removing all data, an app update — a copy is taken first.',
+    'It’s protected in layers. Every change is recorded and can be undone (History). Once a day, every board is copied into Files on this iPhone (On My iPhone → Wealth Worth → Backups, kept 30 days) and to your iCloud Drive (last 10 days, plus one per month for a year) or S3 bucket (kept forever). Before anything big — an import, a restore, removing all data, an app update — a copy is taken first.',
   'dataSafety.infoReinstall':
     'New phone, or deleted the app? Install it again, signed in to the same Apple ID, and the first screen finds your boards in iCloud Drive and brings them back in one tap.',
   'dataSafety.infoMistake':
     'Something went wrong? Undo it in History, or restore an earlier day from Backup. A restore never overwrites: it opens as a new board beside your others.',
   'dataSafety.infoOpen':
-    'Backups are ordinary .zip files of plain JSON. You can see them in the Files app and read them without Budgets Bro.',
+    'Backups are ordinary .zip files of plain JSON. You can see them in the Files app and read them without Wealth Worth.',
   'dataSafety.infoPhoneBackup':
     'If iCloud Backup is on for this iPhone (iOS Settings → your name → iCloud → iCloud Backup), the phone’s own backup includes this app’s data too.',
   'firstRun.searchingICloud': 'Looking for your backups in iCloud Drive…',
   'firstRun.foundInICloud': 'Found in iCloud Drive',
   'firstRun.foundMeta': '{date} · {count} transactions',
   'firstRun.restoreSelected': 'Restore selected ({count})',
-  'firstRun.title': 'Welcome to Budgets Bro',
+  'firstRun.title': 'Welcome to Wealth Worth',
   'firstRun.body': 'How would you like to start? You can change your mind later in Settings.',
   'firstRun.tryDemo': 'Try with sample data',
   'firstRun.startEmpty': 'Start empty',
@@ -337,7 +337,7 @@ export const en = {
   'lock.modeNone': 'Off',
   'lock.modePasscode': 'Passcode',
   'lock.modeBiometricUnavailable': 'Face ID',
-  'lock.appName': 'Budgets Bro',
+  'lock.appName': 'Wealth Worth',
   'lock.unlock': 'Unlock',
   'lock.passcodeTitle': 'Enter your passcode',
   'lock.passcodeWrong': 'Wrong passcode',
@@ -346,8 +346,8 @@ export const en = {
   'lock.confirmPasscodeTitle': 'Enter it again',
   'lock.setPasscodeHint':
     'Kept in this iPhone’s Keychain, never in a backup. If you forget it, delete and reinstall the app, then bring your boards back from iCloud Drive on the first screen.',
-  'lock.biometricTitle': 'Budgets Bro is locked',
-  'lock.biometricPrompt': 'Unlock Budgets Bro',
+  'lock.biometricTitle': 'Wealth Worth is locked',
+  'lock.biometricPrompt': 'Unlock Wealth Worth',
   'lock.biometricFailed': 'Not recognized. Try again.',
   'lock.noBiometryTitle': 'Face ID isn’t set up',
   'lock.noBiometryMessage':
@@ -388,13 +388,13 @@ export const en = {
   'settings.removeAllData': 'Remove all app data',
   'settings.removeAllDataConfirmTitle': 'Remove all app data?',
   'settings.removeAllDataConfirmMessage':
-    'Deletes every board, setting (except language and the iCloud Drive switch), saved S3 key and local backup on this iPhone. First, every board is backed up to Files (On My iPhone → Budgets Bro → Backups), and to iCloud Drive and S3 if they’re on. That backup isn’t deleted, and neither are backups already in iCloud Drive or S3.',
+    'Deletes every board, setting (except language and the iCloud Drive switch), saved S3 key and local backup on this iPhone. First, every board is backed up to Files (On My iPhone → Wealth Worth → Backups), and to iCloud Drive and S3 if they’re on. That backup isn’t deleted, and neither are backups already in iCloud Drive or S3.',
   'settings.removeAllDataConfirm': 'Remove',
   'settings.removeAllDataCompleteTitle': 'App data removed',
   'settings.removeAllDataCompleteMessage':
     'Everything on this iPhone was removed. You’re starting with an empty board.',
   'settings.removeAllDataUploadFailed':
-    'The backup didn’t reach {destinations} — it’s only in Files (On My iPhone → Budgets Bro → Backups).',
+    'The backup didn’t reach {destinations} — it’s only in Files (On My iPhone → Wealth Worth → Backups).',
   'settings.removeAllDataFailedTitle': 'Couldn’t remove app data',
   'settings.removeAllDataFailedMessage': 'Something went wrong.',
   'settings.resetBoardName': 'My Budget',

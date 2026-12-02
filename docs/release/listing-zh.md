@@ -8,16 +8,16 @@ No price wording in name, subtitle, or promotional text (Guideline 2.3.7).
 
 | Field | Value |
 |---|---|
-| Name | `Budgets Bro` |
+| Name | `Wealth Worth` |
 | Subtitle | `每季度审一遍你的每笔账单` |
-| Privacy Policy URL | `https://github.com/solomonxie/budgets-bro/blob/master/docs/release/privacy-policy.md` |
+| Privacy Policy URL | `https://github.com/solomonxie/wealth-worth/blob/master/docs/release/privacy-policy.md` |
 
 ## `1.0` page
 
 | Field | Value |
 |---|---|
 | Screenshots (iPhone 6.9") | `screenshots/zh-Hans/*.jpg`, in filename order |
-| Support URL | `https://github.com/solomonxie/budgets-bro/issues` |
+| Support URL | `https://github.com/solomonxie/wealth-worth/issues` |
 | Marketing URL | leave blank |
 
 Keywords:
@@ -35,9 +35,9 @@ Promotional Text:
 Description:
 
 ```
-Budgets Bro 不只是记账预算。它每季度把你所有的固定扣费拿出来让你逐一决定，告诉你常买的东西是不是在涨价、没有收入时现金还能撑几个月、贷款和到手收入相比是否健康。所有数据只留在你的 iPhone 上：无需账号，没有服务器，不连银行。
+Wealth Worth 不只是记账预算。它每季度把你所有的固定扣费拿出来让你逐一决定，告诉你常买的东西是不是在涨价、没有收入时现金还能撑几个月、贷款和到手收入相比是否健康。所有数据只留在你的 iPhone 上：无需账号，没有服务器，不连银行。
 
-只在 Budgets Bro
+只在 Wealth Worth
 • 季度复盘——从你自己的支出里识别每笔固定扣费（同一收款方、同一金额），每季度逐一决定：保留、找替代、改月付/年付、取消并退款。决定会变成待办，不会自动改动任何数据。
 • 物价追踪——记下这一单买了什么，就能看到每样东西的价格走势和购买频率。
 • 现金续航——没有收入时，现金还能撑几个月，逐月可见。

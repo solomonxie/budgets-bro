@@ -1,8 +1,8 @@
 // Placeholders for a fresh clone. Put your own values in ios/Local.xcconfig (gitignored):
 //   DEVELOPMENT_TEAM = ABCDE12345
-//   APP_BUNDLE_ID = com.yourname.budgetsbro
+//   APP_BUNDLE_ID = com.yourname.wealthworth
 DEVELOPMENT_TEAM =
-APP_BUNDLE_ID = com.example.budgetsbro
+APP_BUNDLE_ID = com.example.wealthworth
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_ID)
 
 // Xcode expands $(...) in Info.plist values but not keys; the preprocessor

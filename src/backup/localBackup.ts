@@ -19,7 +19,7 @@ import {
 import { isDemoMode } from '../db/client';
 
 // Tier 1: the copy that lives on the phone, in the app's own Documents
-// folder, where the Files app can see it ("On My iPhone → Budgets Bro →
+// folder, where the Files app can see it ("On My iPhone → Wealth Worth →
 // Backups").
 //
 // It does not survive deleting the app — nothing in this sandbox does — and

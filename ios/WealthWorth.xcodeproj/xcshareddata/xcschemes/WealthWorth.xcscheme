@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "BudgetsBro.app"
-               BlueprintName = "BudgetsBro"
-               ReferencedContainer = "container:BudgetsBro.xcodeproj">
+               BuildableName = "WealthWorth.app"
+               BlueprintName = "WealthWorth"
+               ReferencedContainer = "container:WealthWorth.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "BudgetsBroTests.xctest"
-               BlueprintName = "BudgetsBroTests"
-               ReferencedContainer = "container:BudgetsBro.xcodeproj">
+               BuildableName = "WealthWorthTests.xctest"
+               BlueprintName = "WealthWorthTests"
+               ReferencedContainer = "container:WealthWorth.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "BudgetsBro.app"
-            BlueprintName = "BudgetsBro"
-            ReferencedContainer = "container:BudgetsBro.xcodeproj">
+            BuildableName = "WealthWorth.app"
+            BlueprintName = "WealthWorth"
+            ReferencedContainer = "container:WealthWorth.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "BudgetsBro.app"
-            BlueprintName = "BudgetsBro"
-            ReferencedContainer = "container:BudgetsBro.xcodeproj">
+            BuildableName = "WealthWorth.app"
+            BlueprintName = "WealthWorth"
+            ReferencedContainer = "container:WealthWorth.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

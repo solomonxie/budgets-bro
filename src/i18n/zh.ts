@@ -123,7 +123,7 @@ export const zh: Record<keyof typeof en, string> = {
   'backup.icloudNotEntitled': '此版本应用暂不支持 iCloud',
   'backup.icloudNotReady': 'iCloud 还没准备好 —— 请稍后再试',
   'backup.icloud': 'iCloud 云盘',
-  'backup.icloudLocation': '在「文件」→ iCloud 云盘 → Budgets Bro',
+  'backup.icloudLocation': '在「文件」→ iCloud 云盘 → Wealth Worth',
   'backup.deleteConnection': '删除该连接',
   'backup.saveCopyHere': '+ 立即备份到这里',
   'backup.saveCopyTitle': '为这个备份命名',
@@ -135,7 +135,7 @@ export const zh: Record<keyof typeof en, string> = {
   'backup.daysAgo': '{count} 天前',
   'backup.infoTitle': '备份是怎么工作的',
   'backup.infoNoServer':
-    '你的账本只存在这台 iPhone 上。Budgets Bro 没有服务器、没有账号、无需登录，你的数据不会放在我们的任何机器上。',
+    '你的账本只存在这台 iPhone 上。Wealth Worth 没有服务器、没有账号、无需登录，你的数据不会放在我们的任何机器上。',
   'backup.infoDestination':
     '每个账本都会完整备份，在本机打包后直接存到你自己的地方：你的 iCloud 云盘，或用你自己密钥的 S3 存储桶。不经过我们。',
   'backup.infoSecrets':
@@ -209,22 +209,22 @@ export const zh: Record<keyof typeof en, string> = {
   'dataSafety.backUpNow': '立即备份',
   'dataSafety.infoTitle': '你的数据如何保证安全',
   'dataSafety.infoWhere':
-    '你的数据保存在这台 iPhone 上。没有 Budgets Bro 服务器，也没有账号，所以我们这边没有任何东西会弄丢、泄露你的数据，或把你锁在外面。',
+    '你的数据保存在这台 iPhone 上。没有 Wealth Worth 服务器，也没有账号，所以我们这边没有任何东西会弄丢、泄露你的数据，或把你锁在外面。',
   'dataSafety.infoLayers':
-    '数据有多层保护。每次改动都有记录，可以撤销（历史记录）。每天，每个账本都会复制一份到本机「文件」（我的 iPhone → Budgets Bro → Backups，保留 30 天），并复制到你的 iCloud 云盘（保留最近 10 天，外加一年内每月一份）或 S3 存储桶（永久保留）。在做大操作之前——导入、恢复、删除所有数据、应用更新——都会先备份一份。',
+    '数据有多层保护。每次改动都有记录，可以撤销（历史记录）。每天，每个账本都会复制一份到本机「文件」（我的 iPhone → Wealth Worth → Backups，保留 30 天），并复制到你的 iCloud 云盘（保留最近 10 天，外加一年内每月一份）或 S3 存储桶（永久保留）。在做大操作之前——导入、恢复、删除所有数据、应用更新——都会先备份一份。',
   'dataSafety.infoReinstall':
     '换了新手机，或删掉了应用？登录同一个 Apple ID 重新安装，首屏会在 iCloud 云盘里找到你的账本，一键恢复。',
   'dataSafety.infoMistake':
     '哪里出错了？在历史记录里撤销，或在「备份」里恢复之前某一天的副本。恢复从不覆盖：它会作为新账本出现在其他账本旁边。',
   'dataSafety.infoOpen':
-    '备份是普通的 .zip 文件，里面是纯文本 JSON。你可以在「文件」App 里看到它们，不用 Budgets Bro 也能读取。',
+    '备份是普通的 .zip 文件，里面是纯文本 JSON。你可以在「文件」App 里看到它们，不用 Wealth Worth 也能读取。',
   'dataSafety.infoPhoneBackup':
     '如果这台 iPhone 开启了 iCloud 云备份（iOS 设置 → 你的名字 → iCloud → iCloud 云备份），手机自身的备份也会包含本应用的数据。',
   'firstRun.searchingICloud': '正在 iCloud 云盘中查找你的备份…',
   'firstRun.foundInICloud': '在 iCloud 云盘中找到',
   'firstRun.foundMeta': '{date} · {count} 笔交易',
   'firstRun.restoreSelected': '恢复所选（{count}）',
-  'firstRun.title': '欢迎使用 Budgets Bro',
+  'firstRun.title': '欢迎使用 Wealth Worth',
   'firstRun.body': '想怎么开始？之后也可以在设置中更改。',
   'firstRun.tryDemo': '用示例数据试试',
   'firstRun.startEmpty': '从空账本开始',
@@ -332,7 +332,7 @@ export const zh: Record<keyof typeof en, string> = {
   'lock.modeNone': '关闭',
   'lock.modePasscode': '数字密码',
   'lock.modeBiometricUnavailable': 'Face ID',
-  'lock.appName': 'Budgets Bro',
+  'lock.appName': 'Wealth Worth',
   'lock.unlock': '解锁',
   'lock.passcodeTitle': '输入密码',
   'lock.passcodeWrong': '密码错误',
@@ -341,8 +341,8 @@ export const zh: Record<keyof typeof en, string> = {
   'lock.confirmPasscodeTitle': '请再输入一次',
   'lock.setPasscodeHint':
     '保存在这台 iPhone 的钥匙串中，不进入备份。忘记密码的话，删除并重装应用，然后在首屏从 iCloud 云盘恢复你的账本。',
-  'lock.biometricTitle': 'Budgets Bro 已锁定',
-  'lock.biometricPrompt': '解锁 Budgets Bro',
+  'lock.biometricTitle': 'Wealth Worth 已锁定',
+  'lock.biometricPrompt': '解锁 Wealth Worth',
   'lock.biometricFailed': '未能识别，请重试。',
   'lock.noBiometryTitle': '尚未设置面容 ID',
   'lock.noBiometryMessage':
@@ -383,12 +383,12 @@ export const zh: Record<keyof typeof en, string> = {
   'settings.removeAllData': '删除所有应用数据',
   'settings.removeAllDataConfirmTitle': '删除所有应用数据？',
   'settings.removeAllDataConfirmMessage':
-    '将删除本机所有账本、设置（语言和 iCloud 云盘开关除外）、已保存的 S3 密钥以及本地备份。删除前会先把所有账本备份到「文件」（我的 iPhone → Budgets Bro → Backups），如已开启 iCloud 云盘和 S3，也会一并备份。这份备份不会被删除，iCloud 云盘和 S3 中已有的备份也不受影响。',
+    '将删除本机所有账本、设置（语言和 iCloud 云盘开关除外）、已保存的 S3 密钥以及本地备份。删除前会先把所有账本备份到「文件」（我的 iPhone → Wealth Worth → Backups），如已开启 iCloud 云盘和 S3，也会一并备份。这份备份不会被删除，iCloud 云盘和 S3 中已有的备份也不受影响。',
   'settings.removeAllDataConfirm': '删除',
   'settings.removeAllDataCompleteTitle': '应用数据已删除',
   'settings.removeAllDataCompleteMessage': '本机数据已清除，现在是一个空账本。',
   'settings.removeAllDataUploadFailed':
-    '备份未能上传到 {destinations}，只保存在“文件”中（我的 iPhone → Budgets Bro → Backups）。',
+    '备份未能上传到 {destinations}，只保存在“文件”中（我的 iPhone → Wealth Worth → Backups）。',
   'settings.removeAllDataFailedTitle': '无法删除应用数据',
   'settings.removeAllDataFailedMessage': '出了点问题。',
   'settings.resetBoardName': '我的预算',

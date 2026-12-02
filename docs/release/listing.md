@@ -1,18 +1,18 @@
-# Publishing Budgets Bro — step by step
+# Publishing Wealth Worth — step by step
 
 Every field below is ready to paste. `TODO` = only you can supply it.
-App Store Connect paths start at **Apps → Budgets Bro → Distribution →**.
+App Store Connect paths start at **Apps → Wealth Worth → Distribution →**.
 
 | | |
 |---|---|
-| Bundle ID | `com.example.budgetsbro` |
-| SKU | `budgetsbro-ios` |
+| Bundle ID | `com.example.wealthworth` |
+| SKU | `wealthworth-ios` |
 | Version | `1.0` (`MARKETING_VERSION`) |
 | Build | timestamp, set by `npm run release:ios` |
 | Devices | iPhone only (`TARGETED_DEVICE_FAMILY = 1`) — no iPad screenshots needed |
 | Min iOS | 16.4 |
-| Privacy Policy URL | `https://github.com/solomonxie/budgets-bro/blob/master/docs/release/privacy-policy.md` |
-| Support URL | `https://github.com/solomonxie/budgets-bro/issues` |
+| Privacy Policy URL | `https://github.com/solomonxie/wealth-worth/blob/master/docs/release/privacy-policy.md` |
+| Support URL | `https://github.com/solomonxie/wealth-worth/issues` |
 
 ---
 
@@ -32,7 +32,7 @@ App Store Connect paths start at **Apps → Budgets Bro → Distribution →**.
 Already created by automatic signing during device builds. Verify at
 developer.apple.com → Certificates, Identifiers & Profiles:
 
-- [ ] Identifiers → `com.example.budgetsbro` → **iCloud** checked (CloudKit/iCloud Documents), container `iCloud.com.example.budgetsbro` assigned.
+- [ ] Identifiers → `com.example.wealthworth` → **iCloud** checked (CloudKit/iCloud Documents), container `iCloud.com.example.wealthworth` assigned.
 - [ ] The entitlements file no longer pins `Development`; `ios/ExportOptions.plist` sets `iCloudContainerEnvironment = Production` at export.
 
 ## 5. Run on the iPhone
@@ -46,10 +46,10 @@ developer.apple.com → Certificates, Identifiers & Profiles:
 | Field | Value |
 |---|---|
 | Platforms | iOS |
-| Name | `Budgets Bro` |
+| Name | `Wealth Worth` |
 | Primary Language | English (U.S.) |
-| Bundle ID | `com.example.budgetsbro` (dropdown) |
-| SKU | `budgetsbro-ios` |
+| Bundle ID | `com.example.wealthworth` (dropdown) |
+| SKU | `wealthworth-ios` |
 | User Access | Full Access |
 
 ## 7. Listing content
@@ -65,7 +65,7 @@ make release
 Runs the typecheck and tests, then archives Release, signs for App Store and uploads (`scripts/release-ios.sh`) — no Xcode clicks.
 Processing in App Store Connect: 15–60 min, then an email "build has completed processing".
 
-Fallback, Xcode GUI: open `ios/BudgetsBro.xcworkspace` → destination **Any iOS Device (arm64)** → Product → **Archive** → Organizer → **Distribute App** → App Store Connect → Upload.
+Fallback, Xcode GUI: open `ios/WealthWorth.xcworkspace` → destination **Any iOS Device (arm64)** → Product → **Archive** → Organizer → **Distribute App** → App Store Connect → Upload.
 
 ## 10. TestFlight
 
@@ -120,7 +120,7 @@ Before resubmitting: App Store Connect → Apps → make sure no other app or ol
 Reply (App Review → the message → **Reply**), attach a ~90 s recording of the distinct features from a fresh "Try with sample data" launch:
 
 ```
-Hello, thank you for the review. We've resubmitted build <BUILD> with updated metadata, screenshots and first-launch flow so the app's distinct features are visible straight away. Budgets Bro is not a template or a repackaged budgeting app; it was written from scratch, by one developer, around features we have not found together in any other app on the App Store:
+Hello, thank you for the review. We've resubmitted build <BUILD> with updated metadata, screenshots and first-launch flow so the app's distinct features are visible straight away. Wealth Worth is not a template or a repackaged budgeting app; it was written from scratch, by one developer, around features we have not found together in any other app on the App Store:
 
 1. Quarterly Review (Insights → Quarterly Review): detects recurring payments from the user's own spending (same payee, exact amount) and asks for one decision per bill each quarter: keep, find an alternative, switch billing period, or cancel and ask for a refund. Decisions become to-dos; nothing is changed automatically.
 2. Tracked Prices (Insights → Tracked Prices): items recorded inside a purchase, with each item's price and purchase frequency over time.
@@ -166,8 +166,8 @@ Upload in filename order:
 To capture, from the paired iPhone (unlocked, full battery, Wi-Fi, Do Not Disturb):
 
 ```
-scripts/device-screenshots.sh en && scripts/store-screenshots.sh /tmp/budgetsbro-shots/en
-scripts/device-screenshots.sh zh && scripts/store-screenshots.sh /tmp/budgetsbro-shots/zh docs/release/screenshots/zh-Hans
+scripts/device-screenshots.sh en && scripts/store-screenshots.sh /tmp/wealthworth-shots/en
+scripts/device-screenshots.sh zh && scripts/store-screenshots.sh /tmp/wealthworth-shots/zh docs/release/screenshots/zh-Hans
 ```
 
 It ends by putting the normal build back. Turn Demo Mode off in Settings afterwards.
@@ -187,7 +187,7 @@ App Preview video: skip for 1.0.
 | Promotional Text | below |
 | Description | below |
 | Keywords | below |
-| Support URL | `https://github.com/solomonxie/budgets-bro/issues` |
+| Support URL | `https://github.com/solomonxie/wealth-worth/issues` |
 | Marketing URL | leave blank |
 | Version | `1.0` |
 | Copyright | `2026 solomonxie` |
@@ -210,9 +210,9 @@ Every quarter it lists your recurring bills to keep or cancel. It tracks what th
 Description:
 
 ```
-Budgets Bro is a budgeting app that doesn't stop at the budget. Every quarter it lists your recurring bills to keep or cancel. It shows which things you buy are getting more expensive, how many months your cash would last without income, and whether your loans fit your take-home pay. Everything stays on your iPhone. No account, no server, no bank login.
+Wealth Worth is a budgeting app that doesn't stop at the budget. Every quarter it lists your recurring bills to keep or cancel. It shows which things you buy are getting more expensive, how many months your cash would last without income, and whether your loans fit your take-home pay. Everything stays on your iPhone. No account, no server, no bank login.
 
-ONLY IN BUDGETS BRO
+ONLY IN WEALTH WORTH
 • Quarterly Review — every recurring payment, found from your own spending (same payee, same amount), comes up once a quarter: keep it, find an alternative, switch monthly/annual billing, or cancel and ask for a refund. Each decision becomes a to-do. Nothing changes until you act.
 • Tracked Prices — note what was in the bag, then see each item's price over time and how often you buy it.
 • Runway — how many months your cash would last without income, month by month.
@@ -270,7 +270,7 @@ WHAT IS DISTINCT (with sample data on)
 These run entirely on the device with no bank connection, no account and no server. We are not aware of another budgeting app that combines them.
 
 PURPOSE AND AUDIENCE
-Budgets Bro is a zero-based budgeting app for individuals and households who want to plan their money privately, on their own iPhone. You give every dollar of income a job (a category) before the month starts, record spending as it happens, and see what's left in each category. It solves overspending and "where did the money go" without handing bank logins or financial data to a company: there is no account, no server, and no bank connection.
+Wealth Worth is a zero-based budgeting app for individuals and households who want to plan their money privately, on their own iPhone. You give every dollar of income a job (a category) before the month starts, record spending as it happens, and see what's left in each category. It solves overspending and "where did the money go" without handing bank logins or financial data to a company: there is no account, no server, and no bank connection.
 
 HOW TO USE THE MAIN FEATURES (with Demo Mode on)
 - Budget tab: the month's categories, what's assigned and what's left. Tap a category's amount to assign money.
@@ -291,7 +291,7 @@ REGIONAL DIFFERENCES
 The app works the same in every region. It is available in English and Simplified Chinese. A few calculators model specific rules — Canadian home purchase and mortgage rules and Canadian tax-year insights — and are simply options in the list elsewhere.
 
 REGULATION
-Budgets Bro is a personal record-keeping and planning tool. It does not move money, hold funds, lend, process payments, connect to banks or give investment advice; calculator results are estimates for planning. No third-party protected material is included.
+Wealth Worth is a personal record-keeping and planning tool. It does not move money, hold funds, lend, process payments, connect to banks or give investment advice; calculator results are estimates for planning. No third-party protected material is included.
 
 All data is stored in a local database on the device; we receive none of it.
 ```
@@ -302,14 +302,14 @@ What's New: not shown for a first version. From 1.1 on, write it here.
 
 | Field | Value |
 |---|---|
-| Name | `Budgets Bro` |
+| Name | `Wealth Worth` |
 | Subtitle (30/30) | `Quarterly review of every bill` |
 | Category — Primary | Finance |
 | Category — Secondary | Productivity |
 | Content Rights | **No**, it does not contain, show, or access third-party content |
 | Age Rating | **Edit** → answer below → result **4+** |
 | License Agreement | Apple standard EULA (default) |
-| Privacy Policy URL | `https://github.com/solomonxie/budgets-bro/blob/master/docs/release/privacy-policy.md` |
+| Privacy Policy URL | `https://github.com/solomonxie/wealth-worth/blob/master/docs/release/privacy-policy.md` |
 
 Age rating questionnaire — every answer:
 

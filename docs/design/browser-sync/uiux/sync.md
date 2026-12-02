@@ -62,7 +62,7 @@ Width 60. Toggle sits under the bucket's own row, not a new section.
  BACKUP
  Each switch backs this board up automatically…
  iCloud Drive                                        ─●
- In Files → iCloud Drive → Budgets Bro · 2 h ago
+ In Files → iCloud Drive → Wealth Worth · 2 h ago
  my-bucket                                           ─●
  s3://my-bucket/byo-budget/ · 2 h ago
     Sync with browser                                ─●   ← indented sub-row

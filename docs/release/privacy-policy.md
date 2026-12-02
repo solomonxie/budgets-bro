@@ -1,8 +1,8 @@
-# Privacy Policy — Budgets Bro
+# Privacy Policy — Wealth Worth
 
 _Last updated: 2026-10-21_
 
-Budgets Bro does not collect, transmit, or store your personal data on any server we control. We operate no server.
+Wealth Worth does not collect, transmit, or store your personal data on any server we control. We operate no server.
 
 ## What the app stores
 Your accounts, transactions, budgets, categories, payees, and settings are kept in a database file on your device. They stay there unless you choose to back them up or export them.
@@ -31,4 +31,4 @@ Deleting the app removes the local database. Backups you created in your own iCl
 Material changes to this policy will be published here with a new date.
 
 ## Contact
-Questions or requests: https://github.com/solomonxie/budgets-bro/issues
+Questions or requests: https://github.com/solomonxie/wealth-worth/issues

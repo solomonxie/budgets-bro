@@ -7,7 +7,7 @@ App Store Connect → TestFlight → External Testing → **+** group → add th
 Beta App Description (≤4000):
 
 ```
-Budgets Bro is a budgeting app that doesn't stop at the budget. It lists your recurring bills each quarter to keep or cancel, shows which things you buy are getting more expensive, and tells you how many months your cash would last without income. Everything stays on your iPhone: no account, no server, no bank connection.
+Wealth Worth is a budgeting app that doesn't stop at the budget. It lists your recurring bills each quarter to keep or cancel, shows which things you buy are getting more expensive, and tells you how many months your cash would last without income. Everything stays on your iPhone: no account, no server, no bank connection.
 
 To look around without your own numbers, tap "Try with sample data" on first launch. Settings (top-left icon) → Demo Mode turns it off again.
 

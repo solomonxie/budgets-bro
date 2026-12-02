@@ -86,7 +86,7 @@ export function toStored(c: Change): StoredRow {
   return out;
 }
 
-export const openDb = (name = 'budgets-bro'): Promise<IDBDatabase> =>
+export const openDb = (name = 'wealth-worth'): Promise<IDBDatabase> =>
   new Promise((resolve, reject) => {
     const req = indexedDB.open(name, 1);
     req.onupgradeneeded = () => {

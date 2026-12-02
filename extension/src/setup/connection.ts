@@ -6,7 +6,7 @@ import type { S3Connection } from '../../../sync-core/bucket';
 export type Connection = S3Connection & { keyPrefix: string };
 
 // The phone's default (src/sync/s3Provider.ts DEFAULT_S3_KEY_PREFIX).
-export const DEFAULT_PREFIX = 'budgets-bro';
+export const DEFAULT_PREFIX = 'wealth-worth';
 export const ACCESS_KEY_LENGTH = 20;
 export const SECRET_KEY_LENGTH = 40;
 

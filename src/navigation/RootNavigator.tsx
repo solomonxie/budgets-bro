@@ -96,9 +96,9 @@ function Tabs() {
         })}
       >
         <Tab.Screen
-          name="Budget"
-          component={BudgetStackNavigator}
-          options={{ tabBarLabel: t('nav.budget') }}
+          name="Accounts"
+          component={AccountsStackNavigator}
+          options={{ tabBarLabel: t('nav.accounts') }}
         />
         <Tab.Screen
           name="SpendTab"
@@ -118,14 +118,14 @@ function Tabs() {
           })}
         />
         <Tab.Screen
-          name="Accounts"
-          component={AccountsStackNavigator}
-          options={{ tabBarLabel: t('nav.accounts') }}
-        />
-        <Tab.Screen
           name="Insights"
           component={InsightsStackNavigator}
           options={{ tabBarLabel: t('nav.insights') }}
+        />
+        <Tab.Screen
+          name="Budget"
+          component={BudgetStackNavigator}
+          options={{ tabBarLabel: t('nav.budget') }}
         />
       </Tab.Navigator>
     </>

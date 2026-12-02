@@ -1,6 +1,6 @@
 # App Source
 
-TypeScript/React Native source for Budgets Bro:
+TypeScript/React Native source for Wealth Worth:
 
 - `screens/` — one folder per tab/feature area
 - `components/` — shared UI building blocks

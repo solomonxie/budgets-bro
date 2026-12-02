@@ -62,7 +62,7 @@ Every sync writes a full copy of this board…  yours (no server, your storage,
 
 ┌────────────────────────────────────────┐
 │ iCloud Drive                      [on] │  tap → ICloudBrowserModal
-│ In Files → iCloud Drive → Budgets Bro   │
+│ In Files → iCloud Drive → Wealth Worth   │
 ├────────────────────────────────────────┤
 │ my-bucket                         [on] │  tap → S3BrowserModal
 │ s3://my-bucket/budget · 2 h ago         │

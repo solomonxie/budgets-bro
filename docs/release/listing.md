@@ -95,7 +95,7 @@ Recording (the build Apple reviews, on the iPhone, current iOS):
 1. iPhone Settings → Control Center → add **Screen Recording**. Turn on Do Not Disturb.
 2. Fresh install from TestFlight → **Try with sample data** (keeps your real numbers out). Swipe the app away.
 3. Start recording, then launch the app from the Home Screen.
-4. ~2 minutes, distinct features first: Insights → Quarterly Review (decide one bill) → Tracked Prices (one item's trend) → Runway card → Accounts → a loan → Health / stress test → Insights → Homes → Budget (assign an amount) → Spend (payee, category, one item, Save) → Settings (History, app lock, backups).
+4. ~2 minutes, distinct features first: Insights → Quarterly Review (decide one bill) → Tracked Prices (one item's trend) → Runway card → Accounts → a loan → Health / stress test → Insights → Homes → Flow (assign an amount) → Spend (payee, category, one item, Save) → Settings (History, app lock, backups).
 5. Stop. Photos → trim → share the video.
 
 Reply: `App Review` in App Store Connect → the message → **Reply**, attach the video (or a link, e.g. an unlisted YouTube/iCloud link, if it's too large), paste:
@@ -157,7 +157,7 @@ Upload in filename order:
 4. `04-loan` — mortgage account with Health / stress test
 5. `05-house` — Homes
 6. `06-insights` — Insights
-7. `07-budgets` — Budget
+7. `07-budgets` — Flow
 8. `08-settings` — "no server, no account" copy
 
 - `docs/release/screenshots/*.jpg` — 1320 × 2868 (English)
@@ -231,7 +231,7 @@ TAX AND PLANNING
 • Tax-year insights and a tax-savings calculator
 • Cost of Living: a city's costs next to what you actually spend
 • Amortization, auto loan, payoff, debt-to-income, compound interest, investment growth
-• Budget tab for a monthly category plan, if you want one
+• Flow tab for a monthly category plan, if you want one
 
 YOUR DATA
 • A local database on the device; works with the network off
@@ -271,7 +271,7 @@ PURPOSE AND AUDIENCE
 Wealth Worth is a personal finance manager for individuals and households who want to see their whole financial picture privately, on their own iPhone: net worth across accounts, how loans fit take-home pay, which home to buy and whether to rent, what the things they buy cost over time, tax-year insights, and how long their cash would last. A monthly budget is one tab among these. It does this without handing bank logins or financial data to a company: there is no account, no server, and no bank connection.
 
 HOW TO USE THE MAIN FEATURES (with Demo Mode on)
-- Budget tab: the month's categories, what's assigned and what's left. Tap a category's amount to assign money.
+- Flow tab: the month's categories, what's assigned and what's left. Tap a category's amount to assign money.
 - Spend tab: enter an amount, pick a payee, category and account, Save.
 - Accounts tab: balances, net worth; tap an account for its transactions and balance trend.
 - Insights tab: spending breakdown, trends, Baby Steps plan, payee and price trends, mortgage/loan/investment calculators.

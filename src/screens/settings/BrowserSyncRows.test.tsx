@@ -36,7 +36,7 @@ function render(v: BrowserSyncView, configId = 'c1') {
 describe('BrowserSyncRows', () => {
   it('off: only the switch, with the hint', () => {
     const { texts, toggle } = render(view({ enabled: false }));
-    expect(texts).toEqual(['Sync with browser', 'Edit this budget from Chrome too']);
+    expect(texts).toEqual(['Sync with browser', 'Edit this board from Chrome too']);
     expect(toggle.value).toBe(false);
     expect(toggle.disabled).toBe(false);
   });

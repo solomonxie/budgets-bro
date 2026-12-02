@@ -67,9 +67,9 @@ export const zh: Record<keyof typeof en, string> = {
   'assignedAmountModal.exceedsError': '比未分配的钱多 {amount}',
   'assignedAmountModal.history': '历史记录',
 
-  'settings.boardsHeading': '预算账本',
+  'settings.boardsHeading': '账本',
   'settings.boardsHint':
-    '每个账本是一份独立的预算，比如家庭和副业，可随时切换。',
+    '每个账本是一套独立的账，比如家庭和副业，可随时切换。',
   'settings.newBoardLink': '+ 新建账本',
   'settings.payeeSelectPlaceholder': '选择或创建…',
   'settings.payeeSearchPlaceholder': '搜索或输入新的收款方',
@@ -366,7 +366,7 @@ export const zh: Record<keyof typeof en, string> = {
   'settings.version': '版本',
   'settings.newBoardTitle': '新建账本',
   'settings.renameBoardTitle': '重命名账本',
-  'settings.boardNamePlaceholder': '例如 个人预算',
+  'settings.boardNamePlaceholder': '例如 家庭',
   'settings.deleteBoardConfirmTitle': '删除「{name}」？',
   'settings.deleteBoardConfirmMessage':
     '其中的所有账户、分类和交易也将一并删除。此操作无法撤销。',
@@ -391,7 +391,7 @@ export const zh: Record<keyof typeof en, string> = {
     '备份未能上传到 {destinations}，只保存在“文件”中（我的 iPhone → Wealth Worth → Backups）。',
   'settings.removeAllDataFailedTitle': '无法删除应用数据',
   'settings.removeAllDataFailedMessage': '出了点问题。',
-  'settings.resetBoardName': '我的预算',
+  'settings.resetBoardName': '我的账本',
 
   'settingsModal.title': '设置',
 
@@ -1913,7 +1913,7 @@ export const zh: Record<keyof typeof en, string> = {
 
   // Early repayment (China)
 
-  'nav.budget': '预算',
+  'nav.budget': '流向',
   'nav.spend': '记一笔',
   'nav.accounts': '账户',
   'nav.insights': '洞察',
@@ -1977,7 +1977,7 @@ export const zh: Record<keyof typeof en, string> = {
   'browserSync.emptyValue': '（空）',
   'browserSync.conflicts': '在两处被修改',
   'browserSync.toggle': '与浏览器同步',
-  'browserSync.offHint': '也可以在 Chrome 中编辑这个预算',
+  'browserSync.offHint': '也可以在 Chrome 中编辑这个账本',
   'browserSync.synced': '已同步 · {time}',
   'browserSync.publishing': '正在发布你的账本… {count}',
   'browserSync.waiting': '{count} 项待同步',

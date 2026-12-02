@@ -66,9 +66,9 @@ export const en = {
   'assignedAmountModal.exceedsError': '{amount} more than you have unassigned',
   'assignedAmountModal.history': 'History',
 
-  'settings.boardsHeading': 'Budget Boards',
+  'settings.boardsHeading': 'Boards',
   'settings.boardsHint':
-    'Each board is a separate budget — say, household and side business. Switch between them any time.',
+    'Each board is a separate set of books — say, household and side business. Switch between them any time.',
   'settings.newBoardLink': '+ New Board',
   'settings.payeeSelectPlaceholder': 'Select or create…',
   'settings.payeeSearchPlaceholder': 'Search or type a new payee',
@@ -371,7 +371,7 @@ export const en = {
   'settings.version': 'Version',
   'settings.newBoardTitle': 'New Board',
   'settings.renameBoardTitle': 'Rename Board',
-  'settings.boardNamePlaceholder': 'e.g. Personal Budget',
+  'settings.boardNamePlaceholder': 'e.g. Household',
   'settings.deleteBoardConfirmTitle': 'Delete "{name}"?',
   'settings.deleteBoardConfirmMessage':
     'Every account, category and transaction in it is deleted too. This can’t be undone.',
@@ -397,7 +397,7 @@ export const en = {
     'The backup didn’t reach {destinations} — it’s only in Files (On My iPhone → Wealth Worth → Backups).',
   'settings.removeAllDataFailedTitle': 'Couldn’t remove app data',
   'settings.removeAllDataFailedMessage': 'Something went wrong.',
-  'settings.resetBoardName': 'My Budget',
+  'settings.resetBoardName': 'My Money',
 
   'settingsModal.title': 'Settings',
 
@@ -1945,7 +1945,7 @@ export const en = {
 
   // Early repayment (China)
 
-  'nav.budget': 'Budget',
+  'nav.budget': 'Flow',
   'nav.spend': 'Spend',
   'nav.accounts': 'Accounts',
   'nav.insights': 'Insights',
@@ -2009,7 +2009,7 @@ export const en = {
   'browserSync.emptyValue': '(empty)',
   'browserSync.conflicts': 'Edited in two places',
   'browserSync.toggle': 'Sync with browser',
-  'browserSync.offHint': 'Edit this budget from Chrome too',
+  'browserSync.offHint': 'Edit this board from Chrome too',
   'browserSync.synced': 'Synced {time}',
   'browserSync.publishing': 'Publishing your boards… {count}',
   'browserSync.waiting': '{count} waiting',

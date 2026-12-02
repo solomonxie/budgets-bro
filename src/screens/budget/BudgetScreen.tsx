@@ -22,6 +22,7 @@ import { TakeFromSheet } from './TakeFromSheet';
 import { FlowHeader } from './FlowHeader';
 import { SpendCalendar } from './SpendCalendar';
 import { FlowCategoryRow } from './FlowCategoryRow';
+import { FlowLinks } from './FlowLinks';
 import { useBudget } from '../../hooks/useBudget';
 import { usePendingScheduledTransactions } from '../../hooks/usePendingScheduledTransactions';
 import { useAppStore } from '../../state/useAppStore';
@@ -451,6 +452,8 @@ export function BudgetScreen() {
           onNext={() => setMonth(nextMonth(month))}
         />
       ) : null}
+
+      <FlowLinks month={month} />
 
       {groups.map((group) => {
         const items = itemsByGroup[group.id] ?? [];

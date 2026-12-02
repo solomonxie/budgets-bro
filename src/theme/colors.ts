@@ -17,4 +17,6 @@ export const colors = {
   negativeTint: '#331616',
   amber: '#FB923C',
   amberTint: '#33210F',
+  // Categorical chart palette, fixed order, never cycled.
+  series: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'],
 };

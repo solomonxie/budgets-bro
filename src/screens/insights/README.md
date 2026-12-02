@@ -1,25 +1,20 @@
 # Insights
 
 ```
-InsightsScreen.tsx
+InsightsScreen.tsx — a feed, no month, no charts
 ┌───────────────────────────────┐
-│ MonthNav                       │──→ ../../components/ui/MonthNav.tsx
+│ Quarterly-review banner (due)  │──→ usePaymentReview
 ├───────────────────────────────┤
-│ Spending breakdown card         │──→ inline (stacked bar, same file)
-├───────────────────────────────┤
-│ Top categories legend card      │──→ inline; row tap → Transactions filtered
-├───────────────────────────────┤
-│ Category trends card            │──→ inline; hand-drawn Svg chart
-│ (stacked area chart + legend)    │    (react-native-svg, not a local component)
-├───────────────────────────────┤
-│ Runway card (months cash lasts)  │──→ ./RunwayCard.tsx → useRunway → domain/runway
-├───────────────────────────────┤
-│ UTILITIES list (Baby Steps,     │──→ inline; row tap navigates to:
-│  Mortgage, Tax Insights)         │    BabyStepsScreen.tsx (below)
-│                                  │    ../finance-tools/MortgageInsightsScreen.tsx
-│                                  │    ../tax/TaxInsightsScreen.tsx
+│ Cards: glyph · title · static  │──→ PaymentReview, TrackedPrices,
+│ one-liner · ›                  │    PayeeTrend, IncomeTrend, CostOfLiving,
+│                                │    ExchangeInsights, TaxInsights
 └───────────────────────────────┘
+```
 
+- Spending breakdown, top categories, category trends moved to Flow (`../budget/FlowLinks.tsx`).
+- Runway card (`RunwayCard.tsx`) and Baby Steps / Mortgage / Homes are reached from the Wealth tab; their routes stay registered here.
+
+```
 BabyStepsScreen.tsx
 ┌───────────────────────────────┐
 │ Step 1–7, each a card:           │──→ inline, local Step() helper;

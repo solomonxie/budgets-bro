@@ -42,7 +42,7 @@ export interface CategoryTrendPoint {
   spentCents: number;
 }
 
-// Raw (category, month) spend points across `months` — the Insights screen
+// Raw (category, month) spend points across `months` — Flow's category trends
 // pivots these into per-category series and picks the top few to plot.
 export async function spendingByCategoryOverMonths(db: SQLiteDatabase, boardId: number, months: string[]): Promise<CategoryTrendPoint[]> {
   if (months.length === 0) return [];

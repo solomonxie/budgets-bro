@@ -101,6 +101,16 @@ function Tabs() {
           options={{ tabBarLabel: t('nav.accounts') }}
         />
         <Tab.Screen
+          name="Insights"
+          component={InsightsStackNavigator}
+          options={{ tabBarLabel: t('nav.insights') }}
+        />
+        <Tab.Screen
+          name="Budget"
+          component={BudgetStackNavigator}
+          options={{ tabBarLabel: t('nav.budget') }}
+        />
+        <Tab.Screen
           name="SpendTab"
           component={NoopScreen}
           options={{ tabBarLabel: t('nav.spend') }}
@@ -116,16 +126,6 @@ function Tabs() {
               );
             },
           })}
-        />
-        <Tab.Screen
-          name="Insights"
-          component={InsightsStackNavigator}
-          options={{ tabBarLabel: t('nav.insights') }}
-        />
-        <Tab.Screen
-          name="Budget"
-          component={BudgetStackNavigator}
-          options={{ tabBarLabel: t('nav.budget') }}
         />
       </Tab.Navigator>
     </>

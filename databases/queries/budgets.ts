@@ -148,3 +148,14 @@ export const RECENT_CATEGORY_TRANSACTIONS = `
   ORDER BY t.date DESC, t.id DESC
   LIMIT ?
 `;
+
+// Add Transaction's impact line: one category's net activity this month and
+// over the 12 months before it, in one pass. Uses idx_transactions_category.
+export const CATEGORY_MONTH_AND_TRAILING_YEAR = `
+  SELECT
+    SUM(CASE WHEN t.date >= ? THEN t.amount_cents ELSE 0 END) as month_total,
+    SUM(CASE WHEN t.date < ? THEN t.amount_cents ELSE 0 END) as year_total
+  FROM transactions t
+  JOIN accounts a ON a.id = t.account_id AND a.on_budget = 1
+  WHERE t.category_id = ? AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+`;

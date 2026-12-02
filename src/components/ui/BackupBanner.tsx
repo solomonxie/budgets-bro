@@ -6,11 +6,12 @@ import { useBackupHealth } from '../../hooks/useBackupHealth';
 import { useT } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { slimBanner } from './slimBanner';
 
 // Silent while backups work. Only when changes have gone days without
 // reaching an off-device copy — or there is nowhere off-device at all — does
 // it say so, where it will be seen, and lead to the fix.
-export function BackupBanner() {
+export function BackupBanner({ slim = false }: { slim?: boolean }) {
   const t = useT();
   const [health] = useBackupHealth();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -25,8 +26,8 @@ export function BackupBanner() {
         : t('backupBanner.stale', { count: health.daysSince });
 
   return (
-    <Pressable style={styles.banner} onPress={() => navigation.navigate('Settings')}>
-      <Text style={styles.text} numberOfLines={1}>
+    <Pressable style={[styles.banner, slim && slimBanner.banner]} onPress={() => navigation.navigate('Settings')}>
+      <Text style={[styles.text, slim && slimBanner.text]} numberOfLines={1}>
         {text}
       </Text>
       <Text style={styles.fix}>{t('backupBanner.fix')}</Text>

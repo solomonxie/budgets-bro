@@ -6,17 +6,18 @@ import { useFlaggedCount } from '../../hooks/useFlaggedCount';
 import { useT } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { slimBanner } from './slimBanner';
 
 // The only way into the review page: shown where the problems are, and only
 // while there are some.
-export function FlaggedBanner() {
+export function FlaggedBanner({ slim = false }: { slim?: boolean }) {
   const t = useT();
   const count = useFlaggedCount();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   if (count === 0) return null;
   return (
-    <Pressable style={styles.banner} onPress={() => navigation.navigate('FlaggedTransactions')}>
-      <Text style={styles.text} numberOfLines={1}>
+    <Pressable style={[styles.banner, slim && slimBanner.banner]} onPress={() => navigation.navigate('FlaggedTransactions')}>
+      <Text style={[styles.text, slim && slimBanner.text]} numberOfLines={1}>
         {t(count === 1 ? 'review.bannerOne' : 'review.bannerMany', { count })}
       </Text>
       <Text style={styles.arrow}>›</Text>

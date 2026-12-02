@@ -57,13 +57,13 @@ export const en = {
 
   'stubScreen.comingSoon': 'Coming soon.',
 
-  'assignedAmountModal.assignedThisMonth': 'Assigned this month',
-  'assignedAmountModal.unassignedHint': 'Unassigned {unassigned}',
+  'assignedAmountModal.assignedThisMonth': 'Planned this month',
+  'assignedAmountModal.unassignedHint': 'Unplanned {unassigned}',
   'assignedAmountModal.avgSpent': ' · avg {amount}',
   'assignedAmountModal.rolloverHint': 'Carried over: {amount}',
   'assignedAmountModal.closedHint':
     'This month is closed: it keeps only what was spent, and anything left over moved into {month}. Assign there.',
-  'assignedAmountModal.exceedsError': '{amount} more than you have unassigned',
+  'assignedAmountModal.exceedsError': '{amount} more than you have unplanned',
   'assignedAmountModal.history': 'History',
 
   'settings.boardsHeading': 'Boards',
@@ -1035,27 +1035,19 @@ export const en = {
   'review.fixed': 'Solved',
   'review.allClear': 'Nothing is flagged.',
 
-  'budget.spentThisMonth': 'Spent This Month',
-  'budget.timesAverage': '{times} avg',
-  'budget.assignedThisMonth': 'Assigned {amount}',
-  'budget.unassignedBannerPositive':
-    '⚠ {amount} unassigned — give it a job',
-  'budget.unassignedBannerNegative':
-    '⚠ {amount} over-assigned — move some out',
+  'budget.unassignedBannerNegative': 'Planned {amount} more than you have',
   'budget.breakdownCash': 'Cash',
-  'budget.breakdownEnvelopes': 'Assigned, not yet spent',
-  'budget.breakdownAhead': '…of which assigned to future months',
-  'budget.breakdownUnassigned': 'Unassigned',
+  'budget.breakdownEnvelopes': 'Planned, not yet spent',
+  'budget.breakdownAhead': '…of which planned for future months',
+  'budget.breakdownUnassigned': 'Unplanned',
   'budget.breakdownNote':
     'The cash you have now, minus what your categories still hold — future months included. It’s the same figure whichever month you’re viewing, because money assigned to next month is already spoken for.',
   'budget.breakdownAdvicePositive':
     'To clear it, assign it to categories, or transfer it to another account: savings, or an early loan or mortgage payment.',
   'budget.breakdownAdviceNegative':
-    'To clear it, lower what’s assigned to a category, or transfer money in from savings.',
+    'To clear it, lower what’s planned for a category, or transfer money in from savings.',
   'budget.breakdownCardWarning':
     '{amount} of this is credit card spending you haven’t paid off yet. It’s already spent from your categories, so that much isn’t really free even though it looks like cash.',
-  'budget.avgLabel': '12 Months Avg',
-  'budget.reached': '{percent}% of average',
   'budget.addCategory': 'Add Category',
   'budget.renameGroup': 'Rename Group',
   'budget.renameCategory': 'Rename Category',
@@ -1078,6 +1070,22 @@ export const en = {
     'Its categories move to “Ungrouped” — they aren’t deleted.',
   'budget.deleteCategoryConfirmTitle': 'Delete "{name}"?',
   'budget.pendingApprovals': 'Scheduled transactions to approve: {count}',
+  'flow.freeToSpend': '{month} · Free to spend',
+  'flow.ofIn': 'of {amount} in',
+  'flow.day': 'day {day}',
+  'flow.underPace': '{amount} under usual pace',
+  'flow.overPace': '{amount} over usual pace',
+  'flow.calendar': 'Calendar',
+  'flow.vsUsual': '{percent}% vs usual',
+  'flow.onUsual': 'on usual',
+  'flow.peak': 'Peak: {day} · {amount}',
+  'flow.sixMonths': '6 months · usual {amount}',
+  'flow.planned': 'Planned',
+  'flow.spent': 'Spent',
+  'flow.left': 'Left',
+  'flow.moveMoney': 'Move money',
+  'flow.seeAll': 'See all',
+  'flow.noTransactions': 'Nothing spent this month.',
 
   'pendingScheduled.title': 'Scheduled Transactions to Approve',
   'pendingScheduled.empty': 'Nothing to approve.',

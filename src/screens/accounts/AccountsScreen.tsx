@@ -15,6 +15,7 @@ import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { NetWorthBreakdown } from './NetWorthBreakdown';
+import { AssetsDebtsCard } from './AssetsDebtsCard';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { GuideSection } from '../../components/ui/GuideSection';
 import { DraggableList } from '../../components/ui/DraggableList';
@@ -112,6 +113,12 @@ export function AccountsScreen() {
     };
   }, [trend, netWorth.netWorthCents]);
 
+  // Against last month's close; the trend's last point is this month.
+  const monthChangeCents =
+    trend.length >= 2
+      ? netWorth.netWorthCents - trend[trend.length - 2].netWorthCents
+      : null;
+
   const reorder = async (orderedIds: number[]) => {
     await accountsRepo.reorderAccounts(await getDb(), orderedIds);
     bumpDataVersion();
@@ -191,16 +198,18 @@ export function AccountsScreen() {
             {formatMoney(netWorth.netWorthCents)}
           </Text>
           <View style={styles.netWorthBreakdown}>
-            <Text style={styles.netWorthPart}>
-              {t('accounts.assets', {
-                amount: formatMoneyCompact(netWorth.assetsCents),
-              })}
-            </Text>
-            <Text style={styles.netWorthPart}>
-              {t('accounts.debts', {
-                amount: formatMoneyCompact(netWorth.debtsCents),
-              })}
-            </Text>
+            {monthChangeCents != null ? (
+              <Text
+                style={[
+                  styles.netWorthPart,
+                  monthChangeCents < 0 ? styles.negative : styles.positive,
+                ]}
+              >
+                {t('accounts.monthChange', {
+                  amount: `${monthChangeCents < 0 ? '▼' : '▲'} ${formatMoneyCompact(Math.abs(monthChangeCents))}`,
+                })}
+              </Text>
+            ) : null}
             {growth ? (
               <Text
                 style={[
@@ -255,6 +264,7 @@ export function AccountsScreen() {
           ) : null}
         </View>
       )}
+      {!isEmpty ? <AssetsDebtsCard netWorth={netWorth} /> : null}
 
       <Modal
         visible={accountPickerOpen}
@@ -424,8 +434,13 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   customizeLink: { fontSize: 12, fontWeight: '700', color: colors.accent },
-  netWorthValue: { fontSize: 28, fontWeight: '700', color: colors.text },
-  netWorthBreakdown: { flexDirection: 'row', gap: spacing.md },
+  netWorthValue: {
+    fontSize: 40,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    color: colors.text,
+  },
+  netWorthBreakdown: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   netWorthPart: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
   backdrop: {
     flex: 1,

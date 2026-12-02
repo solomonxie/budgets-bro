@@ -7,7 +7,6 @@ import {
   dotPosition,
   looksLikePaidBill,
   paceTone,
-  vsUsualPercent,
 } from '../../domain/flowMath';
 import { lastNMonths } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
@@ -57,7 +56,6 @@ export function FlowCategoryRow({
   const spent = Math.max(0, -item.activityThisMonthCents);
   const paid = looksLikePaidBill(item.assignedThisMonthCents, spent, usualCents);
   const tone = TONE_COLORS[paceTone(spent, usualCents)];
-  const percent = vsUsualPercent(spent, usualCents);
   const pos = Math.min(Math.max(dotPosition(spent, usualCents), 0.02), 0.98);
 
   return (
@@ -69,13 +67,9 @@ export function FlowCategoryRow({
               ? `${item.category.icon} ${item.category.name}`
               : item.category.name}
           </Text>
-          {!paid && percent != null ? (
+          {!paid && usualCents > 0 ? (
             <Text style={[styles.vs, { color: tone }]}>
-              {percent === 0
-                ? t('flow.onUsual')
-                : t('flow.vsUsual', {
-                    percent: percent > 0 ? `+${percent}` : `−${-percent}`,
-                  })}
+              {t('flow.usualAmount', { amount: formatMoney(usualCents) })}
             </Text>
           ) : null}
         </View>

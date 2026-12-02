@@ -37,9 +37,7 @@ import {
   lastNMonths,
   formatMonthLabel,
   currentMonth,
-  currentDateISO,
 } from '../../domain/month';
-import { daysInMonth, usualPaceDelta } from '../../domain/flowMath';
 import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
@@ -104,43 +102,19 @@ export function BudgetScreen() {
   const [avgMonthlySpentCents, setAvgMonthlySpentCents] = useState<
     number | null
   >(null);
-  const [incomeCents, setIncomeCents] = useState<number | null>(null);
   useEffect(() => {
     (async () => {
       const db = await getDb();
       const months = lastNMonths(previousMonth(month), 12);
-      const [totals, range] = await Promise.all([
-        budgetsRepo.totalActivityByMonth(db, boardId, months),
-        reportsRepo.incomeAndSpendingInRange(
-          db,
-          boardId,
-          `${month}-01`,
-          `${nextMonth(month)}-01`,
-        ),
-      ]);
+      const totals = await budgetsRepo.totalActivityByMonth(db, boardId, months);
       const spentByMonth = months.map((m) => Math.max(0, -(totals[m] ?? 0)));
       setAvgMonthlySpentCents(
         Math.round(
           spentByMonth.reduce((sum, v) => sum + v, 0) / spentByMonth.length,
         ),
       );
-      setIncomeCents(range.incomeCents);
     })();
   }, [month, boardId, dataVersion]);
-
-  const pace = useMemo(() => {
-    if (month !== currentMonth() || !avgMonthlySpentCents) return null;
-    const day = Number(currentDateISO().slice(8, 10));
-    return {
-      day,
-      deltaCents: usualPaceDelta(
-        avgMonthlySpentCents,
-        totalSpentCents,
-        day,
-        daysInMonth(month),
-      ),
-    };
-  }, [month, avgMonthlySpentCents, totalSpentCents]);
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   useEffect(() => {
@@ -345,8 +319,7 @@ export function BudgetScreen() {
       <FlowHeader
         month={month}
         spentCents={totalSpentCents}
-        incomeCents={incomeCents}
-        pace={pace}
+        usualCents={avgMonthlySpentCents}
         calendarOpen={calendarOpen}
         onToggleCalendar={toggleCalendar}
       />

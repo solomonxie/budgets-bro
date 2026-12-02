@@ -8,9 +8,7 @@ import { formatMonthName } from './flowFormat';
 interface FlowHeaderProps {
   month: string;
   spentCents: number;
-  incomeCents: number | null;
-  // Only for the month in progress: today's day and the gap to usual pace.
-  pace: { day: number; deltaCents: number } | null;
+  usualCents: number | null;
   calendarOpen: boolean;
   onToggleCalendar: () => void;
 }
@@ -18,12 +16,12 @@ interface FlowHeaderProps {
 export function FlowHeader({
   month,
   spentCents,
-  incomeCents,
-  pace,
+  usualCents,
   calendarOpen,
   onToggleCalendar,
 }: FlowHeaderProps) {
   const { t, language } = useI18n();
+  const over = usualCents != null && spentCents > usualCents;
   return (
     <View style={styles.top}>
       <View style={styles.left}>
@@ -39,24 +37,23 @@ export function FlowHeader({
         >
           {formatMoney(spentCents)}
         </Text>
-        {incomeCents != null ? (
-          <Text style={styles.sub}>
-            {t('flow.ofIn', { amount: formatMoney(incomeCents) })}
-            {pace ? (
-              <>
-                {` · ${t('flow.day', { day: pace.day })} · `}
-                <Text
-                  style={{
-                    color: pace.deltaCents >= 0 ? colors.positive : colors.negative,
-                  }}
-                >
-                  {t(pace.deltaCents >= 0 ? 'flow.underPace' : 'flow.overPace', {
-                    amount: formatMoney(Math.abs(pace.deltaCents)),
-                  })}
-                </Text>
-              </>
-            ) : null}
-          </Text>
+        {usualCents ? (
+          <View style={styles.usual}>
+            <View style={styles.track}>
+              <View
+                style={[
+                  styles.fill,
+                  over && styles.fillOver,
+                  { width: `${Math.min(100, (spentCents / usualCents) * 100)}%` },
+                ]}
+              />
+            </View>
+            <Text style={[styles.sub, over && styles.subOver]}>
+              {over
+                ? t('flow.overUsual', { amount: formatMoney(spentCents - usualCents) })
+                : t('flow.ofUsual', { amount: formatMoney(usualCents) })}
+            </Text>
+          </View>
         ) : null}
       </View>
       <Pressable style={styles.chip} onPress={onToggleCalendar} hitSlop={8}>
@@ -93,7 +90,12 @@ const styles = StyleSheet.create({
     color: colors.accent,
     lineHeight: 42,
   },
-  sub: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
+  usual: { marginTop: 6, gap: 4 },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
+  fill: { height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  fillOver: { backgroundColor: colors.negative },
+  sub: { fontSize: 12, color: colors.textMuted },
+  subOver: { color: colors.negative },
   chip: {
     borderWidth: 1,
     borderColor: colors.accent,

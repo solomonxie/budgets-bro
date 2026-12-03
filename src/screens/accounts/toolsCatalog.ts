@@ -1,8 +1,7 @@
 import type { TranslationKey } from '../../i18n';
-import { FINANCE_TOOLS } from '../finance-tools/registry';
 import type { FinanceToolId } from '../finance-tools/registry';
 
-export type ToolGroup = 'loans' | 'grow' | 'homes' | 'plan';
+export type ToolGroup = 'loans' | 'homes' | 'plan';
 
 export type ToolScreen =
   | 'BabySteps'
@@ -30,52 +29,9 @@ export interface ToolEntry {
 
 export const TOOL_GROUPS: { group: ToolGroup; labelKey: TranslationKey }[] = [
   { group: 'loans', labelKey: 'tools.groupLoans' },
-  { group: 'grow', labelKey: 'tools.groupGrow' },
   { group: 'homes', labelKey: 'tools.groupHomes' },
   { group: 'plan', labelKey: 'tools.groupPlan' },
 ];
-
-// Keyed by id so a new calculator in the registry fails to compile until
-// it has a place here.
-const FINANCE_TOOL_META: Record<
-  FinanceToolId,
-  { group: ToolGroup; glyph: string; subtitleKey: TranslationKey }
-> = {
-  loanPayoff: {
-    group: 'loans',
-    glyph: '📉',
-    subtitleKey: 'tools.subLoanPayoff',
-  },
-  autoLoan: { group: 'loans', glyph: '🚗', subtitleKey: 'tools.subAutoLoan' },
-  debtToIncome: { group: 'loans', glyph: '⚖️', subtitleKey: 'tools.subDti' },
-  amortization: {
-    group: 'loans',
-    glyph: '📅',
-    subtitleKey: 'tools.subAmortization',
-  },
-  investment: {
-    group: 'grow',
-    glyph: '📈',
-    subtitleKey: 'tools.subInvestment',
-  },
-  compoundInterest: {
-    group: 'grow',
-    glyph: '🔁',
-    subtitleKey: 'tools.subCompound',
-  },
-  taxSavings: {
-    group: 'grow',
-    glyph: '🧾',
-    subtitleKey: 'tools.subTaxSavings',
-  },
-};
-
-const financeEntries: ToolEntry[] = FINANCE_TOOLS.map((tool) => ({
-  id: tool.id,
-  ...FINANCE_TOOL_META[tool.id],
-  titleKey: tool.titleKey,
-  target: { screen: 'FinanceTool', tool: tool.id },
-}));
 
 const screenEntries: ToolEntry[] = [
   {
@@ -162,13 +118,6 @@ const screenEntries: ToolEntry[] = [
 
 const ORDER = [
   'mortgage',
-  'loanPayoff',
-  'autoLoan',
-  'debtToIncome',
-  'amortization',
-  'investment',
-  'compoundInterest',
-  'taxSavings',
   'homes',
   'costOfLiving',
   'babySteps',
@@ -185,7 +134,7 @@ const rank = (id: string) => {
   return i < 0 ? ORDER.length : i;
 };
 
-export const TOOLS: ToolEntry[] = [...screenEntries, ...financeEntries].sort(
+export const TOOLS: ToolEntry[] = screenEntries.sort(
   (a, b) => rank(a.id) - rank(b.id),
 );
 

@@ -11,18 +11,11 @@ const tZh = (key: TranslationKey) => zh[key];
 const ids = (list: { id: string }[]) => list.map((e) => e.id);
 
 describe('TOOLS', () => {
-  it('lists every calculator and former utility once, in a known group', () => {
+  it('lists every tool once, in a known group', () => {
     expect(new Set(ids(TOOLS)).size).toBe(TOOLS.length);
     expect(ids(TOOLS)).toEqual(
       expect.arrayContaining([
         'mortgage',
-        'loanPayoff',
-        'autoLoan',
-        'debtToIncome',
-        'amortization',
-        'investment',
-        'compoundInterest',
-        'taxSavings',
         'homes',
         'costOfLiving',
         'babySteps',
@@ -45,13 +38,11 @@ describe('filterTools', () => {
   });
 
   it('matches title, case-insensitively', () => {
-    expect(ids(filterTools(TOOLS, 'LOAN', tEn))).toEqual(
-      expect.arrayContaining(['loanPayoff', 'autoLoan']),
-    );
+    expect(ids(filterTools(TOOLS, 'MORTGAGE', tEn))).toContain('mortgage');
   });
 
   it('matches the subtitle too', () => {
-    expect(ids(filterTools(TOOLS, 'schedule', tEn))).toEqual(['amortization']);
+    expect(ids(filterTools(TOOLS, 'stress test', tEn))).toEqual(['mortgage']);
   });
 
   it('matches the shown language', () => {

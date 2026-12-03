@@ -68,7 +68,7 @@ export function FlowHeader({
 const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.sm,
     paddingHorizontal: 2,

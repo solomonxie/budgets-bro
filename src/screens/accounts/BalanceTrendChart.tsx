@@ -19,7 +19,6 @@ import { spacing } from '../../theme/spacing';
 
 const VISIBLE_MONTHS = 12;
 const DEFAULT_HEIGHT = 120;
-const Y_AXIS_WIDTH = 44;
 const MIN_MONTH_WIDTH = 28;
 
 // A ledger-derived balance-over-time line (see domain/balanceTrend.ts) — no
@@ -63,10 +62,7 @@ export function BalanceTrendChart({
   const { width: windowWidth } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
 
-  const fittedWidth = Math.max(
-    200,
-    windowWidth - horizontalInset - Y_AXIS_WIDTH,
-  );
+  const fittedWidth = Math.max(200, windowWidth - horizontalInset);
   const monthWidth = Math.max(MIN_MONTH_WIDTH, fittedWidth / VISIBLE_MONTHS);
   const chartWidth = Math.max(fittedWidth, points.length * monthWidth);
   const pointX = (i: number) =>
@@ -197,10 +193,11 @@ export function BalanceTrendChart({
       ) : null}
       <View style={styles.chartRow}>
         <View
-          style={[styles.yAxis, { height: chartHeight, width: Y_AXIS_WIDTH }]}
+          pointerEvents="none"
+          style={[styles.yAxis, { height: chartHeight }]}
         >
           {yTicks.map((v) => (
-            <Text key={v} style={[styles.yAxisLabel, { top: pointY(v) - 7 }]}>
+            <Text key={v} style={[styles.yAxisLabel, { top: v === maxValue ? pointY(v) + 2 : pointY(v) - 15 }]}>
               {formatMoneyCompact(v)}
             </Text>
           ))}
@@ -333,11 +330,11 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   legendLabel: { fontSize: 11, color: colors.textMuted },
-  chartRow: { flexDirection: 'row' },
-  yAxis: { position: 'relative' },
+  chartRow: { position: 'relative' },
+  yAxis: { position: 'absolute', left: 6, top: 0, zIndex: 1 },
   yAxisLabel: {
     position: 'absolute',
-    right: 6,
+    left: 0,
     fontSize: 10,
     color: colors.textMuted,
   },

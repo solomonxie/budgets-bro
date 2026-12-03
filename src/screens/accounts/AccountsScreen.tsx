@@ -286,7 +286,7 @@ export function AccountsScreen() {
                 selectedIndex={selectedIndex}
                 onSelectIndex={setSelectedIndex}
                 height={HERO_CHART_HEIGHT}
-                horizontalInset={spacing.md * 2}
+                horizontalInset={0}
                 fitToData
                 summaryWhenSelectedOnly
               />
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   heroBackdrop: { position: 'absolute', top: 0, bottom: 0, left: 0 },
-  heroChart: { marginTop: spacing.sm },
+  heroChart: { marginTop: spacing.sm, marginHorizontal: -spacing.md },
   toolsPill: {
     backgroundColor: colors.tint,
     borderWidth: 1,

@@ -67,9 +67,9 @@ export function FlowCategoryRow({
               ? `${item.category.icon} ${item.category.name}`
               : item.category.name}
           </Text>
-          {!paid && usualCents > 0 ? (
+          {!paid && usualCents > 0 && spent > usualCents * 1.05 ? (
             <Text style={[styles.vs, { color: tone }]}>
-              {t('flow.usualAmount', { amount: formatMoney(usualCents) })}
+              {t('flow.overUsual', { amount: formatMoney(spent - usualCents) })}
             </Text>
           ) : null}
         </View>

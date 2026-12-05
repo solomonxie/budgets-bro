@@ -93,7 +93,10 @@ interface SearchableDropdownFieldProps {
   // else (the purchase-items row puts a price and a remove next to it).
   // The unfolded list still belongs to this component, so it spans the
   // caller's full width instead of the narrow column the field sits in.
-  renderField?: (open: () => void, expanded: boolean) => ReactNode;
+  // `search` is the live text input, given only in `inCell` mode while open.
+  renderField?: (open: () => void, expanded: boolean, search?: ReactNode) => ReactNode;
+  // Search types into the field itself and matches list under it, no sheet.
+  inCell?: boolean;
   // Off where picking from the list is the common case — the keyboard
   // would cover the rows the user came to tap.
   autoFocusSearch?: boolean;
@@ -114,6 +117,7 @@ export function SearchableDropdownField({
   hideLabel,
   row,
   renderField,
+  inCell,
   autoFocusSearch = true,
   openSignal,
 }: SearchableDropdownFieldProps) {
@@ -149,7 +153,7 @@ export function SearchableDropdownField({
   const openPicker = (focus = autoFocusSearch) => {
     Keyboard.dismiss();
     setFocusSearch(focus);
-    if (inline) {
+    if (inline && !inCell) {
       setQuery('');
       inline.toggle();
       return;
@@ -197,6 +201,26 @@ export function SearchableDropdownField({
       />
     </View>
   );
+
+  const cellSearch =
+    inCell && open ? (
+      <TextInput
+        style={styles.cellSearch}
+        placeholder={label}
+        placeholderTextColor={colors.textMuted}
+        keyboardAppearance="dark"
+        value={query}
+        onChangeText={setQuery}
+        autoFocus
+        returnKeyType="done"
+        onSubmitEditing={() => {
+          if (shown[0]) onSelect(shown[0]);
+          else if (typed) onUseText(typed);
+          close();
+        }}
+        {...searchInputProps}
+      />
+    ) : undefined;
 
   const optionRows = (
     <>
@@ -252,7 +276,7 @@ export function SearchableDropdownField({
   return (
     <View>
       {renderField ? (
-        renderField(() => openPicker(), inline?.expanded ?? open)
+        renderField(() => openPicker(), (!inCell && inline?.expanded) || open, cellSearch)
       ) : row ? (
         <FieldRow
           label={label}
@@ -274,9 +298,18 @@ export function SearchableDropdownField({
           </Pressable>
         </>
       )}
-      {inline ? (
+      {inline && !inCell ? (
         inline.expanded ? (
           <ExpandedPanel sticky={searchBox}>{optionRows}</ExpandedPanel>
+        ) : null
+      ) : inCell ? (
+        open ? (
+          <ScrollView
+            style={styles.cellList}
+            keyboardShouldPersistTaps="handled"
+          >
+            {optionRows}
+          </ScrollView>
         ) : null
       ) : compact ? (
         <Modal
@@ -391,6 +424,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   list: { flex: 1, marginTop: spacing.xs },
+  cellSearch: { fontSize: 16, color: colors.text, padding: 0 },
+  cellList: { maxHeight: 4 * 54 },
   option: {
     flexDirection: 'row',
     justifyContent: 'space-between',

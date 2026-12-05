@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   ActionSheetIOS,
   Alert,
@@ -51,16 +52,15 @@ import { RepeatField } from '../../components/ui/RepeatField';
 import { ConflictCard } from '../../components/ui/ConflictCard';
 import { useRowConflicts } from '../../hooks/useSyncConflicts';
 import { resolveConflict } from '../../sync/conflicts';
-import { localeTag, useI18n } from '../../i18n';
+import { useI18n } from '../../i18n';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import {
-  relativeDay,
   signedPercent,
   spendImpact,
 } from '../../domain/spendImpact';
 import type { SpendImpactBasis } from '../../domain/spendImpact';
 import { formatMoney } from '../../domain/money';
-import { TONE_COLORS, formatDayShort } from '../budget/flowFormat';
+import { TONE_COLORS } from '../budget/flowFormat';
 import {
   AmountExpression,
   EMPTY_AMOUNT,
@@ -120,7 +120,7 @@ export function AddTransactionScreen() {
 }
 
 function AddTransactionForm() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const navigation = useNavigation<Nav>();
   const params = useRoute<Route>().params;
   const editingTransactionId = params?.transactionId ?? null;
@@ -571,6 +571,18 @@ function AddTransactionForm() {
   };
 
   const [payeeSignal, setPayeeSignal] = useState(0);
+  const demo = params?.demo;
+  useEffect(() => {
+    if (demo === 'math')
+      setAmount({ leftCents: 1250, operator: '+', digits: '800' });
+    if (demo === 'income') {
+      setDirection('in');
+      setAmount({ leftCents: 200000, operator: '−', digits: '15000' });
+    }
+    if (demo === 'long')
+      setAmount({ leftCents: 987654321, operator: '×', digits: '123456' });
+    if (demo === 'payee') setTimeout(() => setPayeeSignal((n) => n + 1), 600);
+  }, [demo]);
   const [categorySignal, setCategorySignal] = useState(0);
   const needsPayee = !payeeReadOnly && !payee;
   const needsCategory =
@@ -661,6 +673,7 @@ function AddTransactionForm() {
     ]);
   };
 
+  const directionColor = direction === 'out' ? colors.negative : colors.positive;
   const accountName = selectedAccount?.name ?? '';
   const accountLinkLabel = accountName
     ? t(direction === 'in' ? 'spend.toAccount' : 'spend.fromAccount', {
@@ -750,9 +763,15 @@ function AddTransactionForm() {
     );
   };
 
-  const whoWhatRow = (openPayee: (() => void) | null, payeeOpen: boolean) => (
+  const whoWhatRow = (
+    openPayee: (() => void) | null,
+    payeeOpen: boolean,
+    search?: ReactNode,
+  ) => (
     <View style={styles.splitRow}>
-      {cell(
+      {search ? (
+        <View style={styles.cell}>{search}</View>
+      ) : cell(
         payee,
         t(isLoanAccount ? 'spend.paidFromPlaceholder' : 'spend.payeePlaceholder'),
         'left',
@@ -775,18 +794,7 @@ function AddTransactionForm() {
     (item) => item.key.trim() || item.value,
   ).length;
   const detailsParts = useMemo(() => {
-    const rel = relativeDay(date, currentDateISO());
-    const parts = [
-      {
-        text:
-          rel === 'today'
-            ? t('spend.detailsToday')
-            : rel === 'yesterday'
-              ? t('spend.detailsYesterday')
-              : formatDayShort(date, localeTag(language)),
-        filled: rel !== 'today',
-      },
-    ];
+    const parts: { text: string; filled: boolean }[] = [];
     if (!isScheduled)
       parts.push(
         itemCount > 0
@@ -805,7 +813,7 @@ function AddTransactionForm() {
         : { text: t('spend.detailsMemo'), filled: false },
     );
     return parts;
-  }, [date, isScheduled, itemCount, memo, t, language]);
+  }, [isScheduled, itemCount, memo, t]);
 
   // Fetched once per category, never per keystroke; the arrows below are
   // recomputed in memory as the amount changes.
@@ -860,6 +868,9 @@ function AddTransactionForm() {
           down is always editing this number, so it must stay in sight
           however far the form is scrolled. */}
       <View style={styles.amountHeader}>
+        {amountSub ? (
+          <Text style={styles.amountSub}>{`${amountSub} =`}</Text>
+        ) : null}
         <Pressable
           style={styles.amountRow}
           onPress={() => {
@@ -870,6 +881,7 @@ function AddTransactionForm() {
           <Text
             style={[
               styles.amount,
+              { color: directionColor },
               !amountDisplay && styles.amountPlaceholder,
               priceRow != null && styles.amountIdle,
             ]}
@@ -877,20 +889,19 @@ function AddTransactionForm() {
             adjustsFontSizeToFit
             minimumFontScale={0.5}
           >
-            {amountDisplay || t('spend.amountPlaceholder')}
+            {`${direction === 'out' ? '−' : '+'}${amountDisplay || t('spend.amountPlaceholder')}`}
           </Text>
           {priceRow == null ? (
             <BlinkingCaret style={styles.amountCaret} resetKey={amount} />
           ) : null}
         </Pressable>
-        {amountSub ? <Text style={styles.amountSub}>{amountSub}</Text> : null}
         {/* Right most of the time, so a line under the amount it moves
             rather than a field competing with the ones that change. */}
         <View style={[styles.accountLink, canRepeat && styles.accountRow]}>
           {canRepeat ? repeatPill(true) : null}
           {accountLocked ? (
             <Text
-              style={[styles.accountLocked, canRepeat && styles.flex1]}
+              style={[styles.accountLocked, canRepeat && styles.flex1, { color: directionColor }]}
               numberOfLines={1}
             >
               {accountLinkLabel}
@@ -901,6 +912,7 @@ function AddTransactionForm() {
               center
               label={t('common.account')}
               valueLabel={accountLinkLabel}
+              tint={directionColor}
             >
               {(close) => (
                 <>
@@ -921,43 +933,6 @@ function AddTransactionForm() {
             </DropdownField>
           )}
           {canRepeat ? repeatPill(false) : null}
-        </View>
-        <View style={styles.segmented}>
-          <Pressable
-            style={[
-              styles.segment,
-              direction === 'out' && styles.segmentActive,
-            ]}
-            onPress={() => {
-              Keyboard.dismiss();
-              setDirection('out');
-            }}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                direction === 'out' && styles.segmentTextActive,
-              ]}
-            >
-              {t('spend.spending')}
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[styles.segment, direction === 'in' && styles.segmentActive]}
-            onPress={() => {
-              Keyboard.dismiss();
-              setDirection('in');
-            }}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                direction === 'in' && styles.segmentTextActive,
-              ]}
-            >
-              {t('spend.income')}
-            </Text>
-          </Pressable>
         </View>
       </View>
 
@@ -1028,6 +1003,7 @@ function AddTransactionForm() {
                     ) : (
                       <SearchableDropdownField
                         compact
+                        inCell
                         row
                         autoFocusSearch={false}
                         openSignal={payeeSignal}
@@ -1088,6 +1064,12 @@ function AddTransactionForm() {
                       </DropdownField>
                     ) : null}
                   </View>
+                  <DateField
+                    row
+                    label={dateLabel}
+                    value={date}
+                    onChange={setDate}
+                  />
                   <Pressable
                     style={({ pressed }) => [
                       styles.detailsRow,
@@ -1117,14 +1099,6 @@ function AddTransactionForm() {
                       ›
                     </Text>
                   </Pressable>
-                  {detailsShown ? (
-                    <DateField
-                      row
-                      label={dateLabel}
-                      value={date}
-                      onChange={setDate}
-                    />
-                  ) : null}
                   {/* Only on a real row: the scheduled-transaction table has no
                   items column, so a template would drop them silently. */}
                   {detailsShown && !isScheduled ? (
@@ -1292,6 +1266,7 @@ function AddTransactionForm() {
             onChange={typeAmount}
             submitLabel={needsMore ? t('common.next') : t('common.save')}
             onSubmit={needsMore ? next : save}
+            onLeadingSign={(sign) => setDirection(sign === '+' ? 'in' : 'out')}
           />
         )}
       </View>
@@ -1332,12 +1307,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingVertical: 8,
   },
-  amountPlaceholder: { color: colors.textMuted },
+  amountPlaceholder: { opacity: 0.55 },
   amountSub: {
     textAlign: 'center',
     fontSize: 18,
     fontWeight: '600',
     color: colors.textMuted,
+    marginBottom: -spacing.sm,
   },
   amountRow: {
     flexDirection: 'row',

@@ -89,6 +89,8 @@ export type RootStackParamList = {
         transactionId?: number;
         presetAccountId?: number;
         presetPayee?: { name: string; id?: number };
+        // Screenshot builds only: a seeded entry state.
+        demo?: 'math' | 'income' | 'payee' | 'long';
       }
     | undefined;
   // The Spend tab's payee search, replaced by AddTransaction once picked.

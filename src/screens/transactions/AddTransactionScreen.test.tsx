@@ -67,7 +67,8 @@ function placeholders(root: ReturnType<typeof create>): string[] {
 function pressRow(root: ReturnType<typeof create>, label: string) {
   const node = root.root
     .findAllByType(Text)
-    .find((t) => t.props.children === label)!;
+    .filter((t) => t.props.children === label)
+    .pop()!;
   let p: typeof node | null = node.parent;
   while (p && typeof p.props?.onPress !== 'function') p = p.parent;
   act(() => {
@@ -86,8 +87,16 @@ function pressIn(node: ReturnType<typeof create>['root'], label: string) {
   });
 }
 
+// The folded "Items · Memo" row — the first 'Items' text on the page.
 function openDetails(root: ReturnType<typeof create>) {
-  pressRow(root, 'Today');
+  const node = root.root
+    .findAllByType(Text)
+    .find((t) => t.props.children === 'Items')!;
+  let p: typeof node | null = node.parent;
+  while (p && typeof p.props?.onPress !== 'function') p = p.parent;
+  act(() => {
+    p!.props.onPress();
+  });
 }
 
 describe('AddTransactionScreen', () => {
@@ -98,17 +107,15 @@ describe('AddTransactionScreen', () => {
     });
     const shown = texts(root);
     expect(shown).toEqual(
-      expect.arrayContaining(['Payee', 'Category', 'Today', ' · Items', ' · Memo']),
+      expect.arrayContaining(['Payee', 'Category', 'Date', 'Items', ' · Memo']),
     );
-    expect(shown).not.toContain('Date');
     expect(placeholders(root)).not.toContain('Memo');
 
     openDetails(root);
-    expect(texts(root)).toContain('Date');
     expect(placeholders(root)).toContain('Memo');
 
     openDetails(root);
-    expect(texts(root)).not.toContain('Date');
+    expect(placeholders(root)).not.toContain('Memo');
   });
 
   it('shows the impact line once a category and an amount are in', async () => {
@@ -136,7 +143,6 @@ describe('AddTransactionScreen', () => {
       await act(async () => {
         root = create(<AddTransactionScreen />);
       });
-      if (label === 'Date') openDetails(root);
       expect(texts(root)).toContain(label);
 
       pressRow(root, label);
@@ -166,7 +172,7 @@ describe('AddTransactionScreen', () => {
     expect(texts(root)).not.toContain('Account');
     const link = root.root
       .findAllByType(Text)
-      .find((t) => [t.props.children].flat().join('').startsWith('From Amex'))!;
+      .find((t) => [t.props.children].flat().join('').startsWith('Spent from Amex'))!;
     let p: typeof link | null = link.parent;
     while (p && typeof p.props?.onPress !== 'function') p = p.parent;
     act(() => {

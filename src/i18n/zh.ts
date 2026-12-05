@@ -1960,7 +1960,7 @@ export const zh: Record<keyof typeof en, string> = {
 
   // Early repayment (China)
 
-  'nav.budget': '流向',
+  'nav.budget': '计划',
   'nav.spend': '记一笔',
   'nav.accounts': '财富',
   'nav.insights': '洞察',

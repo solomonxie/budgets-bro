@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type TabIconName = 'budget' | 'accounts' | 'add' | 'insights' | 'settings';
+export type TabIconName = 'budget' | 'accounts' | 'add' | 'insights' | 'settings' | 'tools';
 
 interface TabBarIconProps {
   name: TabIconName;
@@ -38,6 +38,13 @@ export function TabBarIcon({ name, color, size = 22 }: TabBarIconProps) {
           <Path d="M4 20V11" {...stroke} />
           <Path d="M11 20V6" {...stroke} />
           <Path d="M18 20v-7" {...stroke} />
+        </>
+      ) : name === 'tools' ? (
+        <>
+          <Rect x="4" y="4" width="7" height="7" rx="1.5" {...stroke} />
+          <Rect x="13" y="4" width="7" height="7" rx="1.5" {...stroke} />
+          <Rect x="4" y="13" width="7" height="7" rx="1.5" {...stroke} />
+          <Rect x="13" y="13" width="7" height="7" rx="1.5" {...stroke} />
         </>
       ) : (
         <>

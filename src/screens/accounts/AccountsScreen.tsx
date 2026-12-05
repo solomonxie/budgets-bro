@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -16,8 +16,6 @@ import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { WealthSummary } from './WealthSummary';
-import { ToolsSheet } from './ToolsSheet';
-import type { ToolTarget } from './toolsCatalog';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { GuideSection } from '../../components/ui/GuideSection';
@@ -66,31 +64,7 @@ export function AccountsScreen() {
   // The month a finger is on, or was left on. Nothing is explained until
   // one is picked — the chart is read by dragging along it.
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [toolsOpen, setToolsOpen] = useState(false);
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable
-          style={({ pressed }) => [
-            styles.toolsPill,
-            pressed && styles.rowPressed,
-          ]}
-          onPress={() => setToolsOpen(true)}
-          hitSlop={6}
-        >
-          <Text style={styles.toolsPillText}>{t('tools.title')}</Text>
-        </Pressable>
-      ),
-    });
-  }, [navigation, t]);
-
-  const openTool = (target: ToolTarget) => {
-    setToolsOpen(false);
-    if (target.screen === 'FinanceTool')
-      navigation.navigate('FinanceTool', { tool: target.tool });
-    else navigation.navigate(target.screen);
-  };
   const openBabySteps = useCallback(
     () => navigation.navigate('BabySteps'),
     [navigation],
@@ -303,9 +277,6 @@ export function AccountsScreen() {
           accounts={accounts}
           onOpenBabySteps={openBabySteps}
         />
-      ) : null}
-      {toolsOpen ? (
-        <ToolsSheet onClose={() => setToolsOpen(false)} onOpen={openTool} />
       ) : null}
 
       <Modal

@@ -71,6 +71,7 @@ export type RootTabParamList = {
   // resolve to this empty tab. Settings isn't a tab at all anymore — it's a
   // pushed page on the root stack, opened from a corner button.
   SpendTab: undefined;
+  ToolsTab: undefined;
   Accounts: NavigatorScreenParams<AccountsStackParamList>;
   Insights: NavigatorScreenParams<InsightsStackParamList>;
 };

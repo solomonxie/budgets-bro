@@ -89,10 +89,10 @@ describe('closePastMonths', () => {
     });
   });
 
-  it('covers an overspend from Unassigned instead of carrying a hole', () => {
+  it('closes an overspent month and takes the shortfall from the current month', () => {
     expect(closePastMonths([m('2026-09', 10000, -14000)], '2026-10')).toEqual({
       assigned: [{ month: '2026-09', assignedCents: 14000 }],
-      carryCents: 0,
+      carryCents: -4000,
     });
   });
 
@@ -105,7 +105,7 @@ describe('closePastMonths', () => {
       ],
       '2026-10',
     );
-    expect(r.carryCents).toBe(0);
+    expect(r.carryCents).toBe(-2000);
     expect(r.assigned).toEqual([
       { month: '2026-07', assignedCents: 2000 },
       { month: '2026-08', assignedCents: 1000 },
@@ -150,7 +150,7 @@ describe('closePastMonths', () => {
     });
   });
 
-  it('keeps every dollar: cash assigned changes only by the overspend covered', () => {
+  it('keeps every dollar: total assigned never changes', () => {
     const months = [
       m('2026-06', 30000, -10000),
       m('2026-07', 0, -25000),
@@ -160,9 +160,9 @@ describe('closePastMonths', () => {
     const before = months.reduce((s, x) => s + x.assignedCents, 0);
     const after =
       r.assigned.reduce((s, x) => s + x.assignedCents, 0) + r.carryCents;
-    // June leaves 200, July overspends 250: 50 covered, August leaves 80.
-    expect(r.carryCents).toBe(8000);
-    expect(after - before).toBe(5000);
+    // June leaves 200, July overspends 250, August leaves 80: 30 carried.
+    expect(r.carryCents).toBe(3000);
+    expect(after - before).toBe(0);
   });
 });
 

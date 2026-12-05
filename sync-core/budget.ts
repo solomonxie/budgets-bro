@@ -79,14 +79,14 @@ export function categoryFundedCents(
 export interface ClosedMonths {
   // New assignment for each past month whose figure changes.
   assigned: { month: string; assignedCents: number }[];
-  // Leftover to add on top of the current month's assignment.
+  // Leftover (or, if negative, shortfall) added to the current month's assignment.
   carryCents: number;
 }
 
 // Every month before `current` closes at zero: its assignment becomes
-// exactly what was spent, a leftover moves up into the next month, and an
-// overspend is covered from Unassigned instead of following the category
-// around. Walked in order, so a leftover covers a later overspend just as it
+// exactly what was spent, and what is left over — or what is owed — moves up
+// into the current month's assignment of the same category, so Unassigned
+// never moves. Walked in order, so a leftover covers a later overspend just as it
 // would have had each month been closed on time. Idempotent: once closed,
 // past months net zero and this returns nothing.
 export function closePastMonths(
@@ -97,7 +97,7 @@ export function closePastMonths(
   let carryCents = 0;
   for (const m of [...months].sort((a, b) => a.month.localeCompare(b.month))) {
     if (m.month >= current) continue;
-    carryCents = Math.max(0, carryCents + m.assignedCents + m.activityCents);
+    carryCents += m.assignedCents + m.activityCents;
     const closedCents = -m.activityCents;
     if (closedCents !== m.assignedCents)
       assigned.push({ month: m.month, assignedCents: closedCents });

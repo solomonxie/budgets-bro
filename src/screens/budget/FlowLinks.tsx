@@ -20,6 +20,30 @@ const LINKS: { id: FlowLinkId; glyph: string; label: TranslationKey }[] = [
   { id: 'top', glyph: '🏆', label: 'flow.topCategories' },
 ];
 
+export function FlowLinkRow({
+  glyph,
+  label,
+  open,
+  onPress,
+}: {
+  glyph: string;
+  label: string;
+  open: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Pressable style={styles.link} onPress={onPress}>
+      <Text style={styles.label} numberOfLines={1}>
+        {`${glyph} ${label}`}
+      </Text>
+      <Text style={styles.action}>
+        {open ? t('flow.hideLink') : t('flow.showLink')}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function FlowLinks({ month }: { month: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<Set<FlowLinkId>>(new Set());
@@ -45,14 +69,12 @@ export function FlowLinks({ month }: { month: string }) {
         const isOpen = open.has(link.id);
         return (
           <View key={link.id} style={styles.group}>
-            <Pressable style={styles.link} onPress={() => toggle(link.id)}>
-              <Text style={styles.label} numberOfLines={1}>
-                {`${link.glyph} ${t(link.label)}`}
-              </Text>
-              <Text style={styles.action}>
-                {isOpen ? t('flow.hideLink') : t('flow.showLink')}
-              </Text>
-            </Pressable>
+            <FlowLinkRow
+              glyph={link.glyph}
+              label={t(link.label)}
+              open={isOpen}
+              onPress={() => toggle(link.id)}
+            />
             {isOpen && link.id === 'where' ? <WhereItWent month={month} /> : null}
             {isOpen && link.id === 'trends' ? (
               <CategoryTrends month={month} />

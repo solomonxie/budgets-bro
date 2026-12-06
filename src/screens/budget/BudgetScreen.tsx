@@ -22,7 +22,7 @@ import { TakeFromSheet } from './TakeFromSheet';
 import { FlowHeader } from './FlowHeader';
 import { SpendCalendar } from './SpendCalendar';
 import { FlowCategoryRow } from './FlowCategoryRow';
-import { FlowLinks } from './FlowLinks';
+import { FlowLinkRow, FlowLinks } from './FlowLinks';
 import { useBudget } from '../../hooks/useBudget';
 import { usePendingScheduledTransactions } from '../../hooks/usePendingScheduledTransactions';
 import { useAppStore } from '../../state/useAppStore';
@@ -320,8 +320,6 @@ export function BudgetScreen() {
         month={month}
         spentCents={totalSpentCents}
         usualCents={avgMonthlySpentCents}
-        calendarOpen={calendarOpen}
-        onToggleCalendar={toggleCalendar}
       />
 
       <BackupBanner slim />
@@ -345,6 +343,12 @@ export function BudgetScreen() {
       />
 
 
+      <FlowLinkRow
+        glyph="🗓️"
+        label={t('flow.calendar')}
+        open={calendarOpen}
+        onPress={toggleCalendar}
+      />
       {calendarOpen ? (
         <SpendCalendar
           month={month}

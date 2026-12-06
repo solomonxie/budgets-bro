@@ -49,7 +49,14 @@ export const LEVEL_KEY = {
   strong: 'runway.strong',
 } as const;
 
-export function RunwayCard({ selectedMonth }: { selectedMonth: string }) {
+export function RunwayCard({
+  selectedMonth,
+  embedded,
+}: {
+  selectedMonth: string;
+  // Inside another card: no frame, no title or headline (the host shows them).
+  embedded?: boolean;
+}) {
   const { t, language } = useI18n();
   const points = useRunway();
   const { width: windowWidth } = useWindowDimensions();
@@ -110,8 +117,9 @@ export function RunwayCard({ selectedMonth }: { selectedMonth: string }) {
   const locale = localeTag(language);
 
   return (
-    <View style={styles.card}>
-      {header}
+    <View style={embedded ? styles.embedded : styles.card}>
+      {embedded ? null : header}
+      {embedded ? null : (
       <View style={styles.headlineRow}>
         <Text style={styles.headline}>
           {shown.months == null
@@ -127,7 +135,11 @@ export function RunwayCard({ selectedMonth }: { selectedMonth: string }) {
           {formatMonthShort(shown.month, locale)} ’{shown.month.slice(2, 4)}
         </Text>
       </View>
+      )}
       <Text style={styles.sub}>
+        {embedded
+          ? `${formatMonthShort(shown.month, locale)} ’${shown.month.slice(2, 4)} · `
+          : ''}
         {t('runway.formula', {
           cash: formatMoney(shown.cashCents),
           cost: formatMoney(shown.avgCostCents),
@@ -235,6 +247,7 @@ export function RunwayCard({ selectedMonth }: { selectedMonth: string }) {
 }
 
 const styles = StyleSheet.create({
+  embedded: { gap: spacing.sm },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,

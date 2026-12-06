@@ -1095,7 +1095,7 @@ export const en = {
   'budget.deleteCategoryConfirmTitle': 'Delete "{name}"?',
   'budget.pendingApprovals': 'Scheduled transactions to approve: {count}',
   'flow.spentThisMonth': '{month} · Spent',
-  'flow.ofUsual': '12mo avg: {amount}',
+  'flow.ofUsual': 'of {amount} usual',
   'flow.overUsual': '{amount} over 12mo avg',
   'flow.calendar': 'Calendar',
   'flow.usualAmount': '12mo avg {amount}',

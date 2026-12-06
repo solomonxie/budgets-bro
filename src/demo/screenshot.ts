@@ -3,8 +3,8 @@ import { getDb } from '../db/client';
 import * as settingsRepo from '../db/repositories/settingsRepo';
 import { LANGUAGE_KEY } from '../hooks/useLanguage';
 import { useAppStore } from '../state/useAppStore';
+import { demoRunwayOpen } from './demoEvents';
 import { enterDemoMode, leaveDemoMode } from './demoMode';
-
 export const screenshotNav = createNavigationContainerRef<any>();
 
 const insights = (screen: string) => () => screenshotNav.navigate('Tabs', { screen: 'Insights', params: { screen } });
@@ -22,6 +22,10 @@ const ROUTES: Record<string, () => void> = {
   house: insights('Housing'),
   loan: account(5),
   budgets: () => screenshotNav.navigate('Tabs', { screen: 'Budget' }),
+  'accounts-runway': () => {
+    screenshotNav.navigate('Tabs', { screen: 'Accounts' });
+    setTimeout(demoRunwayOpen, 800);
+  },
   spend: () => screenshotNav.navigate('AddTransaction'),
   'spend-math': () => screenshotNav.navigate('AddTransaction', { demo: 'math' }),
   'spend-income': () => screenshotNav.navigate('AddTransaction', { demo: 'income' }),

@@ -3,11 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getDb } from '../../db/client';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import type { RecentCategoryTransaction } from '../../db/repositories/budgetsRepo';
-import {
-  dotPosition,
-  looksLikePaidBill,
-  paceTone,
-} from '../../domain/flowMath';
+import { looksLikePaidBill, paceTone } from '../../domain/flowMath';
 import { lastNMonths } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
@@ -17,8 +13,7 @@ import type { MenuItem } from '../../components/ui/RowMenuButton';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
 import { TONE_COLORS, formatDayShort, signedMoneyExact } from './flowFormat';
 
-const TRACK_WIDTH = 92;
-const DOT = 13;
+const TRACK_WIDTH = 46;
 
 interface FlowCategoryRowProps {
   item: CategoryBudgetItem;
@@ -56,7 +51,8 @@ export function FlowCategoryRow({
   const spent = Math.max(0, -item.activityThisMonthCents);
   const paid = looksLikePaidBill(item.assignedThisMonthCents, spent, usualCents);
   const tone = TONE_COLORS[paceTone(spent, usualCents)];
-  const pos = Math.min(Math.max(dotPosition(spent, usualCents), 0.02), 0.98);
+  const over = usualCents > 0 && spent > usualCents * 1.05;
+  const fill = usualCents > 0 ? Math.min(100, (spent / usualCents) * 100) : 0;
 
   return (
     <View style={[styles.row, expanded && styles.rowOpen]}>
@@ -77,14 +73,10 @@ export function FlowCategoryRow({
           <Text style={styles.check}>✓</Text>
         ) : (
           <View style={styles.track}>
-            <View style={styles.tick} />
             <View
               style={[
-                styles.dot,
-                {
-                  left: pos * TRACK_WIDTH - DOT / 2,
-                  backgroundColor: usualCents > 0 ? tone : colors.textMuted,
-                },
+                styles.fill,
+                { width: `${fill}%`, backgroundColor: over ? colors.negative : colors.textMuted },
               ]}
             />
           </View>
@@ -254,23 +246,9 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 3,
     backgroundColor: colors.border,
+    overflow: 'hidden',
   },
-  tick: {
-    position: 'absolute',
-    left: TRACK_WIDTH / 2 - 1,
-    top: -3,
-    width: 2,
-    height: 11,
-    backgroundColor: colors.textMuted,
-    opacity: 0.7,
-  },
-  dot: {
-    position: 'absolute',
-    top: -4,
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-  },
+  fill: { height: 5, borderRadius: 3 },
   amount: {
     minWidth: 56,
     textAlign: 'right',

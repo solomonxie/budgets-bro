@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AccountWithBalance } from '../../db/repositories/accountsRepo';
 import type { NetWorth } from '../../domain/accountKind';
@@ -10,6 +10,7 @@ import type { TranslationKey } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { LEVEL_COLOR, LEVEL_KEY, RunwayCard } from '../insights/RunwayCard';
+import { onDemoRunwayOpen } from '../../demo/demoEvents';
 import { debtRatioPercent, latestRunway } from './wealthStats';
 
 const STEP_TITLES: TranslationKey[] = [
@@ -37,6 +38,7 @@ export const WealthSummary = memo(function WealthSummary({
   const runway = latestRunway(useRunway());
   const steps = useBabyStepsProgress(accounts);
   const [runwayOpen, setRunwayOpen] = useState(false);
+  useEffect(() => onDemoRunwayOpen(() => setRunwayOpen(true)), []);
   const ratio = debtRatioPercent(netWorth.assetsCents, netWorth.debtsCents);
 
   const current = steps?.current ?? null;
@@ -51,33 +53,40 @@ export const WealthSummary = memo(function WealthSummary({
 
   return (
     <>
-      <View style={styles.tiles}>
+      <View style={styles.card}>
         <Pressable
-          style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.tiles, pressed && styles.pressed]}
           onPress={() => setRunwayOpen((o) => !o)}
         >
-          <Text style={styles.label}>{t('runway.title')}</Text>
-          <Text style={styles.value}>
-            {runway
-              ? t('accounts.runwayShort', { count: runway.months.toFixed(1) })
-              : '—'}
-          </Text>
-          <Text
-            style={[styles.sub, runway && { color: LEVEL_COLOR[runway.level] }]}
-            numberOfLines={1}
-          >
-            {runway ? t(LEVEL_KEY[runway.level]) : ' '}
-          </Text>
+          <View style={styles.stat}>
+            <Text style={styles.label}>{t('runway.title')}</Text>
+            <Text style={styles.value}>
+              {runway
+                ? t('accounts.runwayShort', { count: runway.months.toFixed(1) })
+                : '—'}
+            </Text>
+            <Text
+              style={[styles.sub, runway && { color: LEVEL_COLOR[runway.level] }]}
+              numberOfLines={1}
+            >
+              {runway ? t(LEVEL_KEY[runway.level]) : ' '}
+            </Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.stat}>
+            <Text style={styles.label}>{t('accounts.debtRatio')}</Text>
+            <Text style={styles.value}>{ratio == null ? '—' : `${ratio}%`}</Text>
+            <Text style={styles.sub} numberOfLines={1}>
+              {ratio === 0 ? t('accounts.debtFree') : t('accounts.ofAssets')}
+            </Text>
+          </View>
         </Pressable>
-        <View style={styles.tile}>
-          <Text style={styles.label}>{t('accounts.debtRatio')}</Text>
-          <Text style={styles.value}>{ratio == null ? '—' : `${ratio}%`}</Text>
-          <Text style={styles.sub} numberOfLines={1}>
-            {ratio === 0 ? t('accounts.debtFree') : t('accounts.ofAssets')}
-          </Text>
-        </View>
+        {runwayOpen ? (
+          <View style={styles.unfolded}>
+            <RunwayCard selectedMonth={currentMonth()} embedded />
+          </View>
+        ) : null}
       </View>
-      {runwayOpen ? <RunwayCard selectedMonth={currentMonth()} /> : null}
 
       <Pressable
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -121,15 +130,13 @@ export const WealthSummary = memo(function WealthSummary({
 });
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: spacing.sm },
-  tile: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: spacing.md,
-    gap: 2,
+  tiles: { flexDirection: 'row', gap: spacing.md },
+  stat: { flex: 1, gap: 2 },
+  divider: { width: 1, backgroundColor: colors.border },
+  unfolded: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
   },
   card: {
     backgroundColor: colors.surface,

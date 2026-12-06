@@ -410,8 +410,6 @@ export const en = {
   'netWorthBreakdown.sourceOldestReading': 'earliest value used',
   'netWorthBreakdown.sourceLedger': 'from transactions',
   'netWorthBreakdown.sourceDerived': 'estimated',
-  'netWorthBreakdown.explain':
-    'Hold the line, then slide to read any month.',
   'netWorthInfo.title': 'How net worth is calculated',
   'netWorthInfo.recomputed':
     'Assets minus debts, recalculated every time you look — no total is stored. Fix a transaction from March and March’s point on the line moves too.',

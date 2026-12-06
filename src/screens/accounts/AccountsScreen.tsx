@@ -266,9 +266,6 @@ export function AccountsScreen() {
               />
             </View>
           ) : null}
-          {trendPoints.length > 1 ? (
-            <Text style={styles.breakdownLink}>{t('netWorthBreakdown.explain')}</Text>
-          ) : null}
         </View>
       )}
       {!isEmpty ? (
@@ -415,12 +412,6 @@ export function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  breakdownLink: {
-    color: colors.accent,
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: spacing.xs,
-  },
   netWorthHero: {
     marginHorizontal: -spacing.md,
     marginTop: -spacing.md,

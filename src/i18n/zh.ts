@@ -404,7 +404,6 @@ export const zh: Record<keyof typeof en, string> = {
   'netWorthBreakdown.sourceOldestReading': '沿用最早估值',
   'netWorthBreakdown.sourceLedger': '来自交易',
   'netWorthBreakdown.sourceDerived': '估算',
-  'netWorthBreakdown.explain': '按住折线并滑动，查看任意月份。',
   'netWorthInfo.title': '净资产是怎么算的',
   'netWorthInfo.recomputed':
     '资产减负债，每次查看时重新计算，不存储任何汇总。改了三月的一笔交易，三月那个点也会跟着变。',

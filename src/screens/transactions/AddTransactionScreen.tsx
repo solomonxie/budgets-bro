@@ -26,7 +26,6 @@ import * as payeesRepo from '../../db/repositories/payeesRepo';
 import * as scheduledTransactionsRepo from '../../db/repositories/scheduledTransactionsRepo';
 import {
   DropdownField,
-  DropdownGroupLabel,
   DropdownOption,
 } from '../../components/ui/DropdownField';
 import { BlinkingCaret } from '../../components/ui/BlinkingCaret';
@@ -108,6 +107,65 @@ type Route = RouteProp<RootStackParamList, 'AddTransaction'>;
 // anywhere to leave (see RootNavigator's fullScreenGestureEnabled). It used
 // to be a pageSheet you dismissed by dragging down, which fought the
 // scrolling form underneath it.
+function CategoryChips({
+  groups,
+  categories,
+  selectedId,
+  labelOf,
+  uncategorizedLabel,
+  onPick,
+}: {
+  groups: { id: number; name: string }[];
+  categories: { id: number; groupId: number; icon: string | null; name: string }[];
+  selectedId: number | null;
+  labelOf: (c: { icon: string | null; name: string }) => string;
+  uncategorizedLabel: string;
+  onPick: (id: number | null) => void;
+}) {
+  const shownGroups = groups.filter((g) =>
+    categories.some((c) => c.groupId === g.id),
+  );
+  const selectedGroup = categories.find((c) => c.id === selectedId)?.groupId;
+  const [groupId, setGroupId] = useState(selectedGroup ?? shownGroups[0]?.id);
+  return (
+    <View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.chips}
+      >
+        {shownGroups.map((g) => (
+          <Pressable
+            key={g.id}
+            style={[styles.chip, g.id === groupId && styles.chipOn]}
+            onPress={() => setGroupId(g.id)}
+          >
+            <Text style={[styles.chipText, g.id === groupId && styles.chipTextOn]}>
+              {g.name}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {categories
+        .filter((c) => c.groupId === groupId)
+        .map((c) => (
+          <DropdownOption
+            key={c.id}
+            label={labelOf(c)}
+            selected={selectedId === c.id}
+            onPress={() => onPick(c.id)}
+          />
+        ))}
+      <DropdownOption
+        label={uncategorizedLabel}
+        selected={selectedId == null}
+        onPress={() => onPick(null)}
+      />
+    </View>
+  );
+}
+
 export function AddTransactionScreen() {
   // Every picker below opens in place: its options unfold in the row's own
   // space and push the pad down, rather than a sheet covering the amount and
@@ -571,6 +629,7 @@ function AddTransactionForm() {
   };
 
   const [payeeSignal, setPayeeSignal] = useState(0);
+  const [categorySignal, setCategorySignal] = useState(0);
   const demo = params?.demo;
   useEffect(() => {
     if (demo === 'math')
@@ -581,9 +640,12 @@ function AddTransactionForm() {
     }
     if (demo === 'long')
       setAmount({ leftCents: 987654321, operator: '×', digits: '123456' });
+    if (demo === 'category') {
+      setAmount({ leftCents: 1250, operator: null, digits: '1250' });
+      setTimeout(() => setCategorySignal((n) => n + 1), 600);
+    }
     if (demo === 'payee') setTimeout(() => setPayeeSignal((n) => n + 1), 600);
   }, [demo]);
-  const [categorySignal, setCategorySignal] = useState(0);
   const needsPayee = !payeeReadOnly && !payee;
   const needsCategory =
     direction === 'out' && takesCategory && categoryId == null;
@@ -778,13 +840,6 @@ function AddTransactionForm() {
         openPayee,
         payeeOpen,
       )}
-      {categoryPickable
-        ? cell(categoryLabel, t('common.category'), 'right', () =>
-            setCategorySignal((n) => n + 1),
-          )
-        : loanCategory
-          ? cell(loanCategoryLabel, t('common.category'), 'right', null)
-          : null}
     </View>
   );
 
@@ -1021,47 +1076,34 @@ function AddTransactionForm() {
                     )}
                     {categoryPickable ? (
                       <DropdownField
-                        compact
+                        row
                         label={t('common.category')}
                         openSignal={categorySignal}
                         valueLabel={categoryLabel}
-                        renderField={() => null}
                       >
                         {(close) => (
-                          <>
-                            <DropdownOption
-                              label={t('common.uncategorized')}
-                              selected={categoryId == null}
-                              onPress={() => {
-                                setCategoryId(null);
-                                close();
-                              }}
-                            />
-                            {groups.map((group) => {
-                              const groupCategories = categories.filter(
-                                (c) => c.groupId === group.id,
-                              );
-                              if (groupCategories.length === 0) return null;
-                              return (
-                                <View key={group.id}>
-                                  <DropdownGroupLabel label={group.name} />
-                                  {groupCategories.map((c) => (
-                                    <DropdownOption
-                                      key={c.id}
-                                      label={labelOf(c)}
-                                      selected={categoryId === c.id}
-                                      onPress={() => {
-                                        setCategoryId(c.id);
-                                        close();
-                                      }}
-                                    />
-                                  ))}
-                                </View>
-                              );
-                            })}
-                          </>
+                          <CategoryChips
+                            groups={groups}
+                            categories={categories}
+                            selectedId={categoryId}
+                            labelOf={labelOf}
+                            uncategorizedLabel={t('common.uncategorized')}
+                            onPick={(id) => {
+                              setCategoryId(id);
+                              close();
+                            }}
+                          />
                         )}
                       </DropdownField>
+                    ) : loanCategory ? (
+                      <View style={styles.splitRow}>
+                        {cell(
+                          loanCategoryLabel,
+                          t('common.category'),
+                          'left',
+                          null,
+                        )}
+                      </View>
                     ) : null}
                   </View>
                   <DateField
@@ -1433,6 +1475,17 @@ const styles = StyleSheet.create({
   impactPositive: { color: colors.positive },
   impactNegative: { color: colors.negative },
   splitRow: { flexDirection: 'row', minHeight: 50 },
+  chips: { gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
+  chip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  chipOn: { borderColor: colors.accent, backgroundColor: colors.tint },
+  chipText: { fontSize: 13, color: colors.textMuted },
+  chipTextOn: { color: colors.accent },
   cell: {
     flex: 1,
     justifyContent: 'center',

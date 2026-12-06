@@ -26,6 +26,7 @@ const ROUTES: Record<string, () => void> = {
   'spend-math': () => screenshotNav.navigate('AddTransaction', { demo: 'math' }),
   'spend-income': () => screenshotNav.navigate('AddTransaction', { demo: 'income' }),
   'spend-long': () => screenshotNav.navigate('AddTransaction', { demo: 'long' }),
+  'spend-category': () => screenshotNav.navigate('AddTransaction', { demo: 'category' }),
   'spend-payee': () => screenshotNav.navigate('AddTransaction', { demo: 'payee' }),
   accounts: () => screenshotNav.navigate('Tabs', { screen: 'Accounts' }),
   steps: wealth('BabySteps'),

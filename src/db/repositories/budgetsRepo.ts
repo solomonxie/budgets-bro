@@ -14,6 +14,7 @@ import {
   unassignedCashCents,
 } from '../../domain/budgetMath';
 import type { CategoryMonthTotals } from '../../domain/budgetMath';
+import type { SpendImpactBasis } from '../../domain/spendImpact';
 import {
   ASSIGNED_THIS_MONTH,
   CUMULATIVE_ASSIGNED,
@@ -30,6 +31,10 @@ import {
   CREDIT_CARD_BALANCE_THROUGH_MONTH,
   UPSERT_ASSIGNED_CENTS,
   ADD_ASSIGNED_CENTS,
+  DAILY_OUTFLOW_IN_MONTH,
+  CATEGORY_ACTIVITY_BY_MONTH,
+  RECENT_CATEGORY_TRANSACTIONS,
+  CATEGORY_MONTH_AND_TRAILING_YEAR,
 } from '../../../databases/queries/budgets';
 
 async function sumOrZero(
@@ -417,4 +422,108 @@ export function closePastBudgetMonths(
       });
     });
   return closing;
+}
+
+export async function dailyOutflow(
+  db: SQLiteDatabase,
+  boardId: number,
+  month: string,
+): Promise<Record<number, number>> {
+  const rows = await db.getAllAsync<{ day: number; total: number }>(
+    DAILY_OUTFLOW_IN_MONTH,
+    `${month}-01`,
+    `${nextMonth(month)}-01`,
+    currentDateISO(),
+    boardId,
+  );
+  const map: Record<number, number> = {};
+  for (const r of rows) map[r.day] = r.total;
+  return map;
+}
+
+// Spent (outflow net of refunds, floored at 0) per month, in `months` order.
+export async function categorySpentByMonth(
+  db: SQLiteDatabase,
+  boardId: number,
+  categoryId: number,
+  months: string[],
+): Promise<number[]> {
+  if (months.length === 0) return [];
+  const rows = await db.getAllAsync<{ month: string; total: number }>(
+    CATEGORY_ACTIVITY_BY_MONTH,
+    categoryId,
+    `${months[0]}-01`,
+    `${nextMonth(months[months.length - 1])}-01`,
+    currentDateISO(),
+    boardId,
+  );
+  const byMonth: Record<string, number> = {};
+  for (const r of rows) byMonth[r.month] = r.total;
+  return months.map((m) => Math.max(0, -(byMonth[m] ?? 0)));
+}
+
+export interface RecentCategoryTransaction {
+  id: number;
+  date: string;
+  amountCents: number;
+  payeeName: string | null;
+}
+
+export async function recentCategoryTransactions(
+  db: SQLiteDatabase,
+  boardId: number,
+  categoryId: number,
+  month: string,
+  limit: number,
+): Promise<RecentCategoryTransaction[]> {
+  const rows = await db.getAllAsync<{
+    id: number;
+    date: string;
+    amount_cents: number;
+    payee_name: string | null;
+  }>(
+    RECENT_CATEGORY_TRANSACTIONS,
+    categoryId,
+    `${month}-01`,
+    `${nextMonth(month)}-01`,
+    currentDateISO(),
+    boardId,
+    limit,
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    date: r.date,
+    amountCents: r.amount_cents,
+    payeeName: r.payee_name,
+  }));
+}
+
+// What Add Transaction needs to show a spend's effect: this month's spent,
+// the usual (12-month average, as averageMonthlySpentByCategory) and the
+// Flow header's free to spend.
+export async function spendImpactBasis(
+  db: SQLiteDatabase,
+  boardId: number,
+  categoryId: number,
+): Promise<SpendImpactBasis> {
+  const month = currentMonth();
+  const monthStart = `${month}-01`;
+  const [row, freeCents] = await Promise.all([
+    db.getFirstAsync<{ month_total: number | null; year_total: number | null }>(
+      CATEGORY_MONTH_AND_TRAILING_YEAR,
+      monthStart,
+      monthStart,
+      categoryId,
+      `${lastNMonths(previousMonth(month), 12)[0]}-01`,
+      `${nextMonth(month)}-01`,
+      currentDateISO(),
+      boardId,
+    ),
+    unassignedCashNow(db, boardId),
+  ]);
+  return {
+    spentCents: Math.max(0, -(row?.month_total ?? 0)),
+    usualCents: Math.round(Math.max(0, -(row?.year_total ?? 0)) / 12),
+    freeCents,
+  };
 }

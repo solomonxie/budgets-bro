@@ -2,11 +2,17 @@
 
 `AccountModal` is a global modal (opened via `useAppStore`), not routed from `AccountsScreen` directly — it lives here because it edits accounts.
 
+The tab is titled "Wealth"; routes keep the `Accounts*` names.
+
 ```
-AccountsScreen.tsx
-┌───────────────────────────────┐
-│ Net worth card                │──→ inline (same file)
-│ (value, assets/debts, ✎ link) │
+AccountsScreen.tsx                    header: 🧰 Tools pill ──→ ToolsSheet.tsx
+┌───────────────────────────────┐       (lazy; entries + search filter in
+│ Net worth hero (gradient,      │──→   toolsCatalog.ts, from
+│  figure, change, trend chart)  │       finance-tools/registry + utilities)
+├───────────────────────────────┤
+│ WealthSummary.tsx              │
+│  Runway | Debt ratio tiles     │──→ useRunway; tap → insights/RunwayCard inline
+│  Baby Steps ribbon             │──→ hooks/useBabyStepsProgress → BabySteps
 ├───────────────────────────────┤
 │ Include-in-net-worth picker   │──→ inline, Modal
 │ (checkbox list)                │

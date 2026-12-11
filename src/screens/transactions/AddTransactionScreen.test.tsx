@@ -1,6 +1,8 @@
 import { act, create } from 'react-test-renderer';
 import { Modal, Text, TextInput } from 'react-native';
 import { AddTransactionScreen } from './AddTransactionScreen';
+import { NumberPad } from '../../components/ui/NumberPad';
+import { amountFromCents } from '../../domain/amountExpression';
 
 // Every picker on this page unfolds in the row's own space (see
 // components/ui/ExpandingField) — nothing on it may present a Modal over the
@@ -65,7 +67,8 @@ function placeholders(root: ReturnType<typeof create>): string[] {
 function pressRow(root: ReturnType<typeof create>, label: string) {
   const node = root.root
     .findAllByType(Text)
-    .find((t) => t.props.children === label)!;
+    .filter((t) => t.props.children === label)
+    .pop()!;
   let p: typeof node | null = node.parent;
   while (p && typeof p.props?.onPress !== 'function') p = p.parent;
   act(() => {
@@ -84,7 +87,55 @@ function pressIn(node: ReturnType<typeof create>['root'], label: string) {
   });
 }
 
+// The folded "Items · Memo" row — the first 'Items' text on the page.
+function openDetails(root: ReturnType<typeof create>) {
+  const node = root.root
+    .findAllByType(Text)
+    .find((t) => t.props.children === 'Items')!;
+  let p: typeof node | null = node.parent;
+  while (p && typeof p.props?.onPress !== 'function') p = p.parent;
+  act(() => {
+    p!.props.onPress();
+  });
+}
+
 describe('AddTransactionScreen', () => {
+  it('payee and category share a row; the rest folds into one line', async () => {
+    let root!: ReturnType<typeof create>;
+    await act(async () => {
+      root = create(<AddTransactionScreen />);
+    });
+    const shown = texts(root);
+    expect(shown).toEqual(
+      expect.arrayContaining(['Payee', 'Category', 'Date', 'Items', ' · Memo']),
+    );
+    expect(placeholders(root)).not.toContain('Memo');
+
+    openDetails(root);
+    expect(placeholders(root)).toContain('Memo');
+
+    openDetails(root);
+    expect(placeholders(root)).not.toContain('Memo');
+  });
+
+  it('shows the impact line once a category and an amount are in', async () => {
+    let root!: ReturnType<typeof create>;
+    await act(async () => {
+      root = create(<AddTransactionScreen />);
+    });
+    pressRow(root, 'Category');
+    await act(async () => {
+      pressIn(root.root, 'Groceries');
+    });
+    expect(texts(root).some((s) => s.includes('→'))).toBe(false);
+    act(() => {
+      root.root.findByType(NumberPad).props.onChange(amountFromCents(1200));
+    });
+    expect(texts(root)).toContain('$0 → −$12');
+    // Next is done: payee is still missing.
+    expect(texts(root)).toContain('Next');
+  });
+
   it.each(['Payee', 'Category', 'Date'])(
     '%s unfolds in place, presenting no Modal',
     async (label) => {
@@ -110,7 +161,7 @@ describe('AddTransactionScreen', () => {
     const shown = texts(root);
     expect(shown).toContain('Groceries');
     // The form is still there behind it — that's the whole point.
-    expect(shown).toContain('Date');
+    expect(shown).toContain('Payee');
   });
 
   it('the account is a link under the amount, and unfolds in place', async () => {
@@ -121,7 +172,7 @@ describe('AddTransactionScreen', () => {
     expect(texts(root)).not.toContain('Account');
     const link = root.root
       .findAllByType(Text)
-      .find((t) => [t.props.children].flat().join('').startsWith('From Amex'))!;
+      .find((t) => [t.props.children].flat().join('').startsWith('Spent from Amex'))!;
     let p: typeof link | null = link.parent;
     while (p && typeof p.props?.onPress !== 'function') p = p.parent;
     act(() => {
@@ -138,6 +189,7 @@ describe('AddTransactionScreen', () => {
     });
     expect(placeholders(root)).not.toContain('What you bought');
 
+    openDetails(root);
     pressRow(root, 'Items');
     expect(root.root.findAllByType(Modal)).toHaveLength(0);
     const itemRows = () =>
@@ -160,6 +212,7 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
+    openDetails(root);
     pressRow(root, 'Items');
     pressIn(root.root, 'Olive oil');
     const names = root.root
@@ -176,6 +229,7 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
+    openDetails(root);
     const memo = root.root
       .findAllByType(TextInput)
       .find((i) => i.props.placeholder === 'Memo')!;
@@ -188,6 +242,7 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
+    openDetails(root);
     pressRow(root, 'Items');
     const name = () =>
       root.root

@@ -1,4 +1,4 @@
-# Budgets Bro for Chrome
+# Wealth Worth for Chrome
 
 Your ledger on a computer, over your own S3 bucket. The bucket is the source
 of truth; this page and the phone app both cache it, synced through a

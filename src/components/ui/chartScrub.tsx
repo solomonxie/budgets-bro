@@ -26,12 +26,17 @@ export function useChartScrub({
   chartWidth,
   onSelect,
   onTap,
+  holdOnly = false,
+  holdMs = HOLD_MS,
 }: {
   count: number;
   chartWidth: number;
   onSelect: (index: number | null) => void;
   // A plain tap, as opposed to a hold-and-slide read.
   onTap?: (index: number) => void;
+  // Reading needs a hold, and lifting the finger clears it.
+  holdOnly?: boolean;
+  holdMs?: number;
 }) {
   const [scrollEnabled, setScrollEnabled] = useState(true);
   // Only ever touched inside the handlers below, never during render.
@@ -75,7 +80,7 @@ export function useChartScrub({
           gesture.scrubbing = true;
           setScrollEnabled(false);
           onSelect(indexAt(locationX));
-        }, HOLD_MS);
+        }, holdMs);
       },
       onResponderMove: (e: GestureResponderEvent) => {
         if (state.current.scrubbing) {
@@ -86,14 +91,23 @@ export function useChartScrub({
         if (moved(e)) cancelHold();
       },
       onResponderRelease: (e: GestureResponderEvent) => {
-        const tapped = !state.current.scrubbing && !moved(e);
+        const wasScrubbing = state.current.scrubbing;
+        const tapped = !wasScrubbing && !moved(e);
         const x = e.nativeEvent.locationX;
         endGesture();
+        if (holdOnly) {
+          if (wasScrubbing) onSelect(null);
+          return;
+        }
         if (!tapped) return;
         onSelect(indexAt(x));
         onTap?.(indexAt(x));
       },
-      onResponderTerminate: endGesture,
+      onResponderTerminate: () => {
+        const wasScrubbing = state.current.scrubbing;
+        endGesture();
+        if (holdOnly && wasScrubbing) onSelect(null);
+      },
     },
   };
 }

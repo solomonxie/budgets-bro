@@ -1,4 +1,4 @@
 // Copy to Local.xcconfig (gitignored) and set your own values.
 // Team ID: developer.apple.com → Account → Membership details.
 DEVELOPMENT_TEAM = REPLACE_WITH_YOUR_TEAM_ID
-APP_BUNDLE_ID = com.yourname.budgetsbro
+APP_BUNDLE_ID = com.yourname.wealthworth

@@ -48,6 +48,9 @@ export function useAutoSnapshot(): void {
         if (lastAt != null && Date.now() - new Date(lastAt).getTime() < SNAPSHOT_INTERVAL_MS) return;
 
         await takeSnapshot(db, 0, 0);
+        // Deleted rows leave free pages; give the file back once it matters.
+        if ((await changeLogRepo.pruneChangeLogOlderThan(db)) > 1000)
+          await db.execAsync('VACUUM');
 
         // After the snapshot, so the zips and the .db copy describe the
         // same moment. Every board, not just the open one.

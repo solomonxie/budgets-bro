@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -8,26 +8,29 @@ import {
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FlaggedBanner } from '../../components/ui/FlaggedBanner';
 import { BackupBanner } from '../../components/ui/BackupBanner';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ProgressBar } from '../../components/ui/ProgressBar';
-import { categoryBarSegments, timesAverage } from '../../domain/budgetMath';
-import { StatusBadge } from '../../components/ui/StatusBadge';
+import { slimBanner } from '../../components/ui/slimBanner';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { RowMenuButton } from '../../components/ui/RowMenuButton';
 import { PromptModal } from '../../components/ui/PromptModal';
-import { MonthNav } from '../../components/ui/MonthNav';
-import { CategoryAssignPanel } from './CategoryAssignPanel';
-import { TakeFromSheet } from './TakeFromSheet';
 import { DisclosureChevron } from '../../components/ui/DisclosureChevron';
 import { PendingScheduledTransactionsModal } from '../../components/ui/PendingScheduledTransactionsModal';
+import { CategoryAssignPanel } from './CategoryAssignPanel';
+import { TakeFromSheet } from './TakeFromSheet';
+import { FlowHeader } from './FlowHeader';
+import { SpendCalendar } from './SpendCalendar';
+import { FlowCategoryRow } from './FlowCategoryRow';
+import { FlowLinkRow, FlowLinks } from './FlowLinks';
 import { useBudget } from '../../hooks/useBudget';
 import { usePendingScheduledTransactions } from '../../hooks/usePendingScheduledTransactions';
 import { useAppStore } from '../../state/useAppStore';
 import { getDb } from '../../db/client';
 import * as categoriesRepo from '../../db/repositories/categoriesRepo';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
+import * as reportsRepo from '../../db/repositories/reportsRepo';
+import * as settingsRepo from '../../db/repositories/settingsRepo';
 import {
   nextMonth,
   previousMonth,
@@ -35,26 +38,17 @@ import {
   formatMonthLabel,
   currentMonth,
 } from '../../domain/month';
-import { formatMoney, formatMoneyExact } from '../../domain/money';
+import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
-import type { CategoryStatus } from '../../domain/budgetMath';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
 import type { Category, CategoryGroup } from '../../domain/types';
 import type { BudgetStackParamList } from '../../navigation/types';
 
 type Nav = NativeStackNavigationProp<BudgetStackParamList, 'BudgetHome'>;
 
-const STATUS_COLORS: Record<CategoryStatus, { bg: string; fg: string }> = {
-  overspent: { bg: colors.negativeTint, fg: colors.negative },
-  // Nothing left is not a warning — the envelope did its job. It reads
-  // neutral, the same as one with nothing budgeted, leaving red for
-  // overspent and green for money still there.
-  'fully-spent': { bg: colors.border, fg: colors.textMuted },
-  funded: { bg: colors.positiveTint, fg: colors.positive },
-  unbudgeted: { bg: colors.border, fg: colors.textMuted },
-};
+const CALENDAR_OPEN_KEY = 'flow_calendar_open';
 
 type PromptState =
   | { type: 'newGroup' }
@@ -62,6 +56,9 @@ type PromptState =
   | { type: 'renameGroup'; groupId: number; initial: string }
   | { type: 'renameCategory'; categoryId: number; initial: string }
   | null;
+
+const spentOf = (item: CategoryBudgetItem) =>
+  Math.max(0, -item.activityThisMonthCents);
 
 export function BudgetScreen() {
   const { t, language } = useI18n();
@@ -75,25 +72,20 @@ export function BudgetScreen() {
     groups,
     itemsByGroup,
     unassignedCents,
-    breakdown,
     setAssigned,
     moveAssigned,
-  } =
-    useBudget(month);
-  const allItems = Object.values(itemsByGroup).flat();
-  const totalSpentCents = allItems.reduce(
-    (sum, item) => sum + Math.max(0, -item.activityThisMonthCents),
-    0,
-  );
-  const totalAssignedCents = allItems.reduce(
-    (sum, item) => sum + item.assignedThisMonthCents,
-    0,
+  } = useBudget(month);
+  const totalSpentCents = useMemo(
+    () =>
+      Object.values(itemsByGroup)
+        .flat()
+        .reduce((sum, item) => sum + spentOf(item), 0),
+    [itemsByGroup],
   );
   const { pending, approve } = usePendingScheduledTransactions();
   const [pendingModalOpen, setPendingModalOpen] = useState(false);
 
-  // Each category's usual month: the rows' "1.4× avg" and the assign
-  // panel's "avg".
+  // "Usual" per category: its average month over the last 12.
   const [avgSpentByCategory, setAvgSpentByCategory] = useState<
     Record<number, number>
   >({});
@@ -106,10 +98,7 @@ export function BudgetScreen() {
     })();
   }, [month, boardId, dataVersion]);
 
-  // Trailing 12 months ending the month before this one, for the top
-  // card's compare — an average is more stable than any single prior
-  // month (which might've had an unusual one-off expense), and reads as
-  // "your typical month" rather than a specific point of comparison.
+  // Trailing 12 months before this one: the usual pace in the header.
   const [avgMonthlySpentCents, setAvgMonthlySpentCents] = useState<
     number | null
   >(null);
@@ -117,11 +106,7 @@ export function BudgetScreen() {
     (async () => {
       const db = await getDb();
       const months = lastNMonths(previousMonth(month), 12);
-      const totals = await budgetsRepo.totalActivityByMonth(
-        db,
-        boardId,
-        months,
-      );
+      const totals = await budgetsRepo.totalActivityByMonth(db, boardId, months);
       const spentByMonth = months.map((m) => Math.max(0, -(totals[m] ?? 0)));
       setAvgMonthlySpentCents(
         Math.round(
@@ -131,34 +116,40 @@ export function BudgetScreen() {
     })();
   }, [month, boardId, dataVersion]);
 
-  const reachedPercent = avgMonthlySpentCents
-    ? Math.round((totalSpentCents / avgMonthlySpentCents) * 100)
-    : 0;
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  useEffect(() => {
+    (async () => {
+      const db = await getDb();
+      setCalendarOpen(
+        (await settingsRepo.getSetting(db, CALENDAR_OPEN_KEY)) === '1',
+      );
+    })();
+  }, []);
+  const toggleCalendar = async () => {
+    const open = !calendarOpen;
+    setCalendarOpen(open);
+    const db = await getDb();
+    await settingsRepo.setSetting(db, CALENDAR_OPEN_KEY, open ? '1' : '0');
+  };
 
   const scrollRef = useRef<ScrollView>(null);
-  // Where each group sits in the scroll content, and where each row sits in
-  // its group — added together, that is the row's offset from the top of the
-  // page. Taken from onLayout rather than a native measuring pass: the
-  // groups are direct children of the scroll's content view, so the two
-  // numbers compose exactly, and there is no ref to go stale.
+  // Group offsets in the scroll content plus row offsets in their group:
+  // where the assign panel's bottom is, to scroll it into view.
   const groupYs = useRef(new Map<number, number>());
   const rowBoxes = useRef(new Map<number, { y: number; height: number }>());
   const viewportHeight = useRef(0);
-  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<number[]>([]);
-  const [editingItem, setEditingItem] = useState<CategoryBudgetItem | null>(
-    null,
-  );
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [assigningId, setAssigningId] = useState<number | null>(null);
   const [prompt, setPrompt] = useState<PromptState>(null);
   const [takeFrom, setTakeFrom] = useState<{
     target: CategoryBudgetItem;
     cents: number;
   } | null>(null);
 
-  const saveAssigned = (cents: number) => {
-    if (!editingItem) return;
-    setAssigned(editingItem.category.id, cents);
-    setEditingItem(null);
+  const saveAssigned = (categoryId: number, cents: number) => {
+    setAssigned(categoryId, cents);
+    setAssigningId(null);
   };
 
   const takeFromSources = (target: CategoryBudgetItem, cents: number) =>
@@ -171,7 +162,7 @@ export function BudgetScreen() {
     if (!takeFrom) return;
     const { target, cents } = takeFrom;
     setTakeFrom(null);
-    setEditingItem(null);
+    setAssigningId(null);
     await moveAssigned(source.category.id, target.category.id, cents);
   };
 
@@ -179,13 +170,18 @@ export function BudgetScreen() {
     if (!takeFrom) return;
     const { target, cents } = takeFrom;
     setTakeFrom(null);
-    setEditingItem(null);
+    setAssigningId(null);
     setAssigned(target.category.id, target.assignedThisMonthCents + cents);
   };
 
-  // Moving, renaming and deleting a category are things you do to the
-  // category, not to its money — they live behind the panel's "⋯" rather
-  // than beside the controls for assigning.
+  // An overspent category goes straight to picking a source for the gap;
+  // otherwise the amount has to be typed first, in the assign panel.
+  const moveMoney = (item: CategoryBudgetItem) => {
+    if (item.balanceCents < 0)
+      setTakeFrom({ target: item, cents: -item.balanceCents });
+    else setAssigningId(item.category.id);
+  };
+
   const categoryMenuItems = (item: CategoryBudgetItem) => [
     {
       label: t('budget.moveUp'),
@@ -198,7 +194,7 @@ export function BudgetScreen() {
     {
       label: t('common.rename'),
       onPress: () => {
-        setEditingItem(null);
+        setAssigningId(null);
         setPrompt({
           type: 'renameCategory',
           categoryId: item.category.id,
@@ -210,7 +206,7 @@ export function BudgetScreen() {
       label: t('common.delete'),
       destructive: true,
       onPress: () => {
-        setEditingItem(null);
+        setAssigningId(null);
         deleteCategory(item.category);
       },
     },
@@ -221,9 +217,6 @@ export function BudgetScreen() {
     const row = rowBoxes.current.get(categoryId);
     const viewport = viewportHeight.current;
     if (groupY == null || row == null || viewport === 0) return;
-    // The panel's *bottom* goes to the bottom of the screen, not the row to
-    // the top: what you reach for once it opens is the pad, and parking the
-    // row up at the top leaves that pad stretched down at arm's length.
     const bottom = groupY + row.y + row.height;
     scrollRef.current?.scrollTo({
       y: Math.max(0, bottom - viewport + spacing.md),
@@ -231,12 +224,14 @@ export function BudgetScreen() {
     });
   };
 
-  const openHistory = () => {
-    if (!editingItem) return;
-    navigation.navigate('Transactions', {
-      categoryId: editingItem.category.id,
-    });
-    setEditingItem(null);
+  const seeAll = (categoryId: number) => {
+    navigation.navigate('Transactions', { categoryId });
+    setAssigningId(null);
+  };
+
+  const toggleRow = (categoryId: number) => {
+    setAssigningId(null);
+    setExpandedId((id) => (id === categoryId ? null : categoryId));
   };
 
   const toggleGroup = (id: number) => {
@@ -321,132 +316,23 @@ export function BudgetScreen() {
         viewportHeight.current = e.nativeEvent.layout.height;
       }}
     >
-      {/* Cash held *today* against every month's assignments, so it reads
-          the same whichever month is on screen. Tap for the arithmetic. */}
-      {unassignedCents !== 0 ? (
-        <Pressable
-          style={styles.unassignedBanner}
-          onPress={() => setBreakdownOpen((v) => !v)}
-        >
-          <Text style={styles.unassignedBannerText}>
-            {t(
-              unassignedCents > 0
-                ? 'budget.unassignedBannerPositive'
-                : 'budget.unassignedBannerNegative',
-              { amount: formatMoneyExact(Math.abs(unassignedCents)) },
-            )}
-          </Text>
-          <Text style={styles.unassignedBannerArrow}>›</Text>
-        </Pressable>
-      ) : null}
-
-      {breakdownOpen && unassignedCents !== 0 && breakdown != null ? (
-        <View style={styles.breakdownCard}>
-          <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>
-              {t('budget.breakdownCash')}
-            </Text>
-            <Text style={styles.breakdownValue}>
-              {formatMoney(breakdown.cashCents)}
-            </Text>
-          </View>
-          <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>
-              {t('budget.breakdownEnvelopes')}
-            </Text>
-            <Text style={styles.breakdownValue}>
-              {`−${formatMoney(breakdown.envelopesCents)}`}
-            </Text>
-          </View>
-          {breakdown.assignedAheadCents !== 0 ? (
-            <View style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabel}>
-                {t('budget.breakdownAhead')}
-              </Text>
-              <Text style={styles.breakdownValue}>
-                {formatMoney(breakdown.assignedAheadCents)}
-              </Text>
-            </View>
-          ) : null}
-          <View style={[styles.breakdownRow, styles.breakdownTotalRow]}>
-            <Text style={styles.breakdownTotalLabel}>
-              {t('budget.breakdownUnassigned')}
-            </Text>
-            <Text style={styles.breakdownTotalValue}>
-              {formatMoney(breakdown.unassignedCents)}
-            </Text>
-          </View>
-          <Text style={styles.breakdownNote}>{t('budget.breakdownNote')}</Text>
-          <Text style={styles.breakdownAdvice}>
-            {t(
-              unassignedCents > 0
-                ? 'budget.breakdownAdvicePositive'
-                : 'budget.breakdownAdviceNegative',
-            )}
-          </Text>
-          {breakdown.cardDebtCents > 0 ? (
-            <Text style={styles.breakdownWarning}>
-              {t('budget.breakdownCardWarning', {
-                amount: formatMoney(breakdown.cardDebtCents),
-              })}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      <MonthNav
-        label={formatMonthLabel(month, localeTag(language))}
-        onPrevious={() => setMonth(previousMonth(month))}
-        onNext={() => setMonth(nextMonth(month))}
+      <FlowHeader
         month={month}
-        onSelect={setMonth}
+        spentCents={totalSpentCents}
+        usualCents={avgMonthlySpentCents}
       />
-      <View style={styles.summaryCard}>
-        <View>
-          <Text style={styles.summaryLabel}>{t('budget.spentThisMonth')}</Text>
-          <Text style={styles.summaryValue}>
-            {formatMoney(totalSpentCents)}
-          </Text>
-          <Text style={styles.summarySub}>
-            {t('budget.assignedThisMonth', {
-              amount: formatMoney(totalAssignedCents),
-            })}
-          </Text>
-        </View>
-        {avgMonthlySpentCents != null ? (
-          <View style={styles.compareBlock}>
-            <Text style={styles.compareLabel}>{t('budget.avgLabel')}</Text>
-            <Text style={styles.compareValue}>
-              {formatMoney(avgMonthlySpentCents)}
-            </Text>
-            {avgMonthlySpentCents > 0 ? (
-              <Text
-                style={[
-                  styles.compareDelta,
-                  { color: reachedColor(reachedPercent) },
-                ]}
-              >
-                {t('budget.reached', { percent: reachedPercent })}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
 
-      {/* Under the hero, so the month and its numbers lead the page. */}
-      <View style={styles.banners}>
-        <BackupBanner />
-        <FlaggedBanner />
-      </View>
+      <BackupBanner slim />
+      <FlaggedBanner slim />
       {pending.length > 0 ? (
         <Pressable
-          style={styles.pendingBanner}
+          style={[styles.slim, styles.slimAmber]}
           onPress={() => setPendingModalOpen(true)}
         >
-          <Text style={styles.pendingBannerText}>
+          <Text style={[styles.slimText, styles.slimAmberText]} numberOfLines={1}>
             {t('budget.pendingApprovals', { count: String(pending.length) })}
           </Text>
-          <DisclosureChevron expanded={false} />
+          <Text style={styles.slimAmberText}>›</Text>
         </Pressable>
       ) : null}
       <PendingScheduledTransactionsModal
@@ -456,15 +342,34 @@ export function BudgetScreen() {
         onClose={() => setPendingModalOpen(false)}
       />
 
+
+      <FlowLinkRow
+        glyph="🗓️"
+        label={t('flow.calendar')}
+        open={calendarOpen}
+        onPress={toggleCalendar}
+      />
+      {calendarOpen ? (
+        <SpendCalendar
+          month={month}
+          boardId={boardId}
+          dataVersion={dataVersion}
+          onPrevious={() => setMonth(previousMonth(month))}
+          onNext={() => setMonth(nextMonth(month))}
+          onSelectDay={(date) => navigation.navigate('Transactions', { date })}
+        />
+      ) : null}
+
+      <FlowLinks month={month} />
+
       {groups.map((group) => {
         const items = itemsByGroup[group.id] ?? [];
         const collapsed = collapsedGroupIds.includes(group.id);
-        const subtotal = items.reduce((s, it) => s + it.balanceCents, 0);
+        const groupSpent = items.reduce((s, it) => s + spentOf(it), 0);
 
         return (
           <View
             key={group.id}
-            style={styles.group}
             onLayout={(e) =>
               groupYs.current.set(group.id, e.nativeEvent.layout.y)
             }
@@ -474,10 +379,10 @@ export function BudgetScreen() {
                 style={styles.groupHeaderMain}
                 onPress={() => toggleGroup(group.id)}
               >
-                <DisclosureChevron expanded={!collapsed} size={18} />
                 <Text style={styles.groupLabel}>{group.name}</Text>
+                <DisclosureChevron expanded={!collapsed} size={12} />
               </Pressable>
-              <Text style={styles.groupSub}>{formatMoneyExact(subtotal)}</Text>
+              <Text style={styles.groupSub}>{formatMoney(groupSpent)}</Text>
               <RowMenuButton
                 title={group.name}
                 items={[
@@ -517,112 +422,64 @@ export function BudgetScreen() {
               </Text>
             ) : (
               items.map((item) => {
-                const statusColors = STATUS_COLORS[item.status];
-                const spentThisMonth = Math.max(
-                  0,
-                  -item.activityThisMonthCents,
-                );
-                const { spentPercent, remainingPercent } = categoryBarSegments(
-                  item.balanceCents,
-                  spentThisMonth,
-                );
-                // Overspent reads as fully spent; unbudgeted has nothing
-                // at all and leaves the bare track.
-                const overspent = item.status === 'overspent';
-                const aboveAverage = timesAverage(
-                  spentThisMonth,
-                  avgSpentByCategory[item.category.id] ?? 0,
-                );
-                const barSegments = overspent
-                  ? [{ percent: 100, color: colors.positiveFaded }]
-                  : [
-                      // What is still in the envelope leads in solid
-                      // green, and the spent share trails it faded — one
-                      // colour in two weights, reading as how much is
-                      // left rather than how far along you are.
-                      { percent: remainingPercent, color: colors.positive },
-                      { percent: spentPercent, color: colors.positiveFaded },
-                    ];
-
-                const expanded = editingItem?.category.id === item.category.id;
-
+                const id = item.category.id;
+                const expanded = expandedId === id;
+                const assigning = expanded && assigningId === id;
+                const usual = avgSpentByCategory[id] ?? 0;
+                const menuItems = categoryMenuItems(item);
+                const menuTitle = `${item.category.icon ? item.category.icon + ' ' : ''}${item.category.name}`;
                 return (
                   <View
-                    key={item.category.id}
+                    key={id}
                     onLayout={(e) => {
                       const { y, height } = e.nativeEvent.layout;
-                      rowBoxes.current.set(item.category.id, { y, height });
-                      // Fires again when the panel opens and the row grows,
-                      // which is the moment there is something to reveal.
-                      if (expanded) revealRow(group.id, item.category.id);
+                      rowBoxes.current.set(id, { y, height });
+                      if (assigning) revealRow(group.id, id);
                     }}
                   >
-                    <Pressable
-                      style={styles.catRow}
-                      onPress={() => setEditingItem(expanded ? null : item)}
+                    <FlowCategoryRow
+                      item={item}
+                      usualCents={usual}
+                      expanded={expanded}
+                      onToggle={() => toggleRow(id)}
+                      month={month}
+                      boardId={boardId}
+                      dataVersion={dataVersion}
+                      onPlanned={() =>
+                        setAssigningId((cur) => (cur === id ? null : id))
+                      }
+                      onMoveMoney={() => moveMoney(item)}
+                      onSeeAll={() => seeAll(id)}
+                      menuItems={menuItems}
+                      menuTitle={menuTitle}
                     >
-                      <View style={styles.catRowTop}>
-                        <View style={styles.catNameRow}>
-                          {item.category.icon ? (
-                            <Text style={styles.catIcon}>
-                              {item.category.icon}
-                            </Text>
-                          ) : null}
-                          <Text style={styles.catName}>
-                            {item.category.name}
-                          </Text>
-                        </View>
-                        <StatusBadge
-                          text={formatMoneyExact(item.balanceCents)}
-                          bg={statusColors.bg}
-                          fg={statusColors.fg}
+                      {assigning ? (
+                        <CategoryAssignPanel
+                          initialCents={item.assignedThisMonthCents}
+                          unassignedCents={unassignedCents}
+                          avgSpentCents={usual}
+                          rolloverCents={
+                            item.balanceCents -
+                            item.assignedThisMonthCents -
+                            item.activityThisMonthCents
+                          }
+                          closed={month < currentMonth()}
+                          currentMonthLabel={formatMonthLabel(
+                            currentMonth(),
+                            localeTag(language),
+                          )}
+                          onSave={(cents) => saveAssigned(id, cents)}
+                          onHistory={() => seeAll(id)}
+                          balanceCents={item.balanceCents}
+                          onTakeFrom={(cents) =>
+                            setTakeFrom({ target: item, cents })
+                          }
+                          menuItems={menuItems}
+                          menuTitle={menuTitle}
+                          onLaidOut={() => revealRow(group.id, id)}
                         />
-                      </View>
-                      <ProgressBar segments={barSegments} />
-                      <View style={styles.captionRow}>
-                        <Text style={styles.caption}>{item.captionText}</Text>
-                        {overspent ? (
-                          <View style={styles.exceedPill}>
-                            <Text style={styles.exceedText}>
-                              Exceeded {formatMoneyExact(-item.balanceCents)}
-                            </Text>
-                          </View>
-                        ) : null}
-                        {aboveAverage ? (
-                          <Text style={[styles.caption, styles.aboveAverage]}>
-                            {t('budget.timesAverage', { times: aboveAverage })}
-                          </Text>
-                        ) : null}
-                      </View>
-                    </Pressable>
-                    {expanded ? (
-                      <CategoryAssignPanel
-                        initialCents={item.assignedThisMonthCents}
-                        unassignedCents={unassignedCents}
-                        avgSpentCents={
-                          avgSpentByCategory[item.category.id] ?? 0
-                        }
-                        rolloverCents={
-                          item.balanceCents -
-                          item.assignedThisMonthCents -
-                          item.activityThisMonthCents
-                        }
-                        closed={month < currentMonth()}
-                        currentMonthLabel={formatMonthLabel(
-                          currentMonth(),
-                          localeTag(language),
-                        )}
-                        onSave={saveAssigned}
-                        onHistory={openHistory}
-                        balanceCents={item.balanceCents}
-                        onTakeFrom={(cents) =>
-                          setTakeFrom({ target: item, cents })
-                        }
-                        menuItems={categoryMenuItems(item)}
-                        menuTitle={`${item.category.icon ? item.category.icon + ' ' : ''}${item.category.name}`}
-                        onLaidOut={() => revealRow(group.id, item.category.id)}
-                      />
-                    ) : null}
+                      ) : null}
+                    </FlowCategoryRow>
                   </View>
                 );
               })
@@ -675,24 +532,19 @@ export function BudgetScreen() {
   );
 }
 
-function reachedColor(percent: number): string {
-  if (percent >= 100) return colors.negative;
-  if (percent >= 80) return colors.amber;
-  return colors.textMuted;
-}
-
 const styles = StyleSheet.create({
-  summaryCard: {
+  slim: {
+    ...slimBanner.banner,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 18,
-    padding: spacing.md,
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  compareBlock: { alignItems: 'flex-end' },
+  slimText: { ...slimBanner.text, flex: 1, fontWeight: '600' },
+  slimNegative: { backgroundColor: colors.negativeTint },
+  slimNegativeText: { color: colors.negative },
+  slimAmber: { backgroundColor: colors.amberTint },
+  slimAmberText: { color: colors.amber },
   breakdownCard: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -725,131 +577,35 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   breakdownWarning: { fontSize: 12, color: colors.negative, lineHeight: 17 },
-  compareLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.textMuted,
-  },
-  compareValue: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: colors.textMuted,
-    marginTop: 4,
-  },
-  compareDelta: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted,
-    marginTop: 4,
-  },
-  summaryLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.textMuted,
-  },
-  // Matches compareDelta, so both halves end on the same line.
-  summarySub: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted,
-    marginTop: 4,
-  },
-  summaryValue: {
-    fontSize: 30,
-    fontWeight: '700',
-    marginTop: 4,
-    color: colors.text,
-  },
-  // Same look as FlaggedBanner and the quarterly review banner, in red.
-  unassignedBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.negativeTint,
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  unassignedBannerText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.negative,
-  },
-  unassignedBannerArrow: { fontSize: 18, color: colors.negative },
-  banners: { marginTop: spacing.sm },
-  pendingBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.amberTint,
-    borderWidth: 1,
-    borderColor: colors.amber,
-    borderRadius: 14,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.sm,
-  },
-  pendingBannerText: { color: colors.amber, fontWeight: '700', fontSize: 13 },
-  group: { gap: spacing.xs },
   groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 2,
+    paddingTop: 4,
+    paddingBottom: 3,
   },
-  groupHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  groupHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   groupLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.9,
     textTransform: 'uppercase',
     color: colors.textMuted,
   },
   groupSub: {
     marginLeft: 'auto',
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textMuted,
-  },
-  emptyGroup: { fontSize: 12, color: colors.textMuted, paddingHorizontal: 2 },
-  catRow: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: 2,
-    gap: spacing.xs,
-  },
-  catRowTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  catNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  catIcon: { fontSize: 17 },
-  catName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  caption: { fontSize: 11, color: colors.textMuted },
-  aboveAverage: {
-    marginLeft: 'auto',
-    color: colors.negative,
+    fontSize: 11,
     fontWeight: '600',
+    color: colors.textMuted,
+    fontVariant: ['tabular-nums'],
   },
-  captionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  exceedPill: {
-    borderWidth: 1,
-    borderColor: colors.negative,
-    backgroundColor: colors.negativeTint,
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
+  emptyGroup: {
+    fontSize: 12,
+    color: colors.textMuted,
+    paddingHorizontal: 2,
+    paddingVertical: 6,
   },
-  exceedText: { fontSize: 11, fontWeight: '600', color: colors.negative },
   addGroupButton: {
     alignItems: 'center',
     paddingVertical: spacing.sm,
@@ -857,6 +613,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 14,
     borderStyle: 'dashed',
+    marginTop: spacing.md,
   },
   addGroupButtonText: { color: colors.accent, fontWeight: '700' },
 });

@@ -1,6 +1,9 @@
 import { AccountSetupScreen } from '../screens/accounts/setup/AccountSetupScreen';
 import { screenshotNav } from '../demo/screenshot';
+import { useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
+import { ToolsSheet } from '../screens/accounts/ToolsSheet';
+import type { ToolTarget } from '../screens/accounts/toolsCatalog';
 import {
   DarkTheme,
   NavigationContainer,
@@ -55,6 +58,7 @@ const TAB_ICONS: Record<string, TabIconName> = {
   SpendTab: 'add',
   Accounts: 'accounts',
   Insights: 'insights',
+  ToolsTab: 'tools',
 };
 
 // Never actually navigated to — the Spend tab's tabPress listener (below)
@@ -71,6 +75,13 @@ function Tabs() {
   // whole tab bar.
   const rootNavigation = useNavigation<RootNav>();
   const demoMode = useAppStore((s) => s.demoMode);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const tabNav = useRef<{ navigate: (...args: unknown[]) => void } | null>(null);
+  const openTool = (target: ToolTarget) => {
+    setToolsOpen(false);
+    const params = target.screen === 'FinanceTool' ? { tool: target.tool } : undefined;
+    tabNav.current?.navigate('Accounts', { screen: target.screen, params });
+  };
   return (
     <>
       <Tab.Navigator
@@ -96,6 +107,16 @@ function Tabs() {
         })}
       >
         <Tab.Screen
+          name="Accounts"
+          component={AccountsStackNavigator}
+          options={{ tabBarLabel: t('nav.accounts') }}
+        />
+        <Tab.Screen
+          name="Insights"
+          component={InsightsStackNavigator}
+          options={{ tabBarLabel: t('nav.insights'), tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }}
+        />
+        <Tab.Screen
           name="Budget"
           component={BudgetStackNavigator}
           options={{ tabBarLabel: t('nav.budget') }}
@@ -118,16 +139,21 @@ function Tabs() {
           })}
         />
         <Tab.Screen
-          name="Accounts"
-          component={AccountsStackNavigator}
-          options={{ tabBarLabel: t('nav.accounts') }}
-        />
-        <Tab.Screen
-          name="Insights"
-          component={InsightsStackNavigator}
-          options={{ tabBarLabel: t('nav.insights') }}
+          name="ToolsTab"
+          component={NoopScreen}
+          options={{ tabBarLabel: t('tools.title') }}
+          listeners={({ navigation }) => ({
+            tabPress: (e) => {
+              e.preventDefault();
+              tabNav.current = navigation as unknown as typeof tabNav.current;
+              setToolsOpen(true);
+            },
+          })}
         />
       </Tab.Navigator>
+      {toolsOpen ? (
+        <ToolsSheet onClose={() => setToolsOpen(false)} onOpen={openTool} />
+      ) : null}
     </>
   );
 }

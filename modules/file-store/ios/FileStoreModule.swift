@@ -38,6 +38,21 @@ public class FileStore: NSObject {
     }
   }
 
+  // Keeps a folder out of the iPhone's iCloud Backup (it stays on the phone).
+  @objc public func excludeFromBackup(
+    _ path: String,
+    resolve: @escaping RCTPromiseResolveBlock,
+    reject: @escaping RCTPromiseRejectBlock
+  ) {
+    run(reject) {
+      var url = URL(fileURLWithPath: path)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try url.setResourceValues(values)
+      resolve(nil)
+    }
+  }
+
   @objc public func readDir(
     _ path: String,
     resolve: @escaping RCTPromiseResolveBlock,

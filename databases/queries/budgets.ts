@@ -124,3 +124,38 @@ export const ADD_ASSIGNED_CENTS = `
   INSERT INTO budget_entries (category_id, month, assigned_cents, board_id, gid) VALUES (?, ?, ?, ?, ?)
   ON CONFLICT(category_id, month) DO UPDATE SET assigned_cents = assigned_cents + excluded.assigned_cents
 `;
+
+// Flow tab calendar: outflow per day of one month. Uses idx_transactions_date.
+export const DAILY_OUTFLOW_IN_MONTH = `
+  SELECT CAST(substr(t.date, 9, 2) AS INTEGER) as day, SUM(-t.amount_cents) as total FROM transactions t
+  JOIN accounts a ON a.id = t.account_id AND a.on_budget = 1
+  WHERE t.category_id IS NOT NULL AND t.amount_cents < 0 AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+  GROUP BY day
+`;
+
+// One category's net activity per month, for the expanded row's bar strip.
+export const CATEGORY_ACTIVITY_BY_MONTH = `
+  SELECT substr(t.date, 1, 7) as month, SUM(t.amount_cents) as total FROM transactions t
+  JOIN accounts a ON a.id = t.account_id AND a.on_budget = 1
+  WHERE t.category_id = ? AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+  GROUP BY month
+`;
+
+export const RECENT_CATEGORY_TRANSACTIONS = `
+  SELECT t.id, t.date, t.amount_cents, p.name as payee_name FROM transactions t
+  LEFT JOIN payees p ON p.id = t.payee_id
+  WHERE t.category_id = ? AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+  ORDER BY t.date DESC, t.id DESC
+  LIMIT ?
+`;
+
+// Add Transaction's impact line: one category's net activity this month and
+// over the 12 months before it, in one pass. Uses idx_transactions_category.
+export const CATEGORY_MONTH_AND_TRAILING_YEAR = `
+  SELECT
+    SUM(CASE WHEN t.date >= ? THEN t.amount_cents ELSE 0 END) as month_total,
+    SUM(CASE WHEN t.date < ? THEN t.amount_cents ELSE 0 END) as year_total
+  FROM transactions t
+  JOIN accounts a ON a.id = t.account_id AND a.on_budget = 1
+  WHERE t.category_id = ? AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+`;

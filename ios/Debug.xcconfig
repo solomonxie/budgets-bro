@@ -1,4 +1,4 @@
-#include "Pods/Target Support Files/Pods-BudgetsBro/Pods-BudgetsBro.debug.xcconfig"
+#include "Pods/Target Support Files/Pods-WealthWorth/Pods-WealthWorth.debug.xcconfig"
 #include "Signing.xcconfig"
 
 // App Store country the app acts as if installed from (CAN, USA, CHN).

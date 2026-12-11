@@ -1,9 +1,9 @@
 {
  "name": {
-  "message": "Budgets Bro"
+  "message": "Wealth Worth"
  },
  "description": {
-  "message": "在你自己的存储桶里查看和编辑 Budgets Bro 账本。"
+  "message": "在你自己的存储桶里查看和编辑 Wealth Worth 账本。"
  },
  "setupSubtitle": {
   "message": "你的预算，来自你自己的存储桶。"
@@ -21,7 +21,7 @@
   "message": "Secret Access Key"
  },
  "setupPrefix": {
-  "message": "文件夹（键前缀），例如 budgets-bro/"
+  "message": "文件夹（键前缀），例如 wealth-worth/"
  },
  "setupShowSecret": {
   "message": "显示密钥"
@@ -92,7 +92,7 @@
   "message": "正在检查存储桶访问权限…"
  },
  "setupNoData": {
-  "message": "$ARG1$ 中没有 Budgets Bro 数据",
+  "message": "$ARG1$ 中没有 Wealth Worth 数据",
   "placeholders": {
    "arg1": {
     "content": "$1"
@@ -135,7 +135,7 @@
   "message": "等待你的手机"
  },
  "waitingBody": {
-  "message": "在 iPhone 上打开 Budgets Bro，进入“设置 › 备份”，在 $ARG1$ 下打开“与浏览器同步”。手机发布后，你的账本就会出现在这里。",
+  "message": "在 iPhone 上打开 Wealth Worth，进入“设置 › 备份”，在 $ARG1$ 下打开“与浏览器同步”。手机发布后，你的账本就会出现在这里。",
   "placeholders": {
    "arg1": {
     "content": "$1"

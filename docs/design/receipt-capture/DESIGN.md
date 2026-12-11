@@ -8,7 +8,7 @@ App Store privacy label. For an app whose pitch is that it asks for nothing,
 that price is too high for one feature.
 
 ## Goals
-- Share a photo **into** the app (Photos → Share → Budgets Bro), and get
+- Share a photo **into** the app (Photos → Share → Wealth Worth), and get
   transactions out of it. One image handed over, nothing else reachable.
 - Zero new permissions: no photo library, no camera.
 - Nothing leaves the device — text recognition and parsing are both
@@ -55,7 +55,7 @@ Verified against Apple's docs, because both shaped the design:
 ```
 Photos ─Share─▶ ReceiptShare.appex ─▶ app group container
                       │                 ReceiptInbox/<uuid>.<ext>
-            "Saved — open Budgets Bro"  ReceiptInbox/<uuid>.json  ← written last = commit marker
+            "Saved — open Wealth Worth"  ReceiptInbox/<uuid>.json  ← written last = commit marker
                                                │
                                      (user opens the app)
                                                ▼

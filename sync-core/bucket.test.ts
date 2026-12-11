@@ -53,13 +53,13 @@ function fakeS3(initial: Record<string, Uint8Array> = {}) {
   return { fetch, objects, calls };
 }
 
-const conn = { bucket: 'b', region: 'us-east-1', keyPrefix: '/budgets-bro/', accessKeyId: 'AK', secretAccessKey: 'SK' };
+const conn = { bucket: 'b', region: 'us-east-1', keyPrefix: '/wealth-worth/', accessKeyId: 'AK', secretAccessKey: 'SK' };
 
 describe('S3Bucket', () => {
   it('keys are relative to the prefix, lists start after a key', async () => {
     const s3 = fakeS3({
-      'budgets-bro/sync/log/a/000000000001.ndjson.gz': utf8ToBytes('1'),
-      'budgets-bro/sync/log/a/000000000002.ndjson.gz': utf8ToBytes('2'),
+      'wealth-worth/sync/log/a/000000000001.ndjson.gz': utf8ToBytes('1'),
+      'wealth-worth/sync/log/a/000000000002.ndjson.gz': utf8ToBytes('2'),
       'other/x': utf8ToBytes('x'),
     });
     const bucket = new S3Bucket(conn, { fetch: s3.fetch });
@@ -78,7 +78,7 @@ describe('S3Bucket', () => {
     expect(s3.calls[0].headers['if-none-match']).toBe('*');
     expect(await bucket.putOnce('sync/log/a/1', utf8ToBytes('seg'))).toBe('landed');
     expect(await bucket.putOnce('sync/log/a/1', utf8ToBytes('other'))).toBe('collision');
-    expect(s3.objects.get('budgets-bro/sync/log/a/1')).toEqual(utf8ToBytes('seg'));
+    expect(s3.objects.get('wealth-worth/sync/log/a/1')).toEqual(utf8ToBytes('seg'));
   });
 
   it('sends exactly the viewed bytes of a sliced buffer', async () => {
@@ -86,19 +86,19 @@ describe('S3Bucket', () => {
     const bucket = new S3Bucket(conn, { fetch: s3.fetch });
     const backing = utf8ToBytes('xxhelloxx');
     await bucket.put('k', backing.subarray(2, 7));
-    expect(s3.objects.get('budgets-bro/k')).toEqual(utf8ToBytes('hello'));
+    expect(s3.objects.get('wealth-worth/k')).toEqual(utf8ToBytes('hello'));
   });
 
   it('head, signed requests, and the server Date', async () => {
     const dates: (string | null)[] = [];
-    const s3 = fakeS3({ 'budgets-bro/k': utf8ToBytes('abc') });
+    const s3 = fakeS3({ 'wealth-worth/k': utf8ToBytes('abc') });
     const bucket = new S3Bucket(conn, { fetch: s3.fetch, onDate: (d) => dates.push(d) });
     expect(await bucket.head('k')).toEqual({ size: 3, etag: 'abc', lastModified: Date.parse('Fri, 06 Nov 2026 09:00:00 GMT') });
     expect(await bucket.head('nope')).toBeNull();
     expect(dates).toEqual(['Fri, 06 Nov 2026 10:00:00 GMT', 'Fri, 06 Nov 2026 10:00:00 GMT']);
     expect(s3.calls[0].headers.authorization).toMatch(/^AWS4-HMAC-SHA256 Credential=AK\//);
     expect(s3.calls[0].url.host).toBe('b.s3.us-east-1.amazonaws.com');
-    expect(s3.calls[0].url.searchParams.get('x-budgetsbro-nonce')).not.toBe(s3.calls[1].url.searchParams.get('x-budgetsbro-nonce'));
+    expect(s3.calls[0].url.searchParams.get('x-wealthworth-nonce')).not.toBe(s3.calls[1].url.searchParams.get('x-wealthworth-nonce'));
   });
 
   it('errors carry the S3 code', async () => {

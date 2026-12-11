@@ -9,7 +9,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 // "Details" button, and Insights' category/"All Others" rows) so back
 // navigation returns to wherever the user actually came from instead of
 // always landing on Budget.
-export type TransactionsFilterParams = { categoryId?: number; categoryIds?: number[]; month?: string } | undefined;
+export type TransactionsFilterParams = { categoryId?: number; categoryIds?: number[]; month?: string; date?: string } | undefined;
 
 export type BudgetStackParamList = {
   BudgetHome: undefined;
@@ -24,6 +24,18 @@ export type AccountsStackParamList = {
   // Insights'.
   FinanceTool: { tool: FinanceToolId };
   MortgageInsights: MortgageParams;
+  // The Tools sheet's pages, pushed here so Back lands on Wealth.
+  BabySteps: undefined;
+  TaxInsights: undefined;
+  ExchangeInsights: undefined;
+  CostOfLiving: undefined;
+  Housing: undefined;
+  HouseDetail: { houseId?: number } | undefined;
+  HouseCompare: { houseIds: number[] };
+  PaymentReview: undefined;
+  TrackedPrices: undefined;
+  PayeeTrend: undefined;
+  IncomeTrend: undefined;
 };
 
 // Opened from a house: a new plan at its price.
@@ -59,6 +71,7 @@ export type RootTabParamList = {
   // resolve to this empty tab. Settings isn't a tab at all anymore — it's a
   // pushed page on the root stack, opened from a corner button.
   SpendTab: undefined;
+  ToolsTab: undefined;
   Accounts: NavigatorScreenParams<AccountsStackParamList>;
   Insights: NavigatorScreenParams<InsightsStackParamList>;
 };
@@ -76,6 +89,8 @@ export type RootStackParamList = {
         transactionId?: number;
         presetAccountId?: number;
         presetPayee?: { name: string; id?: number };
+        // Screenshot builds only: a seeded entry state.
+        demo?: 'math' | 'income' | 'payee' | 'long' | 'category';
       }
     | undefined;
   // The Spend tab's payee search, replaced by AddTransaction once picked.

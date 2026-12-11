@@ -46,14 +46,18 @@ interface DropdownFieldProps {
   link?: boolean;
   // Centres the link, while the list it opens still spans the full width.
   center?: boolean;
+  // Overrides the link's colour.
+  tint?: string;
   // An ⓘ beside the label, for a picker whose options need a paragraph to
   // explain — same slot TextField carries.
   // Bump to open the picker from outside (a Next button).
   openSignal?: number;
   info?: ReactNode;
+  // Draws the field itself — see SearchableDropdownField's `renderField`.
+  renderField?: (open: () => void, expanded: boolean) => ReactNode;
 }
 
-export function DropdownField({ label, valueLabel, placeholder = 'Select…', children, compact, hideLabel, row, link, center, info, openSignal }: DropdownFieldProps) {
+export function DropdownField({ label, valueLabel, placeholder = 'Select…', children, compact, hideLabel, row, link, center, tint, info, openSignal, renderField }: DropdownFieldProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const pendingRef = useRef<(() => void) | null>(null);
@@ -97,9 +101,11 @@ export function DropdownField({ label, valueLabel, placeholder = 'Select…', ch
 
   return (
     <View>
-      {link ? (
+      {renderField ? (
+        renderField(openPicker, inline?.expanded ?? open)
+      ) : link ? (
         <Pressable onPress={openPicker} hitSlop={8} style={center && styles.center}>
-          <Text style={styles.linkText} numberOfLines={1}>
+          <Text style={[styles.linkText, tint ? { color: tint } : null]} numberOfLines={1}>
             {valueLabel || placeholder} ▾
           </Text>
         </Pressable>

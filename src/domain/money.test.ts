@@ -36,6 +36,11 @@ describe('formatMoneyCompact', () => {
   it('drops the decimal at $10k and above', () => {
     expect(formatMoneyCompact(1234500)).toBe('$12k');
   });
+
+  it('switches to millions from $1M', () => {
+    expect(formatMoneyCompact(148900000)).toBe('$1.49M');
+    expect(formatMoneyCompact(2500000000)).toBe('$25.0M');
+  });
 });
 
 describe('formatPercent', () => {

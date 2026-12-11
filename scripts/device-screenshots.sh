@@ -9,10 +9,10 @@ set -e
 cd "$(dirname "$0")/.."
 
 LANG_CODE=${1:-en}
-OUT=${2:-/tmp/budgetsbro-shots/$LANG_CODE}
-SCHEME=BudgetsBro
+OUT=${2:-/tmp/wealthworth-shots/$LANG_CODE}
+SCHEME=WealthWorth
 BUNDLE_ID=$(sed -n 's/^APP_BUNDLE_ID *= *//p' ios/Local.xcconfig)
-DERIVED=/tmp/budgetsbro-shots/derived
+DERIVED=/tmp/wealthworth-shots/derived
 SHOTS="01-qbr:qbr 02-prices:prices 03-payee:payee 04-loan:loan 05-house:house 06-insights:insights 07-budgets:budgets 08-settings:settings"
 
 UDID=$(xcrun devicectl list devices |

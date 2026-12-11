@@ -28,12 +28,36 @@ import * as settingsRepo from '../../db/repositories/settingsRepo';
 import * as reportsRepo from '../../db/repositories/reportsRepo';
 import * as customGoalsRepo from '../../db/repositories/customGoalsRepo';
 import { accountKind } from '../../domain/accountKind';
+import { currentMonth, formatMonthLabel } from '../../domain/month';
 import {
-  currentMonth,
-  formatMonthLabel,
-  nextMonth,
-  previousMonth,
-} from '../../domain/month';
+  DEFAULT_COLLEGE_FUND_TARGET_CENTS,
+  DEFAULT_DOWN_PAYMENT_CENTS,
+  NO_MANUAL_STEPS,
+  RETIREMENT_NAME_PATTERN,
+  RETIREMENT_TARGET_PERCENT,
+  STARTER_FUND_CENTS,
+  currentYearWindow,
+  downPaymentFallbackCents,
+  emergencyFundKey,
+  fullEmergencyFundTargetCentsFor,
+  homeKey,
+  resolveHome,
+  manualStepsKey,
+  monthsToDateWindow,
+  step1AccountsKey,
+  step3AccountsKey,
+  step3bAccountsKey,
+  step3bDownPaymentKey,
+  step3bHomePriceKey,
+  step3bTargetKey,
+  step4AccountsKey,
+  step5AccountsKey,
+  step5TargetKey,
+  step7AccountsKey,
+  step7CategoriesKey,
+  trailingMonthsWindow,
+} from '../../domain/babySteps';
+import type { Home, ManualSteps } from '../../domain/babySteps';
 import { formatMoney } from '../../domain/money';
 import {
   paceToPayoff,
@@ -54,98 +78,11 @@ import { ExpandingFieldGroup } from '../../components/ui/ExpandingField';
 const BABY_STEPS_URL =
   'https://www.ramseysolutions.com/dave-ramsey-7-baby-steps';
 
-// Board-scoped — each board has its own account links, categories and
-// checkboxes. `emergencyFundKey` is legacy (a single shared account for
-// both Steps 1 and 3, before each step got its own multi-account picker) —
-// only read once, to seed the new per-step keys on first load.
-const emergencyFundKey = (boardId: number) =>
-  `babySteps.emergencyFundAccountId:${boardId}`;
-const step1AccountsKey = (boardId: number) =>
-  `babySteps.step1AccountIds:${boardId}`;
-const step3AccountsKey = (boardId: number) =>
-  `babySteps.step3AccountIds:${boardId}`;
-const step3bAccountsKey = (boardId: number) =>
-  `babySteps.step3bAccountIds:${boardId}`;
-const step3bTargetKey = (boardId: number) =>
-  `babySteps.step3bTargetCents:${boardId}`;
-const step3bHomePriceKey = (boardId: number) =>
-  `babySteps.step3bHomePriceCents:${boardId}`;
-const step3bDownPaymentKey = (boardId: number) =>
-  `babySteps.step3bDownPaymentCents:${boardId}`;
-// Where you live: 'rent', 'owned' (no mortgage), or 'mortgage:<accountId>'
-// for the one mortgage that is on your own home. Unset until answered.
-const homeKey = (boardId: number) => `babySteps.home:${boardId}`;
-const step4AccountsKey = (boardId: number) =>
-  `babySteps.step4AccountIds:${boardId}`;
-const step5AccountsKey = (boardId: number) =>
-  `babySteps.step5AccountIds:${boardId}`;
-const step5TargetKey = (boardId: number) =>
-  `babySteps.step5TargetCents:${boardId}`;
-const step7CategoriesKey = (boardId: number) =>
-  `babySteps.step7CategoryIds:${boardId}`;
-const step7AccountsKey = (boardId: number) =>
-  `babySteps.step7AccountIds:${boardId}`;
-const manualStepsKey = (boardId: number) => `babySteps.manual:${boardId}`;
-
-const STARTER_FUND_CENTS = 100_000; // $1,000
-const RETIREMENT_TARGET_PERCENT = 15;
-const DEFAULT_COLLEGE_FUND_TARGET_CENTS = 5_000_000; // $50,000 — just a starting point, editable
-const DEFAULT_DOWN_PAYMENT_CENTS = 5_000_000; // $50,000 — 20% of $250,000, editable
-const DOWN_PAYMENT_PERCENT = 20;
 // The window every pace on this page is read over.
 const PACE_MONTHS = 12;
-const RETIREMENT_NAME_PATTERN =
-  /401\s*\(?k\)?|403\s*\(?b\)?|\bira\b|\brrsp\b|\btfsa\b|pension|retirement/i;
-
-interface ManualSteps {
-  step3b: boolean;
-  step5: boolean;
-  step7: boolean;
-}
-
-const NO_MANUAL_STEPS: ManualSteps = {
-  step3b: false,
-  step5: false,
-  step7: false,
-};
-
-function trailingMonthsWindow(count: number) {
-  const month = currentMonth();
-  let start = month;
-  for (let i = 0; i < count; i++) start = previousMonth(start);
-  return { startDate: `${start}-01`, endDateExclusive: `${month}-01` };
-}
-
-// The last `count` months counting this one, so a deposit made today moves
-// the pace today rather than next month.
-function monthsToDateWindow(count: number) {
-  const month = currentMonth();
-  let start = month;
-  for (let i = 1; i < count; i++) start = previousMonth(start);
-  return {
-    startDate: `${start}-01`,
-    endDateExclusive: `${nextMonth(month)}-01`,
-  };
-}
 
 function trailingThreeMonthWindow() {
   return trailingMonthsWindow(3);
-}
-
-function currentYearWindow() {
-  const year = new Date().getFullYear();
-  return {
-    startDate: `${year}-01-01`,
-    endDateExclusive: `${year + 1}-01-01`,
-    year,
-  };
-}
-
-type Home = 'rent' | 'owned' | `mortgage:${number}` | null;
-
-// Three to six months of your own spending; four is the midpoint.
-function fullEmergencyFundTargetCentsFor(avgMonthlySpendingCents: number) {
-  return avgMonthlySpendingCents * 4;
 }
 
 function toggleId(ids: number[], id: number): number[] {
@@ -265,9 +202,7 @@ export function BabyStepsScreen() {
         await settingsRepo.getJsonSetting<number>(
           db,
           step3bDownPaymentKey(boardId),
-          legacyHomePrice != null
-            ? Math.round((legacyHomePrice * DOWN_PAYMENT_PERCENT) / 100)
-            : (legacyTarget ?? DEFAULT_DOWN_PAYMENT_CENTS),
+          downPaymentFallbackCents(legacyHomePrice, legacyTarget),
         ),
       );
       setHome(
@@ -463,19 +398,15 @@ export function BabyStepsScreen() {
   const step5Cents = sumBalances(step5AccountIds);
 
   // Step 3.5 is for anyone who doesn't own the home they live in: save 20%
-  // down before buying, with Steps 4–6 paused until then. A mortgage on the
-  // board doesn't settle it — a rental or a second property isn't your home
-  // — so the page asks, and until it's answered a board with no mortgage at
-  // all is taken to be renting.
-  const homeMortgage =
-    home?.startsWith('mortgage:') === true
-      ? mortgageAccounts.find((a) => `mortgage:${a.account.id}` === home)
-      : undefined;
-  const ownsHome = home === 'owned' || homeMortgage != null;
-  const rentsHome =
-    home === 'rent' ||
-    (home?.startsWith('mortgage:') === true && homeMortgage == null) ||
-    (home == null && mortgageAccounts.length === 0);
+  // down before buying, with Steps 4–6 paused until then (see
+  // domain/babySteps resolveHome).
+  const { homeMortgageId, ownsHome, rentsHome } = resolveHome(
+    home,
+    mortgageAccounts.map((a) => a.account.id),
+  );
+  const homeMortgage = mortgageAccounts.find(
+    (a) => a.account.id === homeMortgageId,
+  );
   const showStep3b = !ownsHome;
   const step3bSaved =
     step3bAccountIds.length > 0 && step3bCents >= downPaymentTargetCents;

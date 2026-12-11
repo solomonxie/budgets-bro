@@ -27,7 +27,7 @@ vi.stubGlobal('chrome', { storage: { local, sync } });
 const conn = (over: Partial<Connection> = {}): Connection => ({
   bucket: 'my-bucket',
   region: 'us-west-2',
-  keyPrefix: 'budgets-bro',
+  keyPrefix: 'wealth-worth',
   accessKeyId: 'AKIAAAAAAAAAAAAAAAAA',
   secretAccessKey: 'secret',
   ...over,
@@ -61,7 +61,7 @@ describe('connection storage', () => {
 
 describe('helpers', () => {
   it('normalizes the prefix like the phone', () => {
-    expect(normalizePrefix(' /budgets-bro/ ')).toBe('budgets-bro');
+    expect(normalizePrefix(' /wealth-worth/ ')).toBe('wealth-worth');
     expect(normalizePrefix('a/b/')).toBe('a/b');
     expect(normalizePrefix('/')).toBe('');
   });
@@ -83,9 +83,9 @@ describe('helpers', () => {
   });
 
   it('parses a pasted block with the shared parser', () => {
-    expect(parseS3ConfigText('bucket: my-bucket\nprefix: budgets-bro/\nexport AWS_SECRET_ACCESS_KEY="a/b=="')).toEqual({
+    expect(parseS3ConfigText('bucket: my-bucket\nprefix: wealth-worth/\nexport AWS_SECRET_ACCESS_KEY="a/b=="')).toEqual({
       bucket: 'my-bucket',
-      keyPrefix: 'budgets-bro/',
+      keyPrefix: 'wealth-worth/',
       secretAccessKey: 'a/b==',
     });
   });

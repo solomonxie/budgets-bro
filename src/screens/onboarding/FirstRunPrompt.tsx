@@ -20,7 +20,7 @@ type Choice = 'restore' | 'icloud' | 'demo';
 // was deleted since — offered, but not ticked.
 const STALE_BOARD_MS = 60 * 24 * 60 * 60 * 1000;
 
-// Over the empty budget page on a fresh install. Tapping outside is the same
+// Shown on a fresh install. Tapping outside is the same
 // as Start empty: both are in Settings later.
 //
 // A reinstall is the moment trust is tested, so it looks in iCloud Drive

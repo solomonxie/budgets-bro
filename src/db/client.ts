@@ -3,7 +3,7 @@ import { joinPath, movePath, pathExists } from '../files/fileStore';
 import { openDatabase, type SQLiteDatabase } from './driver';
 import { migrate } from './migrate';
 
-const DB_NAME = 'budgetsbro.db';
+const DB_NAME = 'wealthworth.db';
 // Pre-rebrand filename — migrateLegacyDbFile carries an existing install's
 // data over to DB_NAME once, below, so renaming this doesn't silently
 // orphan anyone's board data behind a fresh empty database.
@@ -31,7 +31,7 @@ async function migrateLegacyDbFile(): Promise<void> {
   }
 }
 
-const DEMO_DB_NAME = 'budgetsbro-demo.db';
+const DEMO_DB_NAME = 'wealthworth-demo.db';
 const DEMO_MODE_KEY = 'demo_mode';
 
 let realDbPromise: Promise<SQLiteDatabase> | null = null;

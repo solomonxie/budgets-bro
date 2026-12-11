@@ -184,7 +184,7 @@ export function HistorySection() {
           onPress: () => {
             // Replacing the file under a live connection is why this asks the
             // user to reopen the app rather than pretending it took effect.
-            restoreSnapshot('budgetsbro.db', snapshot.name);
+            restoreSnapshot('wealthworth.db', snapshot.name);
             Alert.alert(
               t('history.restoredTitle'),
               t('history.restoredMessage'),

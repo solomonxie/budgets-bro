@@ -70,7 +70,7 @@ export function setupView(
     class: 'paste',
     rows: 5,
     spellcheck: 'false',
-    placeholder: 'bucket: my-bucket\nprefix: budgets-bro/\naccess_key_id: AKIA…\nsecret_access_key: …',
+    placeholder: 'bucket: my-bucket\nprefix: wealth-worth/\naccess_key_id: AKIA…\nsecret_access_key: …',
   });
   const pasteBox = h('div', { class: 'paste-box', hidden: true }, paste, h('p', { class: 'hint' }, t('setupPasteHint')));
   const pasteToggle = h('button', { type: 'button', class: 'link' }, t('setupPaste'));

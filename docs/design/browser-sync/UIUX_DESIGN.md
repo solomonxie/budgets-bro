@@ -12,7 +12,7 @@ YNAB terms, money colours, errors inline). Patterns from the `uiux` skill:
 | # | Story | Trigger → result | Edge / failure |
 |---|---|---|---|
 | S1 | As the owner, I want my budget on my computer, so I can do the monthly review on a big screen | toolbar icon → tab opens on Budget from cache < 300 ms, quiet refresh | no connection → Setup · no checkpoint → Waiting-for-phone · offline → cache + `Offline` chip |
-| S2 | I want to connect by pasting my bucket note | Setup → paste → Connect → access proved → first download | bad key → provider error verbatim, fields kept · wrong prefix → "No Budgets Bro data here" · Chrome permission declined |
+| S2 | I want to connect by pasting my bucket note | Setup → paste → Connect → access proved → first download | bad key → provider error verbatim, fields kept · wrong prefix → "No Wealth Worth data here" · Chrome permission declined |
 | S3 | I want to assign money to categories with the keyboard | click Assigned → type → Enter / Tab | over Unassigned → inline red hint, still saves (same as phone) |
 | S4 | I want to enter and fix transactions from receipts on my desk | `N` or `+ Add transaction` → inline row → Enter | transfer → payee picker's TRANSFERS group · deleted by mistake → Undo toast |
 | S5 | I want my phone to show browser edits with no action | phone foregrounds → pulls → screens patch | many ops → applied in one transaction, no spinner |

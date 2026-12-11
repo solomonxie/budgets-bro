@@ -32,9 +32,12 @@ AddTransactionScreen.tsx  (root stack route)
 │                                  │    is always editing it
 │ "From/To <account> ▾" link      │──→ ../../components/ui/DropdownField.tsx (link)
 ├─────────── scrolls ───────────┤
-│ Payee (SearchableDropdownField) │──→ ../../components/ui/SearchableDropdownField.tsx
-│ Category (DropdownField,        │──→ ../../components/ui/DropdownField.tsx
-│  hidden for tracking accounts)   │
+│ Impact line (spending, category, │──→ budgetsRepo.spendImpactBasis (one read
+│  this month): % vs usual, free   │    per category) + domain/spendImpact.ts
+│  to spend before → after         │
+│ Payee | Category, one row        │──→ SearchableDropdownField / DropdownField
+│  (category hidden off-budget)    │    via renderField
+│ "Today · Items · Memo" fold:     │──→ inline; tap to unfold the rows below
 │ Date (DateField)                │──→ ../../components/ui/DateField.tsx
 │  ↳ all pickers unfold in place,  │──→ ../../components/ui/ExpandingField.tsx
 │    pushing the form down         │    (ExpandingFieldGroup wraps the form)

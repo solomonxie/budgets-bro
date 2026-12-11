@@ -1,14 +1,18 @@
-# Budgets Bro
+# Wealth Worth
 
 > 🚧 Work in progress.
 
-Free, privacy-first, YNAB-style budgeting for iOS. Envelope budgeting and common financial calculators — no backend, no subscription.
+Private, local-first personal finance for iOS. Net worth, accounts, loans, homes, purchase prices, tax insights and cash runway — on the device, no backend, no subscription.
 
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the design doc and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the implementation plan.
 
 ## Core
-- YNAB-style envelope/zero-based budgeting
-- Financial tools: mortgage / interest / payment calculators
+- Net worth and accounts, with balance trends
+- Loans: health vs. take-home pay, mortgage stress test
+- Homes: viewing shortlist, compare, rent vs. buy, mortgage plan
+- Price memory: what each item you buy costs over time
+- Tax insights, cash runway, recurring-bill review
+- Budget tab: monthly category plan (secondary)
 
 ## Storage
 - Local (SQLite): single source of truth
@@ -37,7 +41,7 @@ then `npm run ios` does the rest — it picks the connected device itself, or ta
 a UDID: `scripts/install-ios-device.sh <udid>`.
 
 First build from cold is slow (~10-20 min); later ones reuse DerivedData under
-`/tmp/budgetsbro-device`.
+`/tmp/wealthworth-device`.
 
 `ios/` is a real Xcode project, committed and edited by hand — there is no
 prebuild step to regenerate it. After adding a native dependency, or if the

@@ -44,6 +44,8 @@ export function formatMoneyCompact(
   // and "$72k" at the ceiling — a scale that runs downhill and says nothing
   // about which side of zero a point is on.
   const sign = cents < 0 ? '−' : '';
+  if (dollars >= 1_000_000)
+    return `${sign}${symbol}${(dollars / 1_000_000).toFixed(dollars >= 10_000_000 ? 1 : 2)}M`;
   if (dollars >= 1000)
     return `${sign}${symbol}${(dollars / 1000).toFixed(dollars >= 10000 ? 0 : 1)}k`;
   return `${sign}${symbol}${Math.round(dollars)}`;

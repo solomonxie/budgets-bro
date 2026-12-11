@@ -40,7 +40,7 @@ Pure JS, no device needed.
 
 ## Phase 5: The iOS share-in path
 - [ ] T5.1 Probe: `CFBundleDocumentTypes` (`public.image`) in `Info.plist`, share one photo from Photos, record whether the app appears. Keep the entry either way for Files/Mail — depends: none
-- [ ] T5.2 App group `group.com.example.budgetsbro` on the app entitlements; verify `containerURL(forSecurityApplicationGroupIdentifier:)` is non-nil on device — depends: none
+- [ ] T5.2 App group `group.com.example.wealthworth` on the app entitlements; verify `containerURL(forSecurityApplicationGroupIdentifier:)` is non-nil on device — depends: none
 - [ ] T5.3 `modules/receipt-inbox/` — bridge module in the `modules/icloud-drive` shape; `ReceiptInboxStore.swift` (pure Foundation, compiled into both targets) owns the queue and Vision; `recognizeText` takes an id, downscales, honours EXIF orientation, `usesLanguageCorrection = false`; one `pod` line + `pod install` — depends: T5.2
 - [ ] T5.4 `ios/ReceiptShare/` extension target — `com.apple.share-services`, plain `UIViewController`, image activation rule, `loadFileRepresentation` + atomic write + sidecar-last, sha256 via CryptoKit; **not** in the Podfile — depends: T5.3
 - [ ] T5.5 `project.pbxproj` by hand — the extension target, an "Embed Foundation Extensions" copy phase (`dstSubfolderSpec = 13`) and an **explicit** `PBXTargetDependency`; implicit scheme dependencies don't cover embedded extensions and the build would ship an empty `PlugIns/` — depends: T5.4

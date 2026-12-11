@@ -317,6 +317,19 @@ export async function pruneChangeLog(
   );
 }
 
+// Age-based cap. Rows past it can no longer be undone, which is the point:
+// the log is mostly before/after copies of rows and was the bulk of the file.
+export async function pruneChangeLogOlderThan(
+  db: SQLiteDatabase,
+  days = 60,
+): Promise<number> {
+  const result = await db.runAsync(
+    "DELETE FROM change_log WHERE at < datetime('now', ?)",
+    `-${days} days`,
+  );
+  return result.changes ?? 0;
+}
+
 // The high-water mark of the log — a single number that says "this is what
 // the data looked like". Comparing it against the one stored at the last
 // backup answers "has anything changed since?" without diffing anything.

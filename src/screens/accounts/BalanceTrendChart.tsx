@@ -18,8 +18,7 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
 const VISIBLE_MONTHS = 12;
-const CHART_HEIGHT = 120;
-const Y_AXIS_WIDTH = 44;
+const DEFAULT_HEIGHT = 120;
 const MIN_MONTH_WIDTH = 28;
 
 // A ledger-derived balance-over-time line (see domain/balanceTrend.ts) — no
@@ -34,6 +33,10 @@ export function BalanceTrendChart({
   valueLabel,
   selectedIndex = null,
   onSelectIndex,
+  height: chartHeight = DEFAULT_HEIGHT,
+  horizontalInset = spacing.md * 4,
+  fitToData = false,
+  summaryWhenSelectedOnly = false,
 }: {
   points: BalanceTrendPoint[];
   showSpending?: boolean;
@@ -45,16 +48,21 @@ export function BalanceTrendChart({
   // finger along; without it the chart is just a picture.
   selectedIndex?: number | null;
   onSelectIndex?: (index: number | null) => void;
+  height?: number;
+  // Screen width not available to the chart (padding on both sides).
+  horizontalInset?: number;
+  // Axis spans the data's own range instead of always including zero, so a
+  // slow climb reads as a climb.
+  fitToData?: boolean;
+  // For a caller that already prints the latest value above the chart.
+  summaryWhenSelectedOnly?: boolean;
 }) {
   const t = useT();
   const { language } = useI18n();
   const { width: windowWidth } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
 
-  const fittedWidth = Math.max(
-    200,
-    windowWidth - spacing.md * 4 - Y_AXIS_WIDTH,
-  );
+  const fittedWidth = Math.max(200, windowWidth - horizontalInset);
   const monthWidth = Math.max(MIN_MONTH_WIDTH, fittedWidth / VISIBLE_MONTHS);
   const chartWidth = Math.max(fittedWidth, points.length * monthWidth);
   const pointX = (i: number) =>
@@ -74,15 +82,21 @@ export function BalanceTrendChart({
       ...points.map((p) => p.balanceCents),
       ...(showSpending ? points.map((p) => p.spendingCents) : []),
     ];
+    if (fitToData && values.length > 0) {
+      const lo = Math.min(...values);
+      const hi = Math.max(...values);
+      const pad = Math.max(1, (hi - lo) * 0.08);
+      return { minValue: lo - pad, maxValue: hi + pad };
+    }
     return {
       minValue: Math.min(0, ...values),
       maxValue: Math.max(0, ...values),
     };
-  }, [points, showSpending]);
+  }, [points, showSpending, fitToData]);
   const span = Math.max(1, maxValue - minValue);
   const pointY = (v: number) =>
-    CHART_HEIGHT - ((v - minValue) / span) * (CHART_HEIGHT - 8) - 4;
-  const zeroY = pointY(0);
+    chartHeight - ((v - minValue) / span) * (chartHeight - 8) - 4;
+  const zeroY = fitToData ? chartHeight : pointY(0);
   // Each month's level averaged over the 12 months ending with it.
   const averages = useMemo(
     () =>
@@ -95,7 +109,11 @@ export function BalanceTrendChart({
   // Zero is always drawn — it is the line that says which side of nothing a
   // month fell on — with the extremes above and below it.
   const yTicks = Array.from(
-    new Set([maxValue, 0, minValue].filter((v) => Number.isFinite(v))),
+    new Set(
+      [maxValue, 0, minValue].filter(
+        (v) => Number.isFinite(v) && v >= minValue && v <= maxValue,
+      ),
+    ),
   );
 
   const balanceLine = points
@@ -123,6 +141,8 @@ export function BalanceTrendChart({
   const { scrollEnabled, handlers } = useChartScrub({
     count,
     chartWidth,
+    holdOnly: summaryWhenSelectedOnly,
+    holdMs: summaryWhenSelectedOnly ? 300 : undefined,
     onSelect: (i) => {
       setOwnIndex(i);
       onSelectIndex?.(i);
@@ -135,23 +155,30 @@ export function BalanceTrendChart({
 
   return (
     <View style={styles.container}>
-      <View style={styles.summaryRow}>
-        <SummaryStat
-          label={
-            selected
-              ? formatMonthLabel(selected.month, localeTag(language))
-              : (valueLabel ?? t('balanceTrendChart.balanceLabel'))
-          }
-          value={formatMoney((selected ?? latest)?.balanceCents ?? 0)}
-        />
-        {showSpending ? (
+      {(
+        <View
+          style={[
+            styles.summaryRow,
+            summaryWhenSelectedOnly && !selected && { opacity: 0 },
+          ]}
+        >
           <SummaryStat
-            label={t('balanceTrendChart.spendingLabel')}
-            value={latest ? formatMoney(-latest.spendingCents) : '—'}
-            color={colors.negative}
+            label={
+              selected
+                ? formatMonthLabel(selected.month, localeTag(language))
+                : (valueLabel ?? t('balanceTrendChart.balanceLabel'))
+            }
+            value={formatMoney((selected ?? latest)?.balanceCents ?? 0)}
           />
-        ) : null}
-      </View>
+          {showSpending ? (
+            <SummaryStat
+              label={t('balanceTrendChart.spendingLabel')}
+              value={latest ? formatMoney(-latest.spendingCents) : '—'}
+              color={colors.negative}
+            />
+          ) : null}
+        </View>
+      )}
       {showSpending ? (
         <View style={styles.legendRow}>
           <LegendItem
@@ -166,10 +193,11 @@ export function BalanceTrendChart({
       ) : null}
       <View style={styles.chartRow}>
         <View
-          style={[styles.yAxis, { height: CHART_HEIGHT, width: Y_AXIS_WIDTH }]}
+          pointerEvents="none"
+          style={[styles.yAxis, { height: chartHeight }]}
         >
           {yTicks.map((v) => (
-            <Text key={v} style={[styles.yAxisLabel, { top: pointY(v) - 7 }]}>
+            <Text key={v} style={[styles.yAxisLabel, { top: v === maxValue ? pointY(v) + 2 : pointY(v) - 15 }]}>
               {formatMoneyCompact(v)}
             </Text>
           ))}
@@ -184,7 +212,7 @@ export function BalanceTrendChart({
           }
         >
           <View {...handlers}>
-            <Svg width={chartWidth} height={CHART_HEIGHT}>
+            <Svg width={chartWidth} height={chartHeight}>
               {yTicks.map((v) => (
                 <Line
                   key={v}
@@ -234,7 +262,7 @@ export function BalanceTrendChart({
                 <ScrubMarker
                   x={pointX(index)}
                   y={pointY(selected.balanceCents)}
-                  height={CHART_HEIGHT}
+                  height={chartHeight}
                 />
               ) : null}
             </Svg>
@@ -302,11 +330,11 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   legendLabel: { fontSize: 11, color: colors.textMuted },
-  chartRow: { flexDirection: 'row' },
-  yAxis: { position: 'relative' },
+  chartRow: { position: 'relative' },
+  yAxis: { position: 'absolute', left: 6, top: 0, zIndex: 1 },
   yAxisLabel: {
     position: 'absolute',
-    right: 6,
+    left: 0,
     fontSize: 10,
     color: colors.textMuted,
   },

@@ -17,7 +17,7 @@ platform :ios, podfile_properties['ios.deploymentTarget'] || '16.4'
 
 prepare_react_native_project!
 
-target 'BudgetsBro' do
+target 'WealthWorth' do
   # Community autolinking, not Expo's. Every dependency here is a plain
   # React Native library now, and the local modules are linked by path
   # below rather than discovered by an expo-module.config.json.

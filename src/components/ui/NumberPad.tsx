@@ -3,6 +3,7 @@ import type { GestureResponderEvent } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AmountExpression,
+  formatAmountExpression,
   AmountKey,
   AmountScale,
   isAmountOperator,
@@ -32,6 +33,8 @@ interface NumberPadProps {
   // screen with content rather than finishing a form.
   compact?: boolean;
   scale?: AmountScale;
+  // + or − pressed on an empty field: a sign, not arithmetic.
+  onLeadingSign?: (sign: '+' | '−') => void;
 }
 
 export function NumberPad({
@@ -44,6 +47,7 @@ export function NumberPad({
   equalsAsSubmit,
   compact = false,
   scale = 1,
+  onLeadingSign,
 }: NumberPadProps) {
   // Taps faster than the form re-renders would each start from the same
   // stale `value` and overwrite one another; this tracks every press.
@@ -52,6 +56,14 @@ export function NumberPad({
     latest.current = value;
   }, [value]);
   const press = (key: AmountKey) => {
+    if (
+      onLeadingSign &&
+      (key === '+' || key === '−') &&
+      formatAmountExpression(latest.current) === ''
+    ) {
+      onLeadingSign(key);
+      return;
+    }
     latest.current = pressAmountKey(latest.current, key, scale);
     onChange(latest.current);
   };

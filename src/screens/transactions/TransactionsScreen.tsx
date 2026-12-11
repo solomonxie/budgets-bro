@@ -27,7 +27,8 @@ import { monthsBetween, currentMonth } from '../../domain/month';
 import { isSpendingAccountType } from '../../domain/accountKind';
 import { MonthlyBarChart } from '../../components/ui/MonthlyBarChart';
 import type { MonthAmount } from '../../components/ui/MonthlyBarChart';
-import { useI18n } from '../../i18n';
+import { useI18n, localeTag } from '../../i18n';
+import { formatDayShort } from '../budget/flowFormat';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import type { TransactionWithLabels } from '../../domain/types';
@@ -73,7 +74,7 @@ function monthlySpending(rows: TransactionWithLabels[]): MonthAmount[] {
 }
 
 export function TransactionsScreen() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const route = useRoute<Route>();
   const { transactions, refresh } = useTransactions();
   const conflictedIds = useConflictedRowIds('transactions');
@@ -90,6 +91,7 @@ export function TransactionsScreen() {
     null,
   );
   const [monthFilter, setMonthFilter] = useState<string | null>(null);
+  const [dateFilter, setDateFilter] = useState<string | null>(null);
   const {
     selectMode,
     selectedIds,
@@ -105,6 +107,7 @@ export function TransactionsScreen() {
     setCategoryFilter(route.params?.categoryId ?? null);
     setOtherCategoryIds(route.params?.categoryIds ?? null);
     setMonthFilter(route.params?.month ?? null);
+    setDateFilter(route.params?.date ?? null);
   }, [route.params]);
 
   // Every filter but the month: the chart above the list needs the months on
@@ -123,10 +126,12 @@ export function TransactionsScreen() {
 
   const filtered = useMemo(
     () =>
-      monthFilter == null
-        ? matching
-        : matching.filter((t) => t.date.startsWith(monthFilter)),
-    [matching, monthFilter],
+      dateFilter != null
+        ? matching.filter((t) => t.date === dateFilter)
+        : monthFilter == null
+          ? matching
+          : matching.filter((t) => t.date.startsWith(monthFilter)),
+    [matching, monthFilter, dateFilter],
   );
 
   const spendingByMonth = useMemo(() => monthlySpending(matching), [matching]);
@@ -181,7 +186,9 @@ export function TransactionsScreen() {
   // The category is fixed by how the list was opened, so the title says
   // which one instead of a picker.
   const categoryName =
-    otherCategoryIds != null
+    dateFilter != null
+      ? formatDayShort(dateFilter, localeTag(language))
+      : otherCategoryIds != null
       ? t('transactions.allOthers')
       : (categories.find((cat) => cat.id === categoryFilter)?.name ??
         t('transactions.titleAll'));

@@ -11,9 +11,9 @@ cd "$(dirname "$0")/.."
 # xcodebuild reads env vars as build settings; never ship a test storefront.
 unset BB_STOREFRONT STOREFRONT
 
-SCHEME=BudgetsBro
+SCHEME=WealthWorth
 BUILD=${1:-$(date +%Y%m%d%H%M)}
-ARCHIVE=/tmp/budgetsbro-release/$SCHEME-$BUILD.xcarchive
+ARCHIVE=/tmp/wealthworth-release/$SCHEME-$BUILD.xcarchive
 
 xcodebuild -workspace "ios/$SCHEME.xcworkspace" -scheme "$SCHEME" \
   -configuration Release -destination 'generic/platform=iOS' \
@@ -22,6 +22,6 @@ xcodebuild -workspace "ios/$SCHEME.xcworkspace" -scheme "$SCHEME" \
 
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
   -exportOptionsPlist ios/ExportOptions.plist \
-  -exportPath /tmp/budgetsbro-release/export -allowProvisioningUpdates
+  -exportPath /tmp/wealthworth-release/export -allowProvisioningUpdates
 
 echo "Uploaded build $BUILD. Processing in App Store Connect takes 15–60 min."

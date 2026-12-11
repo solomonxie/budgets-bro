@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from './driver';
 import {
   copyPath,
   documentDir,
-  ensureDir,
+  ensureLocalOnlyDir,
   joinPath,
   listFiles,
   pathExists,
@@ -12,8 +12,9 @@ import {
 const SQLITE_DIR = joinPath(documentDir, 'SQLite');
 const SNAPSHOT_DIR = joinPath(documentDir, 'db-snapshots');
 // Enough to get back past a bad release without turning the phone into an
-// archive. Oldest first.
-const KEEP = 5;
+// archive. Two, and out of the iCloud device backup: each is a whole
+// database, and iCloud storage is the budget.
+const KEEP = 2;
 
 export interface DbSnapshot {
   name: string;
@@ -24,7 +25,7 @@ export interface DbSnapshot {
 }
 
 async function snapshotDir(): Promise<string> {
-  await ensureDir(SNAPSHOT_DIR);
+  await ensureLocalOnlyDir(SNAPSHOT_DIR);
   return SNAPSHOT_DIR;
 }
 

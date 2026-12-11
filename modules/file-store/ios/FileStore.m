@@ -13,6 +13,11 @@ RCT_EXTERN_METHOD(mkdir
                   : (RCTPromiseResolveBlock)resolve reject
                   : (RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(excludeFromBackup
+                  : (NSString *)path resolve
+                  : (RCTPromiseResolveBlock)resolve reject
+                  : (RCTPromiseRejectBlock)reject)
+
 RCT_EXTERN_METHOD(readDir
                   : (NSString *)path resolve
                   : (RCTPromiseResolveBlock)resolve reject

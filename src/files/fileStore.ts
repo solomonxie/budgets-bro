@@ -41,6 +41,12 @@ export async function ensureDir(path: string): Promise<void> {
   await FileStore.mkdir(path);
 }
 
+// A folder that stays on the phone but out of the iCloud device backup.
+export async function ensureLocalOnlyDir(path: string): Promise<void> {
+  await FileStore.mkdir(path);
+  await FileStore.excludeFromBackup?.(path);
+}
+
 // Files only — every caller here is looking for backups or snapshots, never
 // for the folders they might sit in. A directory that doesn't exist reads as
 // empty rather than throwing: "nothing backed up yet" and "no folder yet"

@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { slimBanner } from '../../components/ui/slimBanner';
-import { getDb } from '../../db/client';
-import * as settingsRepo from '../../db/repositories/settingsRepo';
+import Svg, { Path } from 'react-native-svg';
 import { useI18n } from '../../i18n';
 import type { TranslationKey } from '../../i18n';
 import { colors } from '../../theme/colors';
@@ -10,94 +8,70 @@ import { spacing } from '../../theme/spacing';
 import { CategoryTrends } from './CategoryTrends';
 import { TopCategories } from './TopCategories';
 import { WhereItWent } from './WhereItWent';
-import { parseOpenLinks, serializeOpenLinks, type FlowLinkId } from './flowLinkState';
+import type { FlowLinkId } from './flowLinkState';
 
-const OPEN_KEY = 'flow_links_open';
+const ICON_PATHS: Record<FlowLinkId, string[]> = {
+  where: ['M5 20V12M12 20V5M19 20V9'],
+  trends: ['M3 17l6-6 4 4 8-9', 'M15 6h6v6'],
+  top: ['M4 6h16M4 12h11M4 18h6'],
+};
 
-const LINKS: { id: FlowLinkId; glyph: string; label: TranslationKey }[] = [
-  { id: 'where', glyph: '📊', label: 'flow.whereItWent' },
-  { id: 'trends', glyph: '📈', label: 'flow.categoryTrends' },
-  { id: 'top', glyph: '🏆', label: 'flow.topCategories' },
+const LINKS: { id: FlowLinkId; label: TranslationKey }[] = [
+  { id: 'where', label: 'flow.whereItWent' },
+  { id: 'trends', label: 'flow.categoryTrends' },
+  { id: 'top', label: 'flow.topCategories' },
 ];
-
-export function FlowLinkRow({
-  glyph,
-  label,
-  open,
-  onPress,
-}: {
-  glyph: string;
-  label: string;
-  open: boolean;
-  onPress: () => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <Pressable style={styles.link} onPress={onPress}>
-      <Text style={styles.label} numberOfLines={1}>
-        {`${glyph} ${label}`}
-      </Text>
-      <Text style={styles.action}>
-        {open ? t('flow.hideLink') : t('flow.showLink')}
-      </Text>
-    </Pressable>
-  );
-}
 
 export function FlowLinks({ month }: { month: string }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState<Set<FlowLinkId>>(new Set());
-  useEffect(() => {
-    (async () => {
-      const db = await getDb();
-      setOpen(parseOpenLinks(await settingsRepo.getSetting(db, OPEN_KEY)));
-    })();
-  }, []);
-
-  const toggle = async (id: FlowLinkId) => {
-    const next = new Set(open);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setOpen(next);
-    const db = await getDb();
-    await settingsRepo.setSetting(db, OPEN_KEY, serializeOpenLinks(next));
-  };
+  const [open, setOpen] = useState<FlowLinkId | null>(null);
 
   return (
-    <>
-      {LINKS.map((link) => {
-        const isOpen = open.has(link.id);
-        return (
-          <View key={link.id} style={styles.group}>
-            <FlowLinkRow
-              glyph={link.glyph}
-              label={t(link.label)}
-              open={isOpen}
-              onPress={() => toggle(link.id)}
-            />
-            {isOpen && link.id === 'where' ? <WhereItWent month={month} /> : null}
-            {isOpen && link.id === 'trends' ? (
-              <CategoryTrends month={month} />
-            ) : null}
-            {isOpen && link.id === 'top' ? <TopCategories month={month} /> : null}
-          </View>
-        );
-      })}
-    </>
+    <View style={styles.section}>
+      <Text style={styles.title}>{t('flow.insights')}</Text>
+      <View style={styles.tiles}>
+        {LINKS.map((link) => (
+          <Pressable
+            key={link.id}
+            style={[styles.tile, open === link.id && styles.tileOpen]}
+            onPress={() => setOpen(open === link.id ? null : link.id)}
+          >
+            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
+              {ICON_PATHS[link.id].map((d) => (
+                <Path
+                  key={d}
+                  d={d}
+                  stroke={open === link.id ? colors.accent : colors.textMuted}
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+            </Svg>
+            <Text style={styles.tileText}>{t(link.label)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {open === 'where' ? <WhereItWent month={month} /> : null}
+      {open === 'trends' ? <CategoryTrends month={month} /> : null}
+      {open === 'top' ? <TopCategories month={month} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.xs },
-  link: {
-    ...slimBanner.banner,
-    height: 34,
-    flexDirection: 'row',
+  section: { marginTop: spacing.lg, gap: spacing.sm },
+  title: { fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: colors.textMuted },
+  tiles: { flexDirection: 'row', gap: 10 },
+  tile: {
+    flex: 1,
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
     backgroundColor: colors.surface,
+    borderRadius: 14,
   },
-  label: { ...slimBanner.text, flex: 1, fontWeight: '600', color: colors.text },
-  action: { ...slimBanner.text, fontWeight: '700', color: colors.accent },
+  tileOpen: { borderWidth: 1, borderColor: colors.accent },
+  tileText: { fontSize: 13, color: colors.text, textAlign: 'center' },
 });

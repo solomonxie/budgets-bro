@@ -16,9 +16,8 @@ import { useAccountValues } from '../../hooks/useAccountValues';
 import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { WealthSummary } from './WealthSummary';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { InfoButton } from '../../components/ui/InfoButton';
-import { GuideSection } from '../../components/ui/GuideSection';
 import { DraggableList } from '../../components/ui/DraggableList';
 import { getDb } from '../../db/client';
 import * as accountsRepo from '../../db/repositories/accountsRepo';
@@ -52,6 +51,7 @@ export function AccountsScreen() {
   const rootNavigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { accounts, loading } = useAccounts();
+  const [guideOpen, setGuideOpen] = useState(false);
   const isEmpty = !loading && accounts.length === 0;
   const openSetup = () => rootNavigation.navigate('AccountSetup');
   const { valuesByAccountId: houseValues } = useAccountValues();
@@ -202,22 +202,32 @@ export function AccountsScreen() {
                 closeLabel={t('common.done')}
               />
             </View>
-            <Pressable onPress={() => setAccountPickerOpen(true)} hitSlop={6}>
-              <Text style={styles.customizeLink}>
-                {t('accounts.customize')}
-              </Text>
-            </Pressable>
           </View>
-          <Text
-            style={[
-              styles.netWorthValue,
-              netWorth.netWorthCents < 0 && styles.negative,
-            ]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
+          <Pressable
+            style={styles.netWorthButton}
+            onPress={() => setAccountPickerOpen(true)}
           >
-            {formatMoney(netWorth.netWorthCents)}
-          </Text>
+            <Text
+              style={[
+                styles.netWorthValue,
+                netWorth.netWorthCents < 0 && styles.negative,
+              ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {formatMoney(netWorth.netWorthCents)}
+            </Text>
+            <Svg width={22} height={22} viewBox="0 0 24 24" style={styles.netWorthChevron}>
+              <Path
+                d="M6 9l6 6 6-6"
+                stroke={colors.textMuted}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </Svg>
+          </Pressable>
           {monthChangeCents != null || growth ? (
             <Text style={styles.netWorthPart}>
               {monthChangeCents != null ? (
@@ -386,27 +396,42 @@ export function AccountsScreen() {
       <Pressable style={styles.addButton} onPress={openAddAccount}>
         <Text style={styles.addButtonText}>{t('accounts.addAccount')}</Text>
       </Pressable>
-      {!isEmpty ? (
-        <Pressable style={styles.closedLink} onPress={openSetup}>
-          <Text style={styles.setupLinkText}>
-            {t('accounts.setUpAccounts')}
-          </Text>
+      <View style={styles.tiles}>
+        {!isEmpty ? (
+          <Pressable style={styles.tile} onPress={openSetup}>
+            <Text style={styles.tileIcon}>⚙</Text>
+            <Text style={styles.tileText}>{t('accounts.setUpShort')}</Text>
+          </Pressable>
+        ) : null}
+        <Pressable
+          style={styles.tile}
+          onPress={() => navigation.navigate('ClosedAccounts')}
+        >
+          <Text style={styles.tileIcon}>▣</Text>
+          <Text style={styles.tileText}>{t('accounts.closedShort')}</Text>
         </Pressable>
-      ) : null}
+        <Pressable
+          style={styles.tile}
+          onPress={() => navigation.navigate('Transactions')}
+        >
+          <Text style={styles.tileIcon}>☰</Text>
+          <Text style={styles.tileText}>{t('flow.allTransactions')}</Text>
+        </Pressable>
+      </View>
       <Pressable
-        style={styles.closedLink}
-        onPress={() => navigation.navigate('ClosedAccounts')}
+        style={[styles.guideToggle, !guideOpen && styles.guideToggleLast]}
+        onPress={() => setGuideOpen((o) => !o)}
+        hitSlop={8}
       >
-        <Text style={styles.closedLinkText}>
-          {t('accounts.closedAccounts')}
+        <Text style={styles.guideToggleText}>
+          {`${t('accounts.setupGuideHeading')} ${guideOpen ? '⌃' : 'ⓘ'}`}
         </Text>
       </Pressable>
-      <View style={styles.guide}>
-        <GuideSection
-          heading={t('accounts.setupGuideHeading')}
-          body={t('accounts.setupGuideBody')}
-        />
-      </View>
+      {guideOpen ? (
+        <View style={styles.guide}>
+          <Text style={styles.guideBody}>{t('accounts.setupGuideBody')}</Text>
+        </View>
+      ) : null}
     </ScreenContainer>
   );
 }
@@ -449,7 +474,15 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   customizeLink: { fontSize: 12, fontWeight: '700', color: colors.accent },
+  netWorthChevron: { marginTop: 8 },
+  netWorthButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: spacing.sm,
+  },
   netWorthValue: {
+    flexShrink: 1,
     fontSize: 44,
     fontWeight: '800',
     letterSpacing: -0.5,
@@ -539,14 +572,23 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: 15, fontWeight: '700', color: colors.text },
   negative: { color: colors.negative },
   positive: { color: colors.positive },
-  addButton: { alignItems: 'center', paddingVertical: spacing.sm },
-  addButtonText: { color: colors.accent, fontWeight: '700' },
-  closedLink: {
+  addButton: { alignItems: 'center', paddingVertical: spacing.sm, marginTop: spacing.xs },
+  addButtonText: { color: colors.accent, fontWeight: '600', fontSize: 14 },
+  tiles: { flexDirection: 'row', gap: 10, marginTop: spacing.sm },
+  tile: {
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    paddingVertical: 14,
+    paddingHorizontal: 6,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
   },
-  closedLinkText: { color: colors.textMuted, fontWeight: '600', fontSize: 13 },
-  setupLinkText: { color: colors.textMuted, fontWeight: '600', fontSize: 14 },
+  tileIcon: { fontSize: 22, color: colors.textMuted, marginBottom: 6 },
+  tileText: { fontSize: 13, color: colors.text, textAlign: 'center' },
+  guideToggle: { alignItems: 'center', paddingVertical: spacing.md },
+  guideToggleLast: { marginBottom: 80 },
+  guideToggleText: { fontSize: 13, color: colors.textMuted },
+  guideBody: { fontSize: 14, lineHeight: 21, color: colors.textMuted },
   hero: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -578,7 +620,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   heroButtonText: { color: colors.background, fontWeight: '700', fontSize: 16 },
-  guide: { marginTop: spacing.md, marginBottom: 80 },
+  guide: { marginBottom: 80 },
 });
 
 function formatRate(percent: number): string {

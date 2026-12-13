@@ -131,7 +131,7 @@ describe('AddTransactionScreen', () => {
     act(() => {
       root.root.findByType(NumberPad).props.onChange(amountFromCents(1200));
     });
-    expect(texts(root)).toContain('$0 → −$12');
+    expect(texts(root).some((s) => s.includes('$12'))).toBe(true);
     // Next is done: payee is still missing.
     expect(texts(root)).toContain('Next');
   });

@@ -35,6 +35,8 @@ interface NumberPadProps {
   scale?: AmountScale;
   // + or − pressed on an empty field: a sign, not arithmetic.
   onLeadingSign?: (sign: '+' | '−') => void;
+  // A spend is negative: there − piles more on and + takes some off.
+  invertSigns?: boolean;
 }
 
 export function NumberPad({
@@ -48,6 +50,7 @@ export function NumberPad({
   compact = false,
   scale = 1,
   onLeadingSign,
+  invertSigns = false,
 }: NumberPadProps) {
   // Taps faster than the form re-renders would each start from the same
   // stale `value` and overwrite one another; this tracks every press.
@@ -64,7 +67,9 @@ export function NumberPad({
       onLeadingSign(key);
       return;
     }
-    latest.current = pressAmountKey(latest.current, key, scale);
+    const effective =
+      invertSigns && (key === '+' || key === '−') ? (key === '+' ? '−' : '+') : key;
+    latest.current = pressAmountKey(latest.current, effective, scale);
     onChange(latest.current);
   };
   const digitRows: AmountKey[][] = [
@@ -216,6 +221,7 @@ function TapKey({
         style={[
           styles.key,
           compact && styles.keyCompact,
+          isAmountOperator(label) && styles.keyOperator,
           pressed && styles.keyPressed,
         ]}
       >
@@ -259,9 +265,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   keyCompact: { height: COMPACT_KEY_HEIGHT, borderRadius: 12 },
-  keyPressed: { backgroundColor: colors.surface },
+  keyOperator: { backgroundColor: colors.surface },
+  keyPressed: { backgroundColor: colors.border },
   keyText: { fontSize: 40, fontWeight: '500', color: colors.text },
-  keyTextOperator: { fontSize: 23, fontWeight: '600', color: colors.accent },
+  keyTextOperator: { fontSize: 32, fontWeight: '600', color: colors.accent },
   keyTextMuted: { fontSize: 22, color: colors.textMuted },
   // Save is the one real button down here, so it keeps its fill.
   submitKey: {
@@ -278,7 +285,7 @@ const styles = StyleSheet.create({
   equalsKeyPressed: { backgroundColor: colors.surface },
   equalsKeyText: { fontSize: 34, fontWeight: '500', color: colors.accent },
   keyTextCompact: { fontSize: 32, fontWeight: '400' },
-  keyTextOperatorCompact: { fontSize: 26, fontWeight: '500' },
+  keyTextOperatorCompact: { fontSize: 30, fontWeight: '500' },
   // No box of their own: they are keys of the same grid as the digits, and
   // outlining them made two odd little buttons floating in a row of plain
   // glyphs. Both stay muted — Save is the one thing down here that should

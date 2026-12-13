@@ -19,10 +19,12 @@ import { DisclosureChevron } from '../../components/ui/DisclosureChevron';
 import { PendingScheduledTransactionsModal } from '../../components/ui/PendingScheduledTransactionsModal';
 import { CategoryAssignPanel } from './CategoryAssignPanel';
 import { TakeFromSheet } from './TakeFromSheet';
+import { PlanAttention } from './PlanAttention';
+import { AssignUnplannedSheet, suggestAssignments } from './AssignUnplannedSheet';
 import { FlowHeader } from './FlowHeader';
 import { SpendCalendar } from './SpendCalendar';
 import { FlowCategoryRow } from './FlowCategoryRow';
-import { FlowLinkRow, FlowLinks } from './FlowLinks';
+import { FlowLinks } from './FlowLinks';
 import { useBudget } from '../../hooks/useBudget';
 import { usePendingScheduledTransactions } from '../../hooks/usePendingScheduledTransactions';
 import { useAppStore } from '../../state/useAppStore';
@@ -30,9 +32,7 @@ import { getDb } from '../../db/client';
 import * as categoriesRepo from '../../db/repositories/categoriesRepo';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import * as reportsRepo from '../../db/repositories/reportsRepo';
-import * as settingsRepo from '../../db/repositories/settingsRepo';
 import {
-  nextMonth,
   previousMonth,
   lastNMonths,
   formatMonthLabel,
@@ -44,11 +44,10 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
 import type { Category, CategoryGroup } from '../../domain/types';
-import type { BudgetStackParamList } from '../../navigation/types';
+import type { BudgetStackParamList, RootStackParamList } from '../../navigation/types';
 
 type Nav = NativeStackNavigationProp<BudgetStackParamList, 'BudgetHome'>;
 
-const CALENDAR_OPEN_KEY = 'flow_calendar_open';
 
 type PromptState =
   | { type: 'newGroup' }
@@ -63,6 +62,7 @@ const spentOf = (item: CategoryBudgetItem) =>
 export function BudgetScreen() {
   const { t, language } = useI18n();
   const navigation = useNavigation<Nav>();
+  const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const month = useAppStore((s) => s.currentMonth);
   const setMonth = useAppStore((s) => s.setCurrentMonth);
   const bumpDataVersion = useAppStore((s) => s.bumpDataVersion);
@@ -82,6 +82,10 @@ export function BudgetScreen() {
         .reduce((sum, item) => sum + spentOf(item), 0),
     [itemsByGroup],
   );
+  const outOfMoney = useMemo(
+    () => Object.values(itemsByGroup).flat().filter((i) => i.balanceCents < 0),
+    [itemsByGroup],
+  );
   const { pending, approve } = usePendingScheduledTransactions();
   const [pendingModalOpen, setPendingModalOpen] = useState(false);
 
@@ -99,6 +103,10 @@ export function BudgetScreen() {
   }, [month, boardId, dataVersion]);
 
   // Trailing 12 months before this one: the usual pace in the header.
+  const [txCount, setTxCount] = useState(0);
+  useEffect(() => {
+    (async () => setTxCount(await budgetsRepo.transactionCount(await getDb(), boardId)))();
+  }, [boardId, dataVersion]);
   const [avgMonthlySpentCents, setAvgMonthlySpentCents] = useState<
     number | null
   >(null);
@@ -117,20 +125,6 @@ export function BudgetScreen() {
   }, [month, boardId, dataVersion]);
 
   const [calendarOpen, setCalendarOpen] = useState(false);
-  useEffect(() => {
-    (async () => {
-      const db = await getDb();
-      setCalendarOpen(
-        (await settingsRepo.getSetting(db, CALENDAR_OPEN_KEY)) === '1',
-      );
-    })();
-  }, []);
-  const toggleCalendar = async () => {
-    const open = !calendarOpen;
-    setCalendarOpen(open);
-    const db = await getDb();
-    await settingsRepo.setSetting(db, CALENDAR_OPEN_KEY, open ? '1' : '0');
-  };
 
   const scrollRef = useRef<ScrollView>(null);
   // Group offsets in the scroll content plus row offsets in their group:
@@ -146,6 +140,17 @@ export function BudgetScreen() {
     target: CategoryBudgetItem;
     cents: number;
   } | null>(null);
+
+  const [assignOpen, setAssignOpen] = useState(false);
+  const suggestions = useMemo(
+    () => suggestAssignments(outOfMoney, unassignedCents),
+    [outOfMoney, unassignedCents],
+  );
+  const applySuggested = async () => {
+    setAssignOpen(false);
+    for (const s of suggestions)
+      await setAssigned(s.item.category.id, s.item.assignedThisMonthCents + s.cents);
+  };
 
   const saveAssigned = (categoryId: number, cents: number) => {
     setAssigned(categoryId, cents);
@@ -320,10 +325,29 @@ export function BudgetScreen() {
         month={month}
         spentCents={totalSpentCents}
         usualCents={avgMonthlySpentCents}
+        onPressMonth={() => setCalendarOpen((o) => !o)}
+        calendarOpen={calendarOpen}
+      />
+      {calendarOpen ? (
+        <SpendCalendar
+          month={month}
+          boardId={boardId}
+          dataVersion={dataVersion}
+          onSelectMonth={setMonth}
+          onSelectDay={(date) => navigation.navigate('Transactions', { date })}
+        />
+      ) : null}
+
+
+      <PlanAttention
+        over={outOfMoney}
+        unassignedCents={unassignedCents}
+        onFixOver={moveMoney}
+        onAssign={() => setAssignOpen(true)}
       />
 
       <BackupBanner slim />
-      <FlaggedBanner slim />
+      <FlaggedBanner slim skipOverspent />
       {pending.length > 0 ? (
         <Pressable
           style={[styles.slim, styles.slimAmber]}
@@ -343,24 +367,6 @@ export function BudgetScreen() {
       />
 
 
-      <FlowLinkRow
-        glyph="🗓️"
-        label={t('flow.calendar')}
-        open={calendarOpen}
-        onPress={toggleCalendar}
-      />
-      {calendarOpen ? (
-        <SpendCalendar
-          month={month}
-          boardId={boardId}
-          dataVersion={dataVersion}
-          onPrevious={() => setMonth(previousMonth(month))}
-          onNext={() => setMonth(nextMonth(month))}
-          onSelectDay={(date) => navigation.navigate('Transactions', { date })}
-        />
-      ) : null}
-
-      <FlowLinks month={month} />
 
       {groups.map((group) => {
         const items = itemsByGroup[group.id] ?? [];
@@ -390,6 +396,10 @@ export function BudgetScreen() {
                     label: t('budget.addCategory'),
                     onPress: () =>
                       setPrompt({ type: 'newCategory', groupId: group.id }),
+                  },
+                  {
+                    label: t('budget.newGroupButton'),
+                    onPress: () => setPrompt({ type: 'newGroup' }),
                   },
                   {
                     label: t('budget.renameGroup'),
@@ -487,19 +497,30 @@ export function BudgetScreen() {
           </View>
         );
       })}
-      <Pressable
-        style={styles.addGroupButton}
-        onPress={() => setPrompt({ type: 'newGroup' })}
-      >
-        <Text style={styles.addGroupButtonText}>
-          {t('budget.newGroupButton')}
-        </Text>
+      <FlowLinks month={month} />
+      <Pressable style={styles.allRow} onPress={() => navigation.navigate('Transactions')}>
+        <Text style={styles.allText}>{t('flow.allTransactions')}</Text>
+        <Text style={styles.allCount}>{`${txCount.toLocaleString('en-US')} ›`}</Text>
       </Pressable>
       <View style={{ height: 80 }} />
 
+      {assignOpen ? (
+        <AssignUnplannedSheet
+          unassignedCents={unassignedCents}
+          suggestions={suggestions}
+          onApply={applySuggested}
+          onPick={() => setAssignOpen(false)}
+          onAccount={() => {
+            setAssignOpen(false);
+            rootNavigation.navigate('AddTransaction');
+          }}
+          onClose={() => setAssignOpen(false)}
+        />
+      ) : null}
       {takeFrom ? (
         <TakeFromSheet
           cents={takeFrom.cents}
+          targetName={takeFrom.target.category.name}
           sources={takeFromSources(takeFrom.target, takeFrom.cents)}
           unassignedCents={unassignedCents}
           onPickUnassigned={pickTakeFromUnassigned}
@@ -606,14 +627,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     paddingVertical: 6,
   },
-  addGroupButton: {
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    borderStyle: 'dashed',
+  allRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     marginTop: spacing.md,
+    paddingVertical: 14,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
   },
-  addGroupButtonText: { color: colors.accent, fontWeight: '700' },
+  allText: { fontSize: 15, color: colors.text },
+  allCount: { fontSize: 15, color: colors.textMuted },
 });

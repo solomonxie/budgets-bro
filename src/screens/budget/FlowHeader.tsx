@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
@@ -9,18 +10,38 @@ interface FlowHeaderProps {
   month: string;
   spentCents: number;
   usualCents: number | null;
+  onPressMonth?: () => void;
+  calendarOpen?: boolean;
 }
 
-export function FlowHeader({ month, spentCents, usualCents }: FlowHeaderProps) {
+export function FlowHeader({ month, spentCents, usualCents, onPressMonth, calendarOpen = false }: FlowHeaderProps) {
   const { t, language } = useI18n();
   const over = usualCents != null && spentCents > usualCents;
   return (
     <View style={styles.top}>
-      <Text style={styles.label}>
-        {t('flow.spentThisMonth', {
-          month: formatMonthName(month, localeTag(language)),
-        })}
-      </Text>
+      <View style={styles.labelRow}>
+        <Pressable style={styles.monthPill} onPress={onPressMonth} hitSlop={6}>
+          <Text style={styles.monthText}>
+            {formatMonthName(month, localeTag(language))}
+          </Text>
+          <Svg
+            width={16}
+            height={16}
+            viewBox="0 0 24 24"
+            style={calendarOpen ? styles.flip : undefined}
+          >
+            <Path
+              d="M6 9l6 6 6-6"
+              stroke={colors.text}
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </Svg>
+        </Pressable>
+        <Text style={styles.label}>{t('flow.spentLabel')}</Text>
+      </View>
       <View style={styles.line}>
         <Text style={styles.big} numberOfLines={1} adjustsFontSizeToFit>
           {formatMoney(spentCents)}
@@ -56,6 +77,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  monthPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  monthText: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: colors.text,
+  },
+  flip: { transform: [{ rotate: '180deg' }] },
   label: {
     fontSize: 11,
     fontWeight: '600',

@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { formatMoneyExact } from '../../domain/money';
 import { useT } from '../../i18n';
@@ -8,6 +8,7 @@ import type { CategoryBudgetItem } from '../../hooks/useBudget';
 
 interface TakeFromSheetProps {
   cents: number;
+  targetName: string;
   // Every other category with at least `cents` available, richest first.
   sources: CategoryBudgetItem[];
   // Unassigned cash on hand; offered as a source when it covers `cents`.
@@ -19,6 +20,7 @@ interface TakeFromSheetProps {
 
 export function TakeFromSheet({
   cents,
+  targetName,
   sources,
   unassignedCents,
   onPickUnassigned,
@@ -29,20 +31,30 @@ export function TakeFromSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <BottomSheet
-        title={t('budget.takeFromTitle', { amount: formatMoneyExact(cents) })}
+        title={t('budget.takeFromTitle', { name: targetName })}
         onClose={onClose}
       >
+        <Text style={styles.short}>
+          {t('budget.takeFromShort', { amount: formatMoneyExact(cents) })}
+        </Text>
+        <Text style={styles.prompt}>
+          {t('budget.takeFromPrompt', { amount: formatMoneyExact(cents) })}
+        </Text>
         {unassignedCents >= cents ? (
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={onPickUnassigned}
           >
-            <Text style={styles.name} numberOfLines={1}>
-              {t('budget.breakdownUnassigned')}
-            </Text>
-            <Text style={styles.available}>
-              {formatMoneyExact(unassignedCents)}
-            </Text>
+            <View style={styles.nameCol}>
+              <Text style={styles.name} numberOfLines={1}>
+                {t('budget.breakdownUnassigned')}
+              </Text>
+              <Text style={styles.hint}>{t('budget.takeFromHintUnplanned')}</Text>
+            </View>
+            <View style={styles.amountCol}>
+              <Text style={styles.available}>{formatMoneyExact(unassignedCents)}</Text>
+              <Text style={styles.after}>→ {formatMoneyExact(unassignedCents - cents)}</Text>
+            </View>
           </Pressable>
         ) : null}
         {sources.map((s) => (
@@ -55,7 +67,10 @@ export function TakeFromSheet({
               {s.category.icon ? `${s.category.icon} ` : ''}
               {s.category.name}
             </Text>
-            <Text style={styles.available}>{formatMoneyExact(s.balanceCents)}</Text>
+            <View style={styles.amountCol}>
+              <Text style={styles.available}>{formatMoneyExact(s.balanceCents)}</Text>
+              <Text style={styles.after}>→ {formatMoneyExact(s.balanceCents - cents)}</Text>
+            </View>
           </Pressable>
         ))}
         {sources.length === 0 && unassignedCents < cents ? (
@@ -81,6 +96,12 @@ const styles = StyleSheet.create({
   },
   rowPressed: { backgroundColor: colors.surface },
   name: { flex: 1, fontSize: 16, color: colors.text },
+  nameCol: { flex: 1 },
+  amountCol: { alignItems: 'flex-end' },
+  hint: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  after: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  short: { fontSize: 13, color: colors.negative, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  prompt: { fontSize: 13, color: colors.textMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   available: { fontSize: 16, fontWeight: '600', color: colors.positive },
   empty: {
     fontSize: 14,

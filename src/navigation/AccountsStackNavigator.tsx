@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AccountsScreen } from '../screens/accounts/AccountsScreen';
 import { AccountDetailScreen } from '../screens/accounts/AccountDetailScreen';
+import { TransactionsScreen } from '../screens/transactions/TransactionsScreen';
 import { ClosedAccountsScreen } from '../screens/accounts/ClosedAccountsScreen';
 import { SettingsButton } from '../components/ui/SettingsButton';
 import { useT } from '../i18n';
@@ -31,6 +32,7 @@ export function AccountsStackNavigator() {
         options={{ title: t('nav.accounts'), headerLeft: () => <SettingsButton /> }}
       />
       <Stack.Screen name="AccountDetail" component={AccountDetailScreen} options={{ title: '' }} />
+      <Stack.Screen name="Transactions" component={TransactionsScreen} options={{ title: t('nav.transactions') }} />
       <Stack.Screen name="ClosedAccounts" component={ClosedAccountsScreen} options={{ title: t('accounts.closedAccounts') }} />
       <Stack.Screen
         name="MortgageInsights"

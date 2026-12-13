@@ -527,3 +527,11 @@ export async function spendImpactBasis(
     freeCents,
   };
 }
+
+export async function transactionCount(db: SQLiteDatabase, boardId: number): Promise<number> {
+  const row = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM transactions WHERE board_id = ?',
+    boardId,
+  );
+  return row?.n ?? 0;
+}

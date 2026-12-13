@@ -19,33 +19,39 @@ import { useAppStore } from '../state/useAppStore';
 //
 // Both the budget and history banners mount this, and a tab stays mounted:
 // one count per board and data version, shared, not one per banner.
-let cached: { key: string; count: Promise<number> } | null = null;
+interface Counts {
+  transactions: number;
+  overspent: number;
+}
 
-function flaggedCount(boardId: number, dataVersion: number): Promise<number> {
+let cached: { key: string; count: Promise<Counts> } | null = null;
+
+function flaggedCount(boardId: number, dataVersion: number): Promise<Counts> {
   const key = `${boardId}:${dataVersion}`;
-  if (cached?.key !== key) cached = { key, count: countFlagged(boardId).catch(() => 0) };
+  if (cached?.key !== key) cached = { key, count: countFlagged(boardId).catch(() => ({ transactions: 0, overspent: 0 })) };
   return cached.count;
 }
 
-export function useFlaggedCount(): number {
-  const [count, setCount] = useState(0);
+// `skipOverspent`: the page already shows those as its own rows.
+export function useFlaggedCount(skipOverspent = false): number {
+  const [counts, setCounts] = useState<Counts>({ transactions: 0, overspent: 0 });
   const dataVersion = useAppStore((s) => s.dataVersion);
   const boardId = useAppStore((s) => s.currentBoardId);
 
   useEffect(() => {
     let cancelled = false;
     flaggedCount(boardId, dataVersion).then((n) => {
-      if (!cancelled) setCount(n);
+      if (!cancelled) setCounts(n);
     });
     return () => {
       cancelled = true;
     };
   }, [boardId, dataVersion]);
 
-  return count;
+  return skipOverspent ? counts.transactions : counts.transactions + counts.overspent;
 }
 
-async function countFlagged(boardId: number): Promise<number> {
+async function countFlagged(boardId: number): Promise<Counts> {
   const db = await getDb();
   await budgetsRepo.closePastBudgetMonths(db, boardId);
   const [all, violations, monthTotals] = await Promise.all([
@@ -67,5 +73,5 @@ async function countFlagged(boardId: number): Promise<number> {
     0,
   );
 
-  return ids.size + overspent;
+  return { transactions: ids.size, overspent };
 }

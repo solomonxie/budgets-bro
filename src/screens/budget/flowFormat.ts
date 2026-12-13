@@ -22,6 +22,14 @@ export function formatDayShort(dateISO: string, locale: string): string {
   });
 }
 
+export function formatMonthShort(month: string, locale: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+}
+
 export function formatMonthName(month: string, locale: string): string {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, {

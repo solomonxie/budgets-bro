@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { matchesSearch } from '../../domain/transactionSearch';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { FlaggedBanner } from '../../components/ui/FlaggedBanner';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
@@ -200,37 +199,9 @@ export function TransactionsScreen() {
 
   return (
     <ScreenContainer>
-      <FlaggedBanner />
-      {spendingByMonth.length > 0 ? (
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>
-            {t('transactions.spendingByMonth')}
-          </Text>
-          <MonthlyBarChart
-            series={spendingByMonth}
-            selectedMonth={monthFilter}
-            onPickMonth={setMonthFilter}
-          />
-        </View>
-      ) : null}
-      <View style={styles.toolbar}>
-        <TextInput
-          style={styles.search}
-          placeholder={t('transactions.searchPlaceholder')}
-          value={query}
-          onChangeText={setQuery}
-          placeholderTextColor={colors.textMuted}
-          keyboardAppearance="dark"
-          {...searchInputProps}
-        />
-        <Pressable onPress={() => (selectMode ? exit() : setSelectMode(true))}>
-          <Text style={styles.selectLink}>
-            {selectMode ? t('common.done') : t('transactions.select')}
-          </Text>
-        </Pressable>
-      </View>
       <FlatList
         style={{ flex: 1 }}
+        keyboardShouldPersistTaps="handled"
         data={grouped}
         keyExtractor={(g) => g.date}
         renderItem={({ item: group }) => (
@@ -286,6 +257,38 @@ export function TransactionsScreen() {
             ))}
           </View>
         )}
+        ListHeaderComponent={
+          <>
+          {spendingByMonth.length > 0 ? (
+          <View style={styles.hero}>
+            <Text style={styles.heroLabel}>
+              {t('transactions.spendingByMonth')}
+            </Text>
+            <MonthlyBarChart
+              series={spendingByMonth}
+              selectedMonth={monthFilter}
+              onPickMonth={setMonthFilter}
+            />
+          </View>
+        ) : null}
+      <View style={styles.toolbar}>
+            <TextInput
+              style={styles.search}
+              placeholder={t('transactions.searchPlaceholder')}
+              value={query}
+              onChangeText={setQuery}
+              placeholderTextColor={colors.textMuted}
+              keyboardAppearance="dark"
+              {...searchInputProps}
+            />
+            <Pressable onPress={() => (selectMode ? exit() : setSelectMode(true))}>
+              <Text style={styles.selectLink}>
+                {selectMode ? t('common.done') : t('transactions.select')}
+              </Text>
+            </Pressable>
+          </View>
+          </>
+        }
         ListEmptyComponent={
           <Text style={styles.empty}>{t('transactions.noMatch')}</Text>
         }
@@ -313,6 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: spacing.md,
     gap: spacing.xs,
+    marginBottom: spacing.sm,
   },
   heroLabel: {
     fontSize: 11,

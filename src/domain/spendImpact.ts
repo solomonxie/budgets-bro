@@ -11,6 +11,8 @@ export interface SpendImpact {
   vsUsual: { before: number; after: number; tone: PaceTone } | null;
   freeBeforeCents: number;
   freeAfterCents: number;
+  spentAfterCents: number;
+  usualCents: number;
 }
 
 export function spendImpact(
@@ -27,6 +29,8 @@ export function spendImpact(
         : { before, after, tone: paceTone(spentAfter, basis.usualCents) },
     freeBeforeCents: basis.freeCents,
     freeAfterCents: basis.freeCents - amountCents,
+    spentAfterCents: spentAfter,
+    usualCents: basis.usualCents,
   };
 }
 

@@ -54,12 +54,10 @@ import { resolveConflict } from '../../sync/conflicts';
 import { useI18n } from '../../i18n';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import {
-  signedPercent,
   spendImpact,
 } from '../../domain/spendImpact';
 import type { SpendImpactBasis } from '../../domain/spendImpact';
 import { formatMoney } from '../../domain/money';
-import { TONE_COLORS } from '../budget/flowFormat';
 import {
   AmountExpression,
   EMPTY_AMOUNT,
@@ -96,10 +94,6 @@ const DEFAULT_RULE: RecurrenceRule = {
 // The large row a panel unfolds from, plus a little air above it.
 const PANEL_ROW_ALLOWANCE = 50 + spacing.sm;
 
-function signedMoney(cents: number): string {
-  return cents < 0 ? `−${formatMoney(-cents)}` : formatMoney(cents);
-}
-
 type Nav = NativeStackNavigationProp<RootStackParamList, 'AddTransaction'>;
 type Route = RouteProp<RootStackParamList, 'AddTransaction'>;
 
@@ -125,43 +119,38 @@ function CategoryChips({
   const shownGroups = groups.filter((g) =>
     categories.some((c) => c.groupId === g.id),
   );
-  const selectedGroup = categories.find((c) => c.id === selectedId)?.groupId;
-  const [groupId, setGroupId] = useState(selectedGroup ?? shownGroups[0]?.id);
   return (
     <View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.chips}
-      >
-        {shownGroups.map((g) => (
-          <Pressable
-            key={g.id}
-            style={[styles.chip, g.id === groupId && styles.chipOn]}
-            onPress={() => setGroupId(g.id)}
-          >
-            <Text style={[styles.chipText, g.id === groupId && styles.chipTextOn]}>
-              {g.name}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      {categories
-        .filter((c) => c.groupId === groupId)
-        .map((c) => (
-          <DropdownOption
-            key={c.id}
-            label={labelOf(c)}
-            selected={selectedId === c.id}
-            onPress={() => onPick(c.id)}
-          />
-        ))}
-      <DropdownOption
-        label={uncategorizedLabel}
-        selected={selectedId == null}
-        onPress={() => onPick(null)}
-      />
+      {shownGroups.map((g) => (
+        <View key={g.id}>
+          <Text style={styles.groupCap}>{g.name}</Text>
+          <View style={styles.chipWrap}>
+            {categories
+              .filter((c) => c.groupId === g.id)
+              .map((c) => (
+                <Pressable
+                  key={c.id}
+                  style={[styles.chip, selectedId === c.id && styles.chipOn]}
+                  onPress={() => onPick(c.id)}
+                >
+                  <Text style={[styles.chipText, selectedId === c.id && styles.chipTextOn]}>
+                    {labelOf(c)}
+                  </Text>
+                </Pressable>
+              ))}
+          </View>
+        </View>
+      ))}
+      <View style={styles.chipWrap}>
+        <Pressable
+          style={[styles.chip, selectedId == null && styles.chipOn]}
+          onPress={() => onPick(null)}
+        >
+          <Text style={[styles.chipText, selectedId == null && styles.chipTextOn]}>
+            {uncategorizedLabel}
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -916,6 +905,8 @@ function AddTransactionForm() {
         : null,
     [impactBasis, impactKey, typedCents, date],
   );
+  const impactOver =
+    impact != null && impact.usualCents > 0 && impact.spentAfterCents > impact.usualCents * 1.05;
 
   return (
     <View style={styles.flex}>
@@ -924,7 +915,13 @@ function AddTransactionForm() {
           however far the form is scrolled. */}
       <View style={styles.amountHeader}>
         {amountSub ? (
-          <Text style={styles.amountSub}>{`${amountSub} =`}</Text>
+          <Text style={styles.amountSub}>
+            {amountPieces(amountSub, amount.operator, direction).map((p, i) => (
+              <Text key={i} style={p.color ? { color: p.color } : undefined}>
+                {p.text}
+              </Text>
+            ))}
+          </Text>
         ) : null}
         <Pressable
           style={styles.amountRow}
@@ -1016,37 +1013,40 @@ function AddTransactionForm() {
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
               <View style={styles.form}>
                 {impact ? (
-                  <View style={styles.impact}>
-                    <Text style={styles.impactText} numberOfLines={2}>
-                      {impact.vsUsual ? (
-                        <>
-                          {`${categoryLabel} `}
-                          <Text
-                            style={[
-                              styles.impactStrong,
-                              { color: TONE_COLORS[impact.vsUsual.tone] },
-                            ]}
-                          >
-                            {t('spend.impactVsUsual', {
-                              before: signedPercent(impact.vsUsual.before),
-                              after: signedPercent(impact.vsUsual.after),
-                            })}
-                          </Text>
-                          {' · '}
-                        </>
-                      ) : null}
-                      {`${t('spend.impactFree')} `}
-                      <Text
-                        style={[
-                          styles.impactStrong,
-                          impact.freeAfterCents < 0
-                            ? styles.impactNegative
-                            : styles.impactPositive,
-                        ]}
-                      >
-                        {`${signedMoney(impact.freeBeforeCents)} → ${signedMoney(impact.freeAfterCents)}`}
+                  <View style={[styles.impact, impactOver && styles.impactOver]}>
+                    <View style={styles.impactTop}>
+                      <Text style={styles.impactName} numberOfLines={1}>
+                        {categoryLabel}
                       </Text>
-                    </Text>
+                      <Text style={styles.impactAmt}>
+                        {formatMoney(impact.spentAfterCents)}
+                        {impact.usualCents > 0 ? (
+                          <Text style={styles.impactMuted}>
+                            {` ${t('flow.ofUsual', { amount: formatMoney(impact.usualCents) })}`}
+                          </Text>
+                        ) : null}
+                      </Text>
+                    </View>
+                    {impact.usualCents > 0 ? (
+                      <View style={styles.impactTrack}>
+                        <View
+                          style={[
+                            styles.impactFill,
+                            impactOver && styles.impactFillOver,
+                            {
+                              width: `${Math.min(100, (impact.spentAfterCents / impact.usualCents) * 100)}%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                    ) : null}
+                    {impactOver ? (
+                      <Text style={styles.impactOverText}>
+                        {t('flow.overUsual', {
+                          amount: formatMoney(impact.spentAfterCents - impact.usualCents),
+                        })}
+                      </Text>
+                    ) : null}
                   </View>
                 ) : null}
                 {/* One card: payee and category share a row, the rest folds
@@ -1309,6 +1309,7 @@ function AddTransactionForm() {
             submitLabel={needsMore ? t('common.next') : t('common.save')}
             onSubmit={needsMore ? next : save}
             onLeadingSign={(sign) => setDirection(sign === '+' ? 'in' : 'out')}
+            invertSigns={direction === 'out'}
           />
         )}
       </View>
@@ -1467,14 +1468,29 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.positiveFaded,
     borderRadius: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     paddingHorizontal: 12,
+    gap: 6,
   },
-  impactText: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  impactStrong: { fontWeight: '700' },
-  impactPositive: { color: colors.positive },
-  impactNegative: { color: colors.negative },
+  impactOver: { backgroundColor: colors.negativeTint, borderColor: colors.negative },
+  impactTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  impactName: { flex: 1, fontSize: 15, color: colors.text },
+  impactAmt: { fontSize: 15, fontWeight: '700', color: colors.text },
+  impactMuted: { fontWeight: '400', color: colors.textMuted },
+  impactTrack: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  impactFill: { height: 6, borderRadius: 3, backgroundColor: colors.textMuted },
+  impactFillOver: { backgroundColor: colors.negative },
+  impactOverText: { fontSize: 12.5, fontWeight: '600', color: colors.negative },
   splitRow: { flexDirection: 'row', minHeight: 50 },
+  groupCap: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: colors.textMuted,
+    marginTop: 10,
+  },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 6 },
   chips: { gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
   chip: {
     borderWidth: 1,
@@ -1516,3 +1532,23 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: { color: colors.negative, fontWeight: '700' },
 });
+
+// Each piece wears the sign of its effect on the total: red adds to a spend,
+// green takes off. × and ÷ keep the plain sum.
+function amountPieces(
+  sub: string,
+  operator: string | null,
+  direction: 'out' | 'in',
+): { text: string; color?: string }[] {
+  if (operator !== '+' && operator !== '−') return [{ text: `${sub} =` }];
+  const [left, right] = sub.split(` ${operator} `);
+  const base = direction === 'out' ? -1 : 1;
+  const piece = (v: string, sign: number) => ({
+    text: `${sign < 0 ? '−' : '+'}$${v}`,
+    color: sign < 0 ? colors.negative : colors.positive,
+  });
+  const out: { text: string; color?: string }[] = [piece(left, base)];
+  if (right) out.push({ text: ' ' }, piece(right, operator === '+' ? base : -base));
+  out.push({ text: ' =' });
+  return out;
+}

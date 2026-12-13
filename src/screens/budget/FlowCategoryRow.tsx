@@ -52,13 +52,14 @@ export function FlowCategoryRow({
   const paid = looksLikePaidBill(item.assignedThisMonthCents, spent, usualCents);
   const tone = TONE_COLORS[paceTone(spent, usualCents)];
   const over = usualCents > 0 && spent > usualCents * 1.05;
+  const out = item.balanceCents < 0;
   const fill = usualCents > 0 ? Math.min(100, (spent / usualCents) * 100) : 0;
 
   return (
     <View style={[styles.row, expanded && styles.rowOpen]}>
       <Pressable style={styles.top} onPress={onToggle}>
         <View style={styles.nameCol}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={[styles.name, out && styles.outText]} numberOfLines={1}>
             {item.category.icon
               ? `${item.category.icon} ${item.category.name}`
               : item.category.name}
@@ -81,7 +82,7 @@ export function FlowCategoryRow({
             />
           </View>
         )}
-        <Text style={styles.amount}>{formatMoney(spent)}</Text>
+        <Text style={[styles.amount, out && styles.outText]}>{formatMoney(spent)}</Text>
       </Pressable>
       {expanded ? (
         <FlowRowDetails
@@ -130,7 +131,7 @@ function FlowRowDetails({
       const db = await getDb();
       const [s, r] = await Promise.all([
         budgetsRepo.categorySpentByMonth(db, boardId, categoryId, lastNMonths(month, 6)),
-        budgetsRepo.recentCategoryTransactions(db, boardId, categoryId, month, 3),
+        budgetsRepo.recentCategoryTransactions(db, boardId, categoryId, month, 200),
       ]);
       if (!live) return;
       setSeries(s);
@@ -163,22 +164,25 @@ function FlowRowDetails({
       <Text style={styles.muted}>
         {t('flow.sixMonths', { amount: formatMoney(usualCents) })}
       </Text>
-      <View style={styles.boxes}>
-        <Pressable style={styles.box} onPress={onPlanned}>
+      <View style={styles.eq}>
+        <Pressable style={styles.eqCol} onPress={onPlanned}>
           <Text style={styles.boxLabel}>{t('flow.planned')}</Text>
-          <Text style={[styles.boxValue, styles.boxValueTap]}>
+          <Text style={[styles.eqValue, styles.boxValueTap]}>
             {signedMoneyExact(item.assignedThisMonthCents)}
           </Text>
         </Pressable>
-        <View style={styles.box}>
+        <Text style={styles.eqOp}>−</Text>
+        <View style={styles.eqCol}>
           <Text style={styles.boxLabel}>{t('flow.spent')}</Text>
-          <Text style={styles.boxValue}>{signedMoneyExact(spent)}</Text>
+          <Text style={styles.eqValue}>{signedMoneyExact(spent)}</Text>
         </View>
-        <View style={styles.box}>
+        <Text style={styles.eqOp}>=</Text>
+        <View style={[styles.eqCol, styles.eqLeft]}>
           <Text style={styles.boxLabel}>{t('flow.left')}</Text>
           <Text
             style={[
-              styles.boxValue,
+              styles.eqValue,
+              styles.eqValueLeft,
               { color: left < 0 ? colors.negative : colors.positive },
             ]}
           >
@@ -187,10 +191,16 @@ function FlowRowDetails({
         </View>
       </View>
       {children}
+      {recent != null && recent.length > 0 ? (
+        <Pressable style={styles.latest} onPress={onSeeAll} hitSlop={6}>
+          <Text style={styles.latestLabel}>{t('flow.latest')}</Text>
+          <Text style={styles.latestCount}>{`${recent.length} ›`}</Text>
+        </Pressable>
+      ) : null}
       {recent == null ? null : recent.length === 0 ? (
         <Text style={[styles.muted, styles.txLine]}>{t('flow.noTransactions')}</Text>
       ) : (
-        recent.map((tx) => (
+        recent.slice(0, 3).map((tx) => (
           <View key={tx.id} style={styles.tx}>
             <Text style={styles.txDate}>{formatDayShort(tx.date, locale)}</Text>
             <Text style={styles.txPayee} numberOfLines={1}>
@@ -203,9 +213,6 @@ function FlowRowDetails({
       <View style={styles.acts}>
         <Pressable onPress={onMoveMoney} hitSlop={8}>
           <Text style={styles.act}>{t('flow.moveMoney')}</Text>
-        </Pressable>
-        <Pressable onPress={onSeeAll} hitSlop={8}>
-          <Text style={styles.act}>{t('flow.seeAll')}</Text>
         </Pressable>
         <View style={styles.menu}>
           <RowMenuButton title={menuTitle} items={menuItems} />
@@ -233,6 +240,7 @@ const styles = StyleSheet.create({
   },
   nameCol: { flex: 1 },
   name: { fontSize: 15, color: colors.text },
+  outText: { color: colors.negative },
   vs: { fontSize: 10.5, marginTop: 1 },
   check: {
     width: TRACK_WIDTH,
@@ -260,24 +268,40 @@ const styles = StyleSheet.create({
   bars: { flexDirection: 'row', alignItems: 'flex-end', height: 36, gap: 6 },
   bar: { width: 14, borderRadius: 3 },
   muted: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
-  boxes: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 6 },
-  box: {
-    flex: 1,
+  eq: {
+    flexDirection: 'row',
+    marginTop: 10,
+    marginBottom: 6,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingVertical: 7,
-    paddingHorizontal: 9,
+    borderRadius: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
   },
+  eqCol: { flex: 1 },
+  eqLeft: { flex: 1.25 },
+  eqOp: {
+    width: 22,
+    textAlign: 'center',
+    marginTop: 14,
+    fontSize: 18,
+    lineHeight: 22,
+    color: colors.textMuted,
+  },
+  eqValue: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: colors.text },
+  eqValueLeft: { fontSize: 18 },
   boxLabel: {
     fontSize: 10,
+    lineHeight: 14,
     color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
-  boxValue: { fontSize: 14, fontWeight: '700', color: colors.text },
   boxValueTap: { color: colors.accent },
+  latest: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginBottom: 2 },
+  latestLabel: { fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textMuted },
+  latestCount: { fontSize: 12, fontWeight: '600', color: colors.accent },
   tx: { flexDirection: 'row', paddingVertical: 3 },
   txLine: { paddingVertical: 3 },
   txDate: { width: 54, fontSize: 12.5, color: colors.textMuted },

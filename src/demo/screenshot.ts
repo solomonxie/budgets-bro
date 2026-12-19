@@ -56,7 +56,6 @@ const ROUTES: Record<string, () => void> = {
   payee: insights('PayeeTrend'),
   closed: wealth('ClosedAccounts'),
   flagged: () => screenshotNav.navigate('FlaggedTransactions'),
-  'quick-payee': () => screenshotNav.navigate('QuickPayee', { presetAccountId: 1 }),
   settings: () => screenshotNav.navigate('Settings'),
   'setup-home': () => screenshotNav.navigate('AccountSetup'),
   'setup-saving': () => screenshotNav.navigate('AccountSetup', { step: 'saving' }),

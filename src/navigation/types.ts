@@ -84,7 +84,7 @@ export type RootTabParamList = {
 // route.
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<RootTabParamList>;
-  // `presetPayee` is from QuickPayee; no `id` means a newly typed name.
+  // `presetPayee`: no `id` means a newly typed name.
   AddTransaction:
     | {
         transactionId?: number;
@@ -94,8 +94,7 @@ export type RootStackParamList = {
         demo?: 'math' | 'income' | 'payee' | 'long' | 'category';
       }
     | undefined;
-  // The Spend tab's payee search, replaced by AddTransaction once picked.
-  QuickPayee: { presetAccountId?: number } | undefined;
+  Payees: undefined;
   // Settings is a page you go to and come back from, not a sheet you
   // dismiss: a route here gives it the native header's back button and the
   // swipe-back gesture, and lets anything it opens push on top of it.

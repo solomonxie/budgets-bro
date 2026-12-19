@@ -158,3 +158,22 @@ export async function pruneUnusedPayees(db: SQLiteDatabase, boardId: number): Pr
   );
   return result.changes;
 }
+
+export interface PayeeUsage {
+  id: number;
+  name: string;
+  linkedAccountId: number | null;
+  count: number;
+}
+
+export async function listPayeesWithUsage(db: SQLiteDatabase, boardId: number): Promise<PayeeUsage[]> {
+  const rows = await db.getAllAsync<{ id: number; name: string; linked_account_id: number | null; n: number }>(
+    `SELECT p.id, p.name, p.linked_account_id, COUNT(t.id) AS n
+     FROM payees p LEFT JOIN transactions t ON t.payee_id = p.id
+     WHERE p.board_id = ?
+     GROUP BY p.id
+     ORDER BY n DESC, p.name`,
+    boardId,
+  );
+  return rows.map((r) => ({ id: r.id, name: r.name, linkedAccountId: r.linked_account_id, count: r.n }));
+}

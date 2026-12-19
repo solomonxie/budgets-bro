@@ -16,7 +16,7 @@ import { AccountsStackNavigator } from './AccountsStackNavigator';
 import { BudgetStackNavigator } from './BudgetStackNavigator';
 import { InsightsStackNavigator } from './InsightsStackNavigator';
 import { AddTransactionScreen } from '../screens/transactions/AddTransactionScreen';
-import { QuickPayeeScreen } from '../screens/transactions/QuickPayeeScreen';
+import { PayeesScreen } from '../screens/settings/PayeesScreen';
 import { FlaggedTransactionsScreen } from '../screens/transactions/FlaggedTransactionsScreen';
 import { FirstRunPrompt } from '../screens/onboarding/FirstRunPrompt';
 import { AccountModal } from '../screens/accounts/AccountModal';
@@ -26,7 +26,6 @@ import { focusedAccountId } from './focusedAccount';
 import type { TabNavState } from './focusedAccount';
 import type { TabIconName } from '../components/ui/TabBarIcon';
 import { useBootstrapActiveBoard } from '../hooks/useBoards';
-import { useBootstrapPayeeFirst } from '../hooks/usePayeeFirst';
 import { useBootstrapLanguage } from '../hooks/useLanguage';
 import { useAutoCloudSync } from '../hooks/useCloudSync';
 import { useBrowserSync } from '../hooks/useBrowserSync';
@@ -132,7 +131,7 @@ function Tabs() {
                 navigation.getState() as unknown as TabNavState,
               );
               rootNavigation.navigate(
-                useAppStore.getState().payeeFirst ? 'QuickPayee' : 'AddTransaction',
+                'AddTransaction',
                 presetAccountId != null ? { presetAccountId } : undefined,
               );
             },
@@ -160,7 +159,6 @@ function Tabs() {
 
 function DatabaseHooks() {
   useBootstrapActiveBoard();
-  useBootstrapPayeeFirst();
   useBootstrapLanguage();
   useAutoCloudSync();
   useBrowserSync();
@@ -202,12 +200,12 @@ export function RootNavigator() {
           })}
         />
         <RootStack.Screen
-          name="QuickPayee"
-          component={QuickPayeeScreen}
+          name="Payees"
+          component={PayeesScreen}
           options={{
-            headerShown: false,
-            presentation: 'transparentModal',
-            animation: 'none',
+            title: t('payees.title'),
+            headerBackTitle: t('common.backTitle'),
+            fullScreenGestureEnabled: true,
           }}
         />
         <RootStack.Screen

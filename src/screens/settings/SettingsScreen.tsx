@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigation/types';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { RowMenuButton } from '../../components/ui/RowMenuButton';
 import { PromptModal } from '../../components/ui/PromptModal';
@@ -9,7 +12,6 @@ import { DataSection } from './DataSection';
 import { HistorySection } from './HistorySection';
 import { useBoards } from '../../hooks/useBoards';
 import { LANGUAGE_KEY, useLanguageSetting } from '../../hooks/useLanguage';
-import { savePayeeFirst } from '../../hooks/usePayeeFirst';
 import { writeLockMode } from '../../hooks/useAppLock';
 import {
   biometryName,
@@ -72,7 +74,7 @@ export function SettingsScreen() {
   const [switchingDemo, setSwitchingDemo] = useState(false);
   // Sections that read the database start over when demo mode swaps it.
   const dbKey = demoMode ? 'demo' : 'real';
-  const payeeFirst = useAppStore((s) => s.payeeFirst);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [deletingBoardId, setDeletingBoardId] = useState<number | null>(null);
   const [removingAllData, setRemovingAllData] = useState(false);
 
@@ -458,13 +460,13 @@ export function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionHeading}>{t('settings.spendHeading')}</Text>
           <View style={styles.group}>
-            <View style={styles.row}>
+            <Pressable style={styles.row} onPress={() => navigation.navigate('Payees')}>
               <View style={styles.rowMain}>
-                <Text style={styles.rowTitle}>{t('settings.payeeFirst')}</Text>
-                <Text style={styles.rowHint}>{t('settings.payeeFirstHint')}</Text>
+                <Text style={styles.rowTitle}>{t('settings.payees')}</Text>
+                <Text style={styles.rowHint}>{t('settings.payeesHint')}</Text>
               </View>
-              <Switch value={payeeFirst} onValueChange={savePayeeFirst} />
-            </View>
+              <Text style={styles.rowHint}>›</Text>
+            </Pressable>
           </View>
         </View>
 

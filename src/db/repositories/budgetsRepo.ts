@@ -535,3 +535,11 @@ export async function transactionCount(db: SQLiteDatabase, boardId: number): Pro
   );
   return row?.n ?? 0;
 }
+
+export async function firstTransactionMonth(db: SQLiteDatabase, boardId: number): Promise<string | null> {
+  const row = await db.getFirstAsync<{ m: string | null }>(
+    'SELECT substr(MIN(date), 1, 7) AS m FROM transactions WHERE board_id = ?',
+    boardId,
+  );
+  return row?.m ?? null;
+}

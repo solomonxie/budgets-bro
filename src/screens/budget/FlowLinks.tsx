@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BottomSheet } from '../../components/ui/BottomSheet';
 import Svg, { Path } from 'react-native-svg';
 import { useI18n } from '../../i18n';
 import type { TranslationKey } from '../../i18n';
@@ -33,7 +34,7 @@ export function FlowLinks({ month }: { month: string }) {
         {LINKS.map((link) => (
           <Pressable
             key={link.id}
-            style={[styles.tile, open === link.id && styles.tileOpen]}
+            style={styles.tile}
             onPress={() => setOpen(open === link.id ? null : link.id)}
           >
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
@@ -41,7 +42,7 @@ export function FlowLinks({ month }: { month: string }) {
                 <Path
                   key={d}
                   d={d}
-                  stroke={open === link.id ? colors.accent : colors.textMuted}
+                  stroke={colors.textMuted}
                   strokeWidth={1.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -52,9 +53,20 @@ export function FlowLinks({ month }: { month: string }) {
           </Pressable>
         ))}
       </View>
-      {open === 'where' ? <WhereItWent month={month} /> : null}
-      {open === 'trends' ? <CategoryTrends month={month} /> : null}
-      {open === 'top' ? <TopCategories month={month} /> : null}
+      {open ? (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setOpen(null)}>
+          <BottomSheet
+            title={t(LINKS.find((l) => l.id === open)!.label)}
+            onClose={() => setOpen(null)}
+            doneLabel={t('common.done')}
+            tall
+          >
+            {open === 'where' ? <WhereItWent month={month} /> : null}
+            {open === 'trends' ? <CategoryTrends month={month} /> : null}
+            {open === 'top' ? <TopCategories month={month} /> : null}
+          </BottomSheet>
+        </Modal>
+      ) : null}
     </View>
   );
 }
@@ -72,6 +84,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 14,
   },
-  tileOpen: { borderWidth: 1, borderColor: colors.accent },
   tileText: { fontSize: 13, color: colors.text, textAlign: 'center' },
 });

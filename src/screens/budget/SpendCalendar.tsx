@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { GestureResponderEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getDb } from '../../db/client';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import { daysInMonth, heatDays, lastPastDay, peakDay } from '../../domain/flowMath';
 import type { HeatDay, HeatLevel } from '../../domain/flowMath';
-import { currentDateISO, currentMonth, lastNMonths } from '../../domain/month';
+import { currentDateISO, currentMonth, lastNMonths, nextMonth } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
@@ -20,10 +19,14 @@ function compactDollars(cents: number): string {
   return `$${d}`;
 }
 
-const SPAN = 36;
 const SCRUB_HEIGHT = 56;
+const FUTURE_MONTHS = 12;
+const TRACK = 26;
+const GOLD_DIM = '#8A7430';
+const COL = TRACK + 4;
 
-// Three years of monthly spending as bars; drag along them to pick a month.
+// Every month since the first transaction as fixed-width bars, opening on
+// the newest; scroll sideways for older ones, tap a bar to pick its month.
 function MonthScrubber({
   month,
   boardId,
@@ -37,12 +40,35 @@ function MonthScrubber({
   label: string;
   onSelectMonth: (month: string) => void;
 }) {
-  const end = month > currentMonth() ? month : currentMonth();
-  const months = useMemo(() => lastNMonths(end, SPAN), [end]);
+  const { language } = useI18n();
+  const locale = localeTag(language);
+  const now = currentMonth();
+  let ahead = now;
+  for (let i = 0; i < FUTURE_MONTHS; i++) ahead = nextMonth(ahead);
+  const end = month > ahead ? month : ahead;
+  const [width, setWidth] = useState(0);
+  const [first, setFirst] = useState<string | null>(null);
   const [spent, setSpent] = useState<Record<string, number>>({});
-  const box = useRef<View>(null);
-  const left = useRef(0);
-  const width = useRef(1);
+  const scroller = useRef<ScrollView>(null);
+
+  const months = useMemo(() => {
+    const list: string[] = [];
+    for (let m = first && first < end ? first : lastNMonths(end, 12)[0]; m <= end; m = nextMonth(m))
+      list.push(m);
+    return list.length < 12 ? lastNMonths(end, 12) : list;
+  }, [first, end]);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const db = await getDb();
+      const f = await budgetsRepo.firstTransactionMonth(db, boardId);
+      if (live) setFirst(f);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [boardId, dataVersion]);
 
   useEffect(() => {
     let live = true;
@@ -57,48 +83,63 @@ function MonthScrubber({
   }, [boardId, months, dataVersion]);
 
   const peakCents = Math.max(1, ...months.map((m) => Math.max(0, -(spent[m] ?? 0))));
-  const pick = (e: GestureResponderEvent) => {
-    const i = Math.floor(((e.nativeEvent.pageX - left.current) / width.current) * SPAN);
-    const m = months[Math.min(SPAN - 1, Math.max(0, i))];
-    if (m !== month) onSelectMonth(m);
-  };
 
   return (
     <View>
       <Text style={styles.monthNow}>{label}</Text>
-      <View
-        ref={box}
-        style={styles.scrub}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={(e) => {
-          box.current?.measureInWindow((x, _y, w) => {
-            left.current = x;
-            width.current = w || 1;
-            pick(e);
+      <ScrollView
+        ref={scroller}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onContentSizeChange={() => {
+          const at = months.indexOf(now);
+          scroller.current?.scrollTo({
+            x: Math.max(0, (at + 4) * COL - width),
+            animated: false,
           });
         }}
-        onResponderMove={pick}
+        contentContainerStyle={styles.scrub}
       >
         {months.map((m) => {
           const cents = Math.max(0, -(spent[m] ?? 0));
+          const selected = m === month;
+          const initial = new Date(`${m}-01T00:00:00Z`).toLocaleDateString(locale, {
+            month: 'narrow',
+            timeZone: 'UTC',
+          });
           return (
-            <View key={m} style={styles.scrubCol}>
+            <Pressable
+              key={m}
+              style={styles.scrubCol}
+              onPress={() => !selected && onSelectMonth(m)}
+            >
               <View
                 style={[
-                  styles.scrubBar,
-                  {
-                    height: Math.max(3, (cents / peakCents) * SCRUB_HEIGHT),
-                    backgroundColor: m === month ? colors.accent : colors.border,
-                  },
+                  styles.scrubTrack,
+                  selected && styles.scrubTrackOn,
+                  m > now && !selected && styles.scrubFuture,
                 ]}
-              />
-              {m.endsWith('-01') ? <Text style={styles.scrubYear}>{m.slice(0, 4)}</Text> : null}
-            </View>
+              >
+                <View
+                  style={{
+                    height: cents > 0 ? Math.max(3, (cents / peakCents) * SCRUB_HEIGHT) : 0,
+                    backgroundColor: selected ? colors.accent : GOLD_DIM,
+                  }}
+                />
+              </View>
+              <Text style={[styles.scrubInitial, selected && styles.scrubInitialOn]}>
+                {initial}
+              </Text>
+              {m.endsWith('-01') || m === months[0] ? (
+                <Text style={styles.scrubYear} numberOfLines={1}>
+                  {m.slice(0, 4)}
+                </Text>
+              ) : null}
+            </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -227,19 +268,23 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
   },
-  scrub: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 2,
-    height: SCRUB_HEIGHT + 18,
-    marginTop: 8,
-    paddingBottom: 18,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  scrub: { gap: 4, height: SCRUB_HEIGHT + 40, marginTop: 8 },
+  scrubCol: { width: TRACK, alignItems: 'center' },
+  scrubTrack: {
+    width: TRACK,
+    height: SCRUB_HEIGHT,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
-  scrubCol: { flex: 1, height: SCRUB_HEIGHT, justifyContent: 'flex-end' },
-  scrubBar: { borderTopLeftRadius: 2, borderTopRightRadius: 2 },
-  scrubYear: { position: 'absolute', bottom: -16, left: 0, width: 40, fontSize: 10, color: colors.textMuted },
+  scrubTrackOn: { borderColor: colors.accent },
+  scrubFuture: { opacity: 0.45 },
+  scrubInitial: { marginTop: 3, fontSize: 10, color: colors.textMuted },
+  scrubInitialOn: { color: colors.accent, fontWeight: '700' },
+  scrubYear: { position: 'absolute', bottom: 0, left: 0, width: 40, fontSize: 10, color: colors.textMuted },
   monthNow: { paddingHorizontal: 2, fontSize: 22, fontWeight: '700', color: colors.accent },
   onBright: { color: colors.background, fontWeight: '700' },
   amountOnBright: { color: '#2B2410' },

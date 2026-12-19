@@ -17,6 +17,7 @@ import { useNetWorthTrend } from '../../hooks/useNetWorthTrend';
 import { BalanceTrendChart } from './BalanceTrendChart';
 import { WealthSummary } from './WealthSummary';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { AllTransactionsRow } from '../../components/ui/AllTransactionsRow';
 import { InfoButton } from '../../components/ui/InfoButton';
 import { DraggableList } from '../../components/ui/DraggableList';
 import { getDb } from '../../db/client';
@@ -202,11 +203,23 @@ export function AccountsScreen() {
                 closeLabel={t('common.done')}
               />
             </View>
+            <Pressable
+              onPress={() => setAccountPickerOpen(true)}
+              hitSlop={12}
+              accessibilityLabel={t('accounts.includeInNetWorth')}
+            >
+              <Svg width={22} height={22} viewBox="0 0 24 24">
+                <Path
+                  d="M4 6h16M7 12h10M10 18h4"
+                  stroke={colors.textMuted}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              </Svg>
+            </Pressable>
           </View>
-          <Pressable
-            style={styles.netWorthButton}
-            onPress={() => setAccountPickerOpen(true)}
-          >
+          <View style={styles.netWorthButton}>
             <Text
               style={[
                 styles.netWorthValue,
@@ -217,17 +230,15 @@ export function AccountsScreen() {
             >
               {formatMoney(netWorth.netWorthCents)}
             </Text>
-            <Svg width={22} height={22} viewBox="0 0 24 24" style={styles.netWorthChevron}>
-              <Path
-                d="M6 9l6 6 6-6"
-                stroke={colors.textMuted}
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </Svg>
-          </Pressable>
+          </View>
+          <Text style={styles.netWorthScope}>
+            {excludedAccountIds.size === 0
+              ? t('accounts.allAccounts')
+              : t('accounts.someAccounts', {
+                  shown: String(accounts.length - excludedAccountIds.size),
+                  total: String(accounts.length),
+                })}
+          </Text>
           {monthChangeCents != null || growth ? (
             <Text style={styles.netWorthPart}>
               {monthChangeCents != null ? (
@@ -410,14 +421,8 @@ export function AccountsScreen() {
           <Text style={styles.tileIcon}>▣</Text>
           <Text style={styles.tileText}>{t('accounts.closedShort')}</Text>
         </Pressable>
-        <Pressable
-          style={styles.tile}
-          onPress={() => navigation.navigate('Transactions')}
-        >
-          <Text style={styles.tileIcon}>☰</Text>
-          <Text style={styles.tileText}>{t('flow.allTransactions')}</Text>
-        </Pressable>
       </View>
+      <AllTransactionsRow onPress={() => navigation.navigate('Transactions')} />
       <Pressable
         style={[styles.guideToggle, !guideOpen && styles.guideToggleLast]}
         onPress={() => setGuideOpen((o) => !o)}
@@ -474,7 +479,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   customizeLink: { fontSize: 12, fontWeight: '700', color: colors.accent },
-  netWorthChevron: { marginTop: 8 },
+  netWorthScope: { fontSize: 12, color: colors.textMuted },
   netWorthButton: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -13,8 +13,6 @@ import type { MenuItem } from '../../components/ui/RowMenuButton';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
 import { TONE_COLORS, formatDayShort, signedMoneyExact } from './flowFormat';
 
-const TRACK_WIDTH = 46;
-
 interface FlowCategoryRowProps {
   item: CategoryBudgetItem;
   usualCents: number;
@@ -51,9 +49,7 @@ export function FlowCategoryRow({
   const spent = Math.max(0, -item.activityThisMonthCents);
   const paid = looksLikePaidBill(item.assignedThisMonthCents, spent, usualCents);
   const tone = TONE_COLORS[paceTone(spent, usualCents)];
-  const over = usualCents > 0 && spent > usualCents * 1.05;
   const out = item.balanceCents < 0;
-  const fill = usualCents > 0 ? Math.min(100, (spent / usualCents) * 100) : 0;
 
   return (
     <View style={[styles.row, expanded && styles.rowOpen]}>
@@ -70,19 +66,11 @@ export function FlowCategoryRow({
             </Text>
           ) : null}
         </View>
-        {paid ? (
-          <Text style={styles.check}>✓</Text>
-        ) : (
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.fill,
-                { width: `${fill}%`, backgroundColor: over ? colors.negative : colors.textMuted },
-              ]}
-            />
-          </View>
-        )}
-        <Text style={[styles.amount, out && styles.outText]}>{formatMoney(spent)}</Text>
+        {paid ? <Text style={styles.check}>✓</Text> : null}
+        <Text style={[styles.amount, out && styles.outText]}>
+          {formatMoney(spent)}
+          <Text style={styles.of}>{` / ${formatMoney(item.assignedThisMonthCents)}`}</Text>
+        </Text>
       </Pressable>
       {expanded ? (
         <FlowRowDetails
@@ -243,20 +231,12 @@ const styles = StyleSheet.create({
   outText: { color: colors.negative },
   vs: { fontSize: 10.5, marginTop: 1 },
   check: {
-    width: TRACK_WIDTH,
     textAlign: 'center',
     color: colors.positive,
     fontSize: 13,
     opacity: 0.8,
   },
-  track: {
-    width: TRACK_WIDTH,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.border,
-    overflow: 'hidden',
-  },
-  fill: { height: 5, borderRadius: 3 },
+  of: { color: colors.textMuted },
   amount: {
     minWidth: 56,
     textAlign: 'right',

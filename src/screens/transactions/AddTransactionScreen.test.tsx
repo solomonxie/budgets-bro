@@ -87,35 +87,17 @@ function pressIn(node: ReturnType<typeof create>['root'], label: string) {
   });
 }
 
-// The folded "Items · Memo" row — the first 'Items' text on the page.
-function openDetails(root: ReturnType<typeof create>) {
-  const node = root.root
-    .findAllByType(Text)
-    .find((t) => t.props.children === 'Items')!;
-  let p: typeof node | null = node.parent;
-  while (p && typeof p.props?.onPress !== 'function') p = p.parent;
-  act(() => {
-    p!.props.onPress();
-  });
-}
-
 describe('AddTransactionScreen', () => {
-  it('payee and category share a row; the rest folds into one line', async () => {
+  it('payee and category share a row; Items and Memo are always shown', async () => {
     let root!: ReturnType<typeof create>;
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
     const shown = texts(root);
     expect(shown).toEqual(
-      expect.arrayContaining(['Payee', 'Category', 'Date', 'Items', ' · Memo']),
+      expect.arrayContaining(['Payee', 'Category', 'Date', 'Items']),
     );
-    expect(placeholders(root)).not.toContain('Memo');
-
-    openDetails(root);
     expect(placeholders(root)).toContain('Memo');
-
-    openDetails(root);
-    expect(placeholders(root)).not.toContain('Memo');
   });
 
   it('shows the impact line once a category and an amount are in', async () => {
@@ -189,7 +171,6 @@ describe('AddTransactionScreen', () => {
     });
     expect(placeholders(root)).not.toContain('What you bought');
 
-    openDetails(root);
     pressRow(root, 'Items');
     expect(root.root.findAllByType(Modal)).toHaveLength(0);
     const itemRows = () =>
@@ -212,7 +193,6 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
-    openDetails(root);
     pressRow(root, 'Items');
     pressIn(root.root, 'Olive oil');
     const names = root.root
@@ -229,7 +209,6 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
-    openDetails(root);
     const memo = root.root
       .findAllByType(TextInput)
       .find((i) => i.props.placeholder === 'Memo')!;
@@ -242,7 +221,6 @@ describe('AddTransactionScreen', () => {
     await act(async () => {
       root = create(<AddTransactionScreen />);
     });
-    openDetails(root);
     pressRow(root, 'Items');
     const name = () =>
       root.root

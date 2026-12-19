@@ -832,32 +832,6 @@ function AddTransactionForm() {
     </View>
   );
 
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const detailsShown = detailsOpen || memoConflict != null;
-  const itemCount = itemRows.filter(
-    (item) => item.key.trim() || item.value,
-  ).length;
-  const detailsParts = useMemo(() => {
-    const parts: { text: string; filled: boolean }[] = [];
-    if (!isScheduled)
-      parts.push(
-        itemCount > 0
-          ? {
-              text:
-                itemCount === 1
-                  ? t('spend.detailsOneItem')
-                  : t('spend.detailsItemCount', { count: itemCount }),
-              filled: true,
-            }
-          : { text: t('spend.detailsItems'), filled: false },
-      );
-    parts.push(
-      memo.trim()
-        ? { text: memo.trim(), filled: true }
-        : { text: t('spend.detailsMemo'), filled: false },
-    );
-    return parts;
-  }, [isScheduled, itemCount, memo, t]);
 
   // Fetched once per category, never per keystroke; the arrows below are
   // recomputed in memory as the amount changes.
@@ -1112,38 +1086,9 @@ function AddTransactionForm() {
                     value={date}
                     onChange={setDate}
                   />
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.detailsRow,
-                      pressed && styles.cellPressed,
-                    ]}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      setDetailsOpen((v) => !v);
-                    }}
-                  >
-                    <Text style={styles.detailsText} numberOfLines={1}>
-                      {detailsParts.map((part, i) => (
-                        <Text
-                          key={i}
-                          style={part.filled ? styles.detailsFilled : null}
-                        >
-                          {(i > 0 ? ' · ' : '') + part.text}
-                        </Text>
-                      ))}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.chevron,
-                        detailsShown && styles.chevronOpen,
-                      ]}
-                    >
-                      ›
-                    </Text>
-                  </Pressable>
                   {/* Only on a real row: the scheduled-transaction table has no
                   items column, so a template would drop them silently. */}
-                  {detailsShown && !isScheduled ? (
+                  {!isScheduled ? (
                     <View ref={itemsRef}>
                       <FieldRow
                         label={t('purchaseItems.label')}
@@ -1200,7 +1145,6 @@ function AddTransactionForm() {
                   {/* A row of the card like any other: placeholder alone until
                   there is a note, then the label above it. One line — Return
                   finishes the note rather than starting a second line. */}
-                  {detailsShown ? (
                   <View>
                     <Pressable
                       ref={memoRef}
@@ -1236,7 +1180,6 @@ function AddTransactionForm() {
                       />
                     ) : null}
                   </View>
-                  ) : null}
                 </FieldCard>
                 {isScheduled ? (
                   <>

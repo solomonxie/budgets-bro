@@ -24,6 +24,7 @@ import { AssignUnplannedSheet, suggestAssignments } from './AssignUnplannedSheet
 import { FlowHeader } from './FlowHeader';
 import { SpendCalendar } from './SpendCalendar';
 import { FlowCategoryRow } from './FlowCategoryRow';
+import { AllTransactionsRow } from '../../components/ui/AllTransactionsRow';
 import { FlowLinks } from './FlowLinks';
 import { useBudget } from '../../hooks/useBudget';
 import { usePendingScheduledTransactions } from '../../hooks/usePendingScheduledTransactions';
@@ -103,10 +104,6 @@ export function BudgetScreen() {
   }, [month, boardId, dataVersion]);
 
   // Trailing 12 months before this one: the usual pace in the header.
-  const [txCount, setTxCount] = useState(0);
-  useEffect(() => {
-    (async () => setTxCount(await budgetsRepo.transactionCount(await getDb(), boardId)))();
-  }, [boardId, dataVersion]);
   const [avgMonthlySpentCents, setAvgMonthlySpentCents] = useState<
     number | null
   >(null);
@@ -498,10 +495,7 @@ export function BudgetScreen() {
         );
       })}
       <FlowLinks month={month} />
-      <Pressable style={styles.allRow} onPress={() => navigation.navigate('Transactions')}>
-        <Text style={styles.allText}>{t('flow.allTransactions')}</Text>
-        <Text style={styles.allCount}>{`${txCount.toLocaleString('en-US')} ›`}</Text>
-      </Pressable>
+      <AllTransactionsRow onPress={() => navigation.navigate('Transactions')} />
       <View style={{ height: 80 }} />
 
       {assignOpen ? (
@@ -627,15 +621,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     paddingVertical: 6,
   },
-  allRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.md,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-  },
-  allText: { fontSize: 15, color: colors.text },
-  allCount: { fontSize: 15, color: colors.textMuted },
 });

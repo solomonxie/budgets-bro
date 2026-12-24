@@ -46,7 +46,7 @@ function MonthScrubber({
   let ahead = now;
   for (let i = 0; i < FUTURE_MONTHS; i++) ahead = nextMonth(ahead);
   const end = month > ahead ? month : ahead;
-  const [width, setWidth] = useState(0);
+  const width = useRef(0);
   const [first, setFirst] = useState<string | null>(null);
   const [spent, setSpent] = useState<Record<string, number>>({});
   const scroller = useRef<ScrollView>(null);
@@ -82,6 +82,15 @@ function MonthScrubber({
     };
   }, [boardId, months, dataVersion]);
 
+  const openOnNow = () => {
+    if (!width.current) return;
+    const at = months.indexOf(now);
+    scroller.current?.scrollTo({
+      x: Math.max(0, (at + 2) * COL - 4 - width.current),
+      animated: false,
+    });
+  };
+
   const peakCents = Math.max(1, ...months.map((m) => Math.max(0, -(spent[m] ?? 0))));
 
   return (
@@ -91,14 +100,11 @@ function MonthScrubber({
         ref={scroller}
         horizontal
         showsHorizontalScrollIndicator={false}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        onContentSizeChange={() => {
-          const at = months.indexOf(now);
-          scroller.current?.scrollTo({
-            x: Math.max(0, (at + 4) * COL - width),
-            animated: false,
-          });
+        onLayout={(e) => {
+          width.current = e.nativeEvent.layout.width;
+          openOnNow();
         }}
+        onContentSizeChange={openOnNow}
         contentContainerStyle={styles.scrub}
       >
         {months.map((m) => {

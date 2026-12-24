@@ -19,6 +19,7 @@ import { DisclosureChevron } from '../../components/ui/DisclosureChevron';
 import { PendingScheduledTransactionsModal } from '../../components/ui/PendingScheduledTransactionsModal';
 import { CategoryAssignPanel } from './CategoryAssignPanel';
 import { TakeFromSheet } from './TakeFromSheet';
+import { MoveToGroupSheet } from './MoveToGroupSheet';
 import { PlanAttention } from './PlanAttention';
 import { AssignUnplannedSheet, suggestAssignments } from './AssignUnplannedSheet';
 import { FlowHeader } from './FlowHeader';
@@ -32,7 +33,6 @@ import { useAppStore } from '../../state/useAppStore';
 import { getDb } from '../../db/client';
 import * as categoriesRepo from '../../db/repositories/categoriesRepo';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
-import * as reportsRepo from '../../db/repositories/reportsRepo';
 import {
   previousMonth,
   lastNMonths,
@@ -81,6 +81,13 @@ export function BudgetScreen() {
       Object.values(itemsByGroup)
         .flat()
         .reduce((sum, item) => sum + spentOf(item), 0),
+    [itemsByGroup],
+  );
+  const totalAssignedCents = useMemo(
+    () =>
+      Object.values(itemsByGroup)
+        .flat()
+        .reduce((sum, item) => sum + item.assignedThisMonthCents, 0),
     [itemsByGroup],
   );
   const outOfMoney = useMemo(
@@ -133,6 +140,7 @@ export function BudgetScreen() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [assigningId, setAssigningId] = useState<number | null>(null);
   const [prompt, setPrompt] = useState<PromptState>(null);
+  const [moving, setMoving] = useState<CategoryBudgetItem | null>(null);
   const [takeFrom, setTakeFrom] = useState<{
     target: CategoryBudgetItem;
     cents: number;
@@ -192,6 +200,13 @@ export function BudgetScreen() {
     {
       label: t('budget.moveDown'),
       onPress: () => moveCategory(item.category.id, 'down'),
+    },
+    {
+      label: t('budget.moveToGroup'),
+      onPress: () => {
+        setAssigningId(null);
+        setMoving(item);
+      },
     },
     {
       label: t('common.rename'),
@@ -304,6 +319,14 @@ export function BudgetScreen() {
     bumpDataVersion();
   };
 
+  const moveToGroup = async (groupId: number) => {
+    if (!moving) return;
+    const db = await getDb();
+    await categoriesRepo.moveCategoryToGroup(db, moving.category.id, groupId);
+    setMoving(null);
+    bumpDataVersion();
+  };
+
   const moveCategory = async (categoryId: number, direction: 'up' | 'down') => {
     const db = await getDb();
     await categoriesRepo.moveCategory(db, boardId, categoryId, direction);
@@ -322,6 +345,7 @@ export function BudgetScreen() {
         month={month}
         spentCents={totalSpentCents}
         usualCents={avgMonthlySpentCents}
+        assignedCents={totalAssignedCents}
         onPressMonth={() => setCalendarOpen((o) => !o)}
         calendarOpen={calendarOpen}
       />
@@ -509,6 +533,15 @@ export function BudgetScreen() {
             rootNavigation.navigate('AddTransaction');
           }}
           onClose={() => setAssignOpen(false)}
+        />
+      ) : null}
+      {moving ? (
+        <MoveToGroupSheet
+          name={moving.category.name}
+          groups={groups}
+          currentGroupId={moving.category.groupId}
+          onPick={moveToGroup}
+          onClose={() => setMoving(null)}
         />
       ) : null}
       {takeFrom ? (

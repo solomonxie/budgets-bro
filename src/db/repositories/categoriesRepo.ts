@@ -150,6 +150,11 @@ export async function moveCategory(db: SQLiteDatabase, boardId: number, category
   await reorder(db, 'categories', siblingIds, categoryId, direction);
 }
 
+export async function moveCategoryToGroup(db: SQLiteDatabase, categoryId: number, groupId: number): Promise<void> {
+  const sortOrder = await nextSortOrder(db, 0, 'categories', groupId);
+  await db.runAsync('UPDATE categories SET group_id = ?, sort_order = ? WHERE id = ?', groupId, sortOrder, categoryId);
+}
+
 export async function moveCategoryGroup(db: SQLiteDatabase, boardId: number, groupId: number, direction: MoveDirection): Promise<void> {
   const groupIds = (await listCategoryGroups(db, boardId)).map((g) => g.id);
   await reorder(db, 'category_groups', groupIds, groupId, direction);

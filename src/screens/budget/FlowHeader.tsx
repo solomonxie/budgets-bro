@@ -10,37 +10,40 @@ interface FlowHeaderProps {
   month: string;
   spentCents: number;
   usualCents: number | null;
+  assignedCents: number;
   onPressMonth?: () => void;
   calendarOpen?: boolean;
 }
 
-export function FlowHeader({ month, spentCents, usualCents, onPressMonth, calendarOpen = false }: FlowHeaderProps) {
+export function FlowHeader({ month, spentCents, usualCents, assignedCents, onPressMonth, calendarOpen = false }: FlowHeaderProps) {
   const { t, language } = useI18n();
   const over = usualCents != null && spentCents > usualCents;
+  const barBase = assignedCents > 0 ? assignedCents : (usualCents ?? 0);
+  const left = assignedCents - spentCents;
   return (
-    <View style={styles.top}>
+    <Pressable style={styles.top} onPress={onPressMonth}>
       <View style={styles.labelRow}>
-        <Pressable style={styles.monthPill} onPress={onPressMonth} hitSlop={6}>
+        <View style={styles.monthPill}>
           <Text style={styles.monthText}>
             {formatMonthName(month, localeTag(language))}
           </Text>
-          <Svg
-            width={16}
-            height={16}
-            viewBox="0 0 24 24"
-            style={calendarOpen ? styles.flip : undefined}
-          >
-            <Path
-              d="M6 9l6 6 6-6"
-              stroke={colors.text}
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </Svg>
-        </Pressable>
+        </View>
         <Text style={styles.label}>{t('flow.spentLabel')}</Text>
+        <Svg
+          width={18}
+          height={18}
+          viewBox="0 0 24 24"
+          style={[styles.chev, calendarOpen && styles.flip]}
+        >
+          <Path
+            d="M6 9l6 6 6-6"
+            stroke={colors.textMuted}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </Svg>
       </View>
       <View style={styles.line}>
         <Text style={styles.big} numberOfLines={1} adjustsFontSizeToFit>
@@ -54,18 +57,40 @@ export function FlowHeader({ month, spentCents, usualCents, onPressMonth, calend
           </Text>
         ) : null}
       </View>
-      {usualCents ? (
+      {barBase > 0 ? (
         <View style={styles.track}>
           <View
             style={[
               styles.fill,
-              over && styles.fillOver,
-              { width: `${Math.min(100, (spentCents / usualCents) * 100)}%` },
+              spentCents > barBase && styles.fillOver,
+              { width: `${Math.min(100, (spentCents / barBase) * 100)}%` },
             ]}
           />
         </View>
       ) : null}
-    </View>
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>{t('flow.assignedLabel')}</Text>
+          <Text style={styles.statValue}>{formatMoney(assignedCents)}</Text>
+        </View>
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>{t('flow.spent')}</Text>
+          <Text style={styles.statValue}>{formatMoney(spentCents)}</Text>
+        </View>
+        <View style={styles.stat}>
+          <Text style={styles.statLabel}>{t('flow.left')}</Text>
+          <Text
+            style={[
+              styles.statValue,
+              { color: left < 0 ? colors.negative : colors.positive },
+            ]}
+          >
+            {left < 0 ? '−' : ''}
+            {formatMoney(Math.abs(left))}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -94,7 +119,24 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.text,
   },
+  chev: { marginLeft: 'auto' },
   flip: { transform: [{ rotate: '180deg' }] },
+  stats: {
+    flexDirection: 'row',
+    marginTop: 6,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  stat: { flex: 1 },
+  statLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.textMuted,
+  },
+  statValue: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 2 },
   label: {
     fontSize: 11,
     fontWeight: '600',

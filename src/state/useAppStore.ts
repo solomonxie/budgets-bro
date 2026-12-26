@@ -18,6 +18,9 @@ interface AppState {
   lockMode: LockMode;
   setLockMode: (mode: LockMode) => void;
 
+  lockGateUp: boolean;
+  setLockGateUp: (up: boolean) => void;
+
   // Which board (tenant/namespace) every screen reads and writes —
   // persisted separately via useBoards' bootstrap effect, not here (this
   // store stays DB-free).
@@ -57,6 +60,9 @@ export const useAppStore = create<AppState>((set) => ({
 
   lockMode: 'none',
   setLockMode: (lockMode) => set({ lockMode }),
+
+  lockGateUp: true,
+  setLockGateUp: (lockGateUp) => set({ lockGateUp }),
 
   currentBoardId: 1,
   setCurrentBoardId: (id) => set({ currentBoardId: id }),

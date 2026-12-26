@@ -4,6 +4,7 @@ import { PasscodeEntry } from '../../components/ui/PasscodeEntry';
 import { useAppLock } from '../../hooks/useAppLock';
 import { authenticateBiometric, verifyPasscode } from '../../secure/appLock';
 import { useT } from '../../i18n';
+import { useAppStore } from '../../state/useAppStore';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -18,6 +19,9 @@ export function LockGate() {
   const { mode, showGate, needsAuth, unlock } = useAppLock();
   const [error, setError] = useState<string | null>(null);
   const [prompting, setPrompting] = useState(false);
+  const setLockGateUp = useAppStore((s) => s.setLockGateUp);
+
+  useEffect(() => setLockGateUp(showGate), [showGate, setLockGateUp]);
 
   const promptBiometric = useCallback(async () => {
     setPrompting(true);

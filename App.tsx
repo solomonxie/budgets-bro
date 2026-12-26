@@ -18,7 +18,7 @@ export default function App({ screen, lang }: { screen?: string; lang?: string }
   }, [screen, lang]);
   return (
     <>
-      <RootNavigator />
+      <RootNavigator screenshot={!!screen} />
       {/* Last child, so it covers the navigator and every modal over it. */}
       <LockGate />
       <StatusBar barStyle="light-content" />

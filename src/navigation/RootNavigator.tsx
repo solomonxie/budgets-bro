@@ -19,6 +19,8 @@ import { AddTransactionScreen } from '../screens/transactions/AddTransactionScre
 import { PayeesScreen } from '../screens/settings/PayeesScreen';
 import { FlaggedTransactionsScreen } from '../screens/transactions/FlaggedTransactionsScreen';
 import { FirstRunPrompt } from '../screens/onboarding/FirstRunPrompt';
+import { PrivacySheet } from '../screens/onboarding/PrivacySheet';
+import { useFirstLaunchPrivacy } from '../hooks/useFirstLaunchPrivacy';
 import { AccountModal } from '../screens/accounts/AccountModal';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { TabBarIcon } from '../components/ui/TabBarIcon';
@@ -168,10 +170,11 @@ function DatabaseHooks() {
 
 // Demo mode swaps the database: whatever reads it is keyed and starts over,
 // out of sight behind Settings, so the toggle is all the user sees.
-export function RootNavigator() {
+export function RootNavigator({ screenshot }: { screenshot: boolean }) {
   const demoMode = useAppStore((s) => s.demoMode);
   const dbKey = demoMode ? 'demo' : 'real';
   const t = useT();
+  const privacy = useFirstLaunchPrivacy(screenshot);
   return (
     <NavigationContainer
       ref={screenshotNav}
@@ -234,7 +237,8 @@ export function RootNavigator() {
       </RootStack.Navigator>
       <DatabaseHooks key={dbKey} />
       <AccountModal key={`account-${dbKey}`} />
-      <FirstRunPrompt key={`first-run-${dbKey}`} />
+      <FirstRunPrompt key={`first-run-${dbKey}`} hold={privacy.holding} />
+      <PrivacySheet visible={privacy.visible} onClose={privacy.close} />
     </NavigationContainer>
   );
 }

@@ -26,7 +26,7 @@ const STALE_BOARD_MS = 60 * 24 * 60 * 60 * 1000;
 // A reinstall is the moment trust is tested, so it looks in iCloud Drive
 // first and, when the boards are there, bringing them back is one tap — no
 // hunting through Files for the right zip.
-export function FirstRunPrompt() {
+export function FirstRunPrompt({ hold }: { hold: boolean }) {
   const { t, language } = useI18n();
   const [pending, done] = useFirstRunPending();
   const { switchBoard } = useBoards();
@@ -136,7 +136,7 @@ export function FirstRunPrompt() {
   };
 
   return (
-    <CardModal visible={pending} onCancel={startEmpty}>
+    <CardModal visible={pending && !hold} onCancel={startEmpty}>
       <Text style={styles.title}>{t('firstRun.title')}</Text>
       <Text style={styles.body}>{t('firstRun.body')}</Text>
       {searching ? (

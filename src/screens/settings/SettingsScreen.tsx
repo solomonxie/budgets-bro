@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/types';
@@ -36,6 +36,8 @@ import { spacing } from '../../theme/spacing';
 import { ExpandingFieldGroup } from '../../components/ui/ExpandingField';
 import { CollapsibleText } from '../../components/ui/CollapsibleText';
 import { DataSafetyRow } from './DataSafetyRow';
+import { PrivacySheet, SOURCE_URL } from '../onboarding/PrivacySheet';
+import { PRIVACY_SEEN_KEY } from '../../hooks/useFirstLaunchPrivacy';
 import * as boardsRepo from '../../db/repositories/boardsRepo';
 import { freshBoardName, wipeAppData } from '../../db/repositories/appDataRepo';
 import { currentDateISO } from '../../domain/month';
@@ -77,6 +79,7 @@ export function SettingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [deletingBoardId, setDeletingBoardId] = useState<number | null>(null);
   const [removingAllData, setRemovingAllData] = useState(false);
+  const [showingPrivacy, setShowingPrivacy] = useState(false);
 
   const [theme, setTheme] = useState<ThemePreference>('dark');
   const lockMode = useAppStore((s) => s.lockMode);
@@ -259,7 +262,7 @@ export function SettingsScreen() {
         ),
         // A destination switched off stays off, and the language the fresh
         // board was just named in stays the app's.
-        keepSettings: [...syncSwitchKeys([ICLOUD_PROVIDER_ID]), LANGUAGE_KEY],
+        keepSettings: [...syncSwitchKeys([ICLOUD_PROVIDER_ID]), LANGUAGE_KEY, PRIVACY_SEEN_KEY],
       });
       await settingsRepo.setSetting(db, 'demo_board_seeded', '1');
 
@@ -345,7 +348,24 @@ export function SettingsScreen() {
                 background={colors.surface}
               />
             </View>
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.row, styles.rowDivider]}
+              onPress={() => setShowingPrivacy(true)}
+            >
+              <Text style={styles.rowTitle}>{t('settings.privacy')}</Text>
+              <Text style={styles.rowHint}>›</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="link"
+              style={[styles.row, styles.rowDivider]}
+              onPress={() => Linking.openURL(SOURCE_URL)}
+            >
+              <Text style={styles.rowTitle}>{t('settings.sourceCode')}</Text>
+              <Text style={styles.rowHint}>↗</Text>
+            </Pressable>
           </View>
+          <Text style={styles.sectionHint}>{t('settings.openSourceFooter')}</Text>
         </View>
 
         <View style={styles.section}>
@@ -645,6 +665,8 @@ export function SettingsScreen() {
             cancelLabel={t('common.cancel')}
           />
         </CardModal>
+
+        <PrivacySheet visible={showingPrivacy} onClose={() => setShowingPrivacy(false)} />
 
         <PromptModal
           visible={prompt != null}

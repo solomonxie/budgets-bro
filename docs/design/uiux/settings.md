@@ -39,7 +39,16 @@ link.
  Export this board                                   ›
  ABOUT
  Version                                        1.4.0
+ Privacy                                             ›   ⇒ privacy sheet
+ Source code                                         ↗
+ Wealth Worth is open source.
 ```
+
+## Privacy sheet  `screens/onboarding/PrivacySheet.tsx`
+
+Mock: [`../privacy-welcome.html`](../privacy-welcome.html). Shown once per
+install, after App Lock and before the first-run prompt; not in demo or
+screenshot runs. Reopens from ABOUT ▸ Privacy.
 
 ## Blocked iCloud, all three
 

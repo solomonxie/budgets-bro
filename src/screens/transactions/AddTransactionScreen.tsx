@@ -46,6 +46,7 @@ import { NumberPad } from '../../components/ui/NumberPad';
 import { DateField } from '../../components/ui/DateField';
 import { PurchaseItemsField } from '../../components/ui/PurchaseItemsField';
 import { scanReceipt } from './scanReceipt';
+import { SpendImpactCard } from './SpendImpactCard';
 import { useTrackedPrices } from '../../hooks/useTrackedPrices';
 import { RepeatField } from '../../components/ui/RepeatField';
 import { ConflictCard } from '../../components/ui/ConflictCard';
@@ -57,7 +58,6 @@ import {
   spendImpact,
 } from '../../domain/spendImpact';
 import type { SpendImpactBasis } from '../../domain/spendImpact';
-import { formatMoney } from '../../domain/money';
 import {
   AmountExpression,
   EMPTY_AMOUNT,
@@ -872,15 +872,15 @@ function AddTransactionForm() {
   const impact = useMemo(
     () =>
       impactBasis &&
-      impactBasis.key === impactKey &&
+      impactKey != null &&
+      // Same category, older data: stays up while the new figures load.
+      impactBasis.key.startsWith(`${boardId}:${categoryId}:`) &&
       typedCents > 0 &&
       date.slice(0, 7) === currentMonth()
         ? spendImpact(impactBasis.basis, typedCents)
         : null,
-    [impactBasis, impactKey, typedCents, date],
+    [impactBasis, impactKey, boardId, categoryId, typedCents, date],
   );
-  const impactOver =
-    impact != null && impact.usualCents > 0 && impact.spentAfterCents > impact.usualCents * 1.05;
 
   return (
     <View style={styles.flex}>
@@ -986,42 +986,12 @@ function AddTransactionForm() {
           <PanelRevealContext.Provider value={revealPanel}>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
               <View style={styles.form}>
-                {impact ? (
-                  <View style={[styles.impact, impactOver && styles.impactOver]}>
-                    <View style={styles.impactTop}>
-                      <Text style={styles.impactName} numberOfLines={1}>
-                        {categoryLabel}
-                      </Text>
-                      <Text style={styles.impactAmt}>
-                        {formatMoney(impact.spentAfterCents)}
-                        {impact.usualCents > 0 ? (
-                          <Text style={styles.impactMuted}>
-                            {` ${t('flow.ofUsual', { amount: formatMoney(impact.usualCents) })}`}
-                          </Text>
-                        ) : null}
-                      </Text>
-                    </View>
-                    {impact.usualCents > 0 ? (
-                      <View style={styles.impactTrack}>
-                        <View
-                          style={[
-                            styles.impactFill,
-                            impactOver && styles.impactFillOver,
-                            {
-                              width: `${Math.min(100, (impact.spentAfterCents / impact.usualCents) * 100)}%`,
-                            },
-                          ]}
-                        />
-                      </View>
-                    ) : null}
-                    {impactOver ? (
-                      <Text style={styles.impactOverText}>
-                        {t('flow.overUsual', {
-                          amount: formatMoney(impact.spentAfterCents - impact.usualCents),
-                        })}
-                      </Text>
-                    ) : null}
-                  </View>
+                {impact && categoryId != null ? (
+                  <SpendImpactCard
+                    categoryId={categoryId}
+                    categoryLabel={categoryLabel}
+                    impact={impact}
+                  />
                 ) : null}
                 {/* One card: payee and category share a row, the rest folds
                 into one summary line until tapped. */}
@@ -1406,24 +1376,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
-  impact: {
-    backgroundColor: colors.positiveTint,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.positiveFaded,
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    gap: 6,
-  },
-  impactOver: { backgroundColor: colors.negativeTint, borderColor: colors.negative },
-  impactTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  impactName: { flex: 1, fontSize: 15, color: colors.text },
-  impactAmt: { fontSize: 15, fontWeight: '700', color: colors.text },
-  impactMuted: { fontWeight: '400', color: colors.textMuted },
-  impactTrack: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
-  impactFill: { height: 6, borderRadius: 3, backgroundColor: colors.textMuted },
-  impactFillOver: { backgroundColor: colors.negative },
-  impactOverText: { fontSize: 12.5, fontWeight: '600', color: colors.negative },
   splitRow: { flexDirection: 'row', minHeight: 50 },
   groupCap: {
     fontSize: 11,

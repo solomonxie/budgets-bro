@@ -32,9 +32,9 @@ AddTransactionScreen.tsx  (root stack route)
 │                                  │    is always editing it
 │ "From/To <account> ▾" link      │──→ ../../components/ui/DropdownField.tsx (link)
 ├─────────── scrolls ───────────┤
-│ Impact line (spending, category, │──→ budgetsRepo.spendImpactBasis (one read
-│  this month): % vs usual, free   │    per category) + domain/spendImpact.ts
-│  to spend before → after         │
+│ Impact card (spending, category, │──→ SpendImpactCard.tsx; budgetsRepo
+│  this month): spent of planned,  │    .spendImpactBasis (one read per category)
+│  left / over, Move money if short│──→ ../budget/TakeFromSheet.tsx
 │ Payee | Category, one row        │──→ SearchableDropdownField / DropdownField
 │  (category hidden off-budget)    │    via renderField
 │ "Today · Items · Memo" fold:     │──→ inline; tap to unfold the rows below

@@ -1,27 +1,17 @@
 import { relativeDay, signedPercent, spendImpact } from './spendImpact';
 
 describe('spendImpact', () => {
-  it('moves percent vs usual and free to spend by the typed amount', () => {
-    const r = spendImpact(
-      { spentCents: 16300, usualCents: 10000, freeCents: 125400 },
-      1800,
-    );
-    expect(r.vsUsual).toEqual({ before: 63, after: 81, tone: 'bad' });
-    expect(r.freeBeforeCents).toBe(125400);
-    expect(r.freeAfterCents).toBe(123600);
+  it('counts the typed amount against the plan', () => {
+    expect(spendImpact({ spentCents: 70000, plannedCents: 80000 }, 4500)).toEqual({
+      spentAfterCents: 74500,
+      plannedCents: 80000,
+      leftAfterCents: 5500,
+    });
   });
 
-  it('tones the result with the Flow dot rule', () => {
-    const basis = { spentCents: 5000, usualCents: 10000, freeCents: 0 };
-    expect(spendImpact(basis, 5000).vsUsual?.tone).toBe('good');
-    expect(spendImpact(basis, 7000).vsUsual?.tone).toBe('warn');
-    expect(spendImpact(basis, 8000).vsUsual?.tone).toBe('bad');
-  });
-
-  it('has no vs-usual part without a usual spend', () => {
-    const r = spendImpact({ spentCents: 0, usualCents: 0, freeCents: 500 }, 900);
-    expect(r.vsUsual).toBeNull();
-    expect(r.freeAfterCents).toBe(-400);
+  it('goes negative past the plan, or with no plan at all', () => {
+    expect(spendImpact({ spentCents: 70000, plannedCents: 50000 }, 4500).leftAfterCents).toBe(-24500);
+    expect(spendImpact({ spentCents: 0, plannedCents: 0 }, 900).leftAfterCents).toBe(-900);
   });
 });
 

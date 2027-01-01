@@ -1,36 +1,27 @@
-import { paceTone, vsUsualPercent } from './flowMath';
-import type { PaceTone } from './flowMath';
-
 export interface SpendImpactBasis {
+  // This month, before the entry being typed.
   spentCents: number;
-  usualCents: number;
-  freeCents: number;
+  // Assigned to this month, leftovers included: what the Plan page's
+  // balance is measured from.
+  plannedCents: number;
 }
 
 export interface SpendImpact {
-  vsUsual: { before: number; after: number; tone: PaceTone } | null;
-  freeBeforeCents: number;
-  freeAfterCents: number;
   spentAfterCents: number;
-  usualCents: number;
+  plannedCents: number;
+  // Negative once the entry takes the category past its plan.
+  leftAfterCents: number;
 }
 
 export function spendImpact(
   basis: SpendImpactBasis,
   amountCents: number,
 ): SpendImpact {
-  const spentAfter = basis.spentCents + amountCents;
-  const before = vsUsualPercent(basis.spentCents, basis.usualCents);
-  const after = vsUsualPercent(spentAfter, basis.usualCents);
+  const spentAfterCents = basis.spentCents + amountCents;
   return {
-    vsUsual:
-      before == null || after == null
-        ? null
-        : { before, after, tone: paceTone(spentAfter, basis.usualCents) },
-    freeBeforeCents: basis.freeCents,
-    freeAfterCents: basis.freeCents - amountCents,
-    spentAfterCents: spentAfter,
-    usualCents: basis.usualCents,
+    spentAfterCents,
+    plannedCents: basis.plannedCents,
+    leftAfterCents: basis.plannedCents - spentAfterCents,
   };
 }
 

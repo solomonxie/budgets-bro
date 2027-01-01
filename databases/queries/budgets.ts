@@ -149,13 +149,16 @@ export const RECENT_CATEGORY_TRANSACTIONS = `
   LIMIT ?
 `;
 
-// Add Transaction's impact line: one category's net activity this month and
-// over the 12 months before it, in one pass. Uses idx_transactions_category.
-export const CATEGORY_MONTH_AND_TRAILING_YEAR = `
+// Add Transaction's impact card: one category's assignments through this
+// month, and its net activity this month and before it. Uses
+// idx_transactions_category.
+export const CATEGORY_PLAN_AND_ACTIVITY = `
   SELECT
+    (SELECT SUM(assigned_cents) FROM budget_entries
+      WHERE category_id = ? AND month <= ? AND board_id = ?) as assigned_total,
     SUM(CASE WHEN t.date >= ? THEN t.amount_cents ELSE 0 END) as month_total,
-    SUM(CASE WHEN t.date < ? THEN t.amount_cents ELSE 0 END) as year_total
+    SUM(CASE WHEN t.date < ? THEN t.amount_cents ELSE 0 END) as past_total
   FROM transactions t
   JOIN accounts a ON a.id = t.account_id AND a.on_budget = 1
-  WHERE t.category_id = ? AND t.date >= ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
+  WHERE t.category_id = ? AND t.date < ? AND t.date <= ? AND t.board_id = ?
 `;

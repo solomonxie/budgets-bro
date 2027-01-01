@@ -34,7 +34,7 @@ import {
   DAILY_OUTFLOW_IN_MONTH,
   CATEGORY_ACTIVITY_BY_MONTH,
   RECENT_CATEGORY_TRANSACTIONS,
-  CATEGORY_MONTH_AND_TRAILING_YEAR,
+  CATEGORY_PLAN_AND_ACTIVITY,
 } from '../../../databases/queries/budgets';
 
 async function sumOrZero(
@@ -508,24 +508,27 @@ export async function spendImpactBasis(
 ): Promise<SpendImpactBasis> {
   const month = currentMonth();
   const monthStart = `${month}-01`;
-  const [row, freeCents] = await Promise.all([
-    db.getFirstAsync<{ month_total: number | null; year_total: number | null }>(
-      CATEGORY_MONTH_AND_TRAILING_YEAR,
-      monthStart,
-      monthStart,
-      categoryId,
-      `${lastNMonths(previousMonth(month), 12)[0]}-01`,
-      `${nextMonth(month)}-01`,
-      currentDateISO(),
-      boardId,
-    ),
-    unassignedCashNow(db, boardId),
-  ]);
-  return {
-    spentCents: Math.max(0, -(row?.month_total ?? 0)),
-    usualCents: Math.round(Math.max(0, -(row?.year_total ?? 0)) / 12),
-    freeCents,
-  };
+  const row = await db.getFirstAsync<{
+    assigned_total: number | null;
+    month_total: number | null;
+    past_total: number | null;
+  }>(
+    CATEGORY_PLAN_AND_ACTIVITY,
+    categoryId,
+    month,
+    boardId,
+    monthStart,
+    monthStart,
+    categoryId,
+    `${nextMonth(month)}-01`,
+    currentDateISO(),
+    boardId,
+  );
+  const activityCents = row?.month_total ?? 0;
+  const spentCents = Math.max(0, -activityCents);
+  const balanceCents =
+    (row?.assigned_total ?? 0) + (row?.past_total ?? 0) + activityCents;
+  return { spentCents, plannedCents: balanceCents + spentCents };
 }
 
 export async function transactionCount(db: SQLiteDatabase, boardId: number): Promise<number> {

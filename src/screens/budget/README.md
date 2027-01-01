@@ -21,8 +21,8 @@ BudgetScreen.tsx
 ├───────────────────────────────┤
 │ Groups → category rows         │──→ FlowCategoryRow.tsx
 │  tap: 6-month bars, Planned/   │
-│  Spent/Left, 3 recent, actions │
-│  Planned box → assign panel    │──→ CategoryAssignPanel.tsx
+│  Spent/Left (live), 3 recent,  │
+│  assign pad already open       │──→ CategoryAssignPanel.tsx
 │  Move money → take-from sheet  │──→ TakeFromSheet.tsx
 └───────────────────────────────┘
 ```

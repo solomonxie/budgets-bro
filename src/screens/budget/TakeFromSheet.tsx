@@ -18,6 +18,17 @@ interface TakeFromSheetProps {
   onClose: () => void;
 }
 
+export function takeFromSources(
+  itemsByGroup: Record<number, CategoryBudgetItem[]>,
+  targetId: number,
+  cents: number,
+): CategoryBudgetItem[] {
+  return Object.values(itemsByGroup)
+    .flat()
+    .filter((i) => i.category.id !== targetId && i.balanceCents >= cents)
+    .sort((a, b) => b.balanceCents - a.balanceCents);
+}
+
 export function TakeFromSheet({
   cents,
   targetName,

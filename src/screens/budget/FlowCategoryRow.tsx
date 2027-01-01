@@ -8,8 +8,6 @@ import { lastNMonths } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
-import { RowMenuButton } from '../../components/ui/RowMenuButton';
-import type { MenuItem } from '../../components/ui/RowMenuButton';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
 import { TONE_COLORS, formatDayShort, signedMoneyExact } from './flowFormat';
 
@@ -21,13 +19,9 @@ interface FlowCategoryRowProps {
   month: string;
   boardId: number;
   dataVersion: number;
-  onPlanned: () => void;
-  onMoveMoney: () => void;
   onSeeAll: () => void;
-  menuItems: MenuItem[];
-  menuTitle: string;
-  // The assign panel, when open.
-  children?: ReactNode;
+  // The assign panel; `onDraft` keeps Planned and Left in step with its pad.
+  children: (onDraft: (cents: number) => void) => ReactNode;
 }
 
 export function FlowCategoryRow({
@@ -38,11 +32,7 @@ export function FlowCategoryRow({
   month,
   boardId,
   dataVersion,
-  onPlanned,
-  onMoveMoney,
   onSeeAll,
-  menuItems,
-  menuTitle,
   children,
 }: FlowCategoryRowProps) {
   const { t } = useI18n();
@@ -80,11 +70,7 @@ export function FlowCategoryRow({
           month={month}
           boardId={boardId}
           dataVersion={dataVersion}
-          onPlanned={onPlanned}
-          onMoveMoney={onMoveMoney}
           onSeeAll={onSeeAll}
-          menuItems={menuItems}
-          menuTitle={menuTitle}
         >
           {children}
         </FlowRowDetails>
@@ -100,11 +86,7 @@ function FlowRowDetails({
   month,
   boardId,
   dataVersion,
-  onPlanned,
-  onMoveMoney,
   onSeeAll,
-  menuItems,
-  menuTitle,
   children,
 }: Omit<FlowCategoryRowProps, 'expanded' | 'onToggle'> & { spent: number }) {
   const { t, language } = useI18n();
@@ -131,7 +113,12 @@ function FlowRowDetails({
   }, [boardId, categoryId, month, dataVersion]);
 
   const max = series ? Math.max(1, ...series) : 1;
-  const left = item.balanceCents;
+  const assigned = item.assignedThisMonthCents;
+  // Typed against one saved amount; void once that amount or month changes.
+  const draftKey = `${month}:${assigned}`;
+  const [draft, setDraft] = useState<{ key: string; cents: number } | null>(null);
+  const planned = draft?.key === draftKey ? draft.cents : assigned;
+  const left = item.balanceCents + planned - assigned;
 
   return (
     <View style={styles.details}>
@@ -153,12 +140,10 @@ function FlowRowDetails({
         {t('flow.sixMonths', { amount: formatMoney(usualCents) })}
       </Text>
       <View style={styles.eq}>
-        <Pressable style={styles.eqCol} onPress={onPlanned}>
+        <View style={styles.eqCol}>
           <Text style={styles.boxLabel}>{t('flow.planned')}</Text>
-          <Text style={[styles.eqValue, styles.boxValueTap]}>
-            {signedMoneyExact(item.assignedThisMonthCents)}
-          </Text>
-        </Pressable>
+          <Text style={styles.eqValue}>{signedMoneyExact(planned)}</Text>
+        </View>
         <Text style={styles.eqOp}>−</Text>
         <View style={styles.eqCol}>
           <Text style={styles.boxLabel}>{t('flow.spent')}</Text>
@@ -178,7 +163,7 @@ function FlowRowDetails({
           </Text>
         </View>
       </View>
-      {children}
+      {children((cents) => setDraft({ key: draftKey, cents }))}
       {recent != null && recent.length > 0 ? (
         <Pressable style={styles.latest} onPress={onSeeAll} hitSlop={6}>
           <Text style={styles.latestLabel}>{t('flow.latest')}</Text>
@@ -198,14 +183,6 @@ function FlowRowDetails({
           </View>
         ))
       )}
-      <View style={styles.acts}>
-        <Pressable onPress={onMoveMoney} hitSlop={8}>
-          <Text style={styles.act}>{t('flow.moveMoney')}</Text>
-        </Pressable>
-        <View style={styles.menu}>
-          <RowMenuButton title={menuTitle} items={menuItems} />
-        </View>
-      </View>
     </View>
   );
 }
@@ -278,7 +255,6 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
-  boxValueTap: { color: colors.accent },
   latest: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginBottom: 2 },
   latestLabel: { fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textMuted },
   latestCount: { fontSize: 12, fontWeight: '600', color: colors.accent },
@@ -287,7 +263,4 @@ const styles = StyleSheet.create({
   txDate: { width: 54, fontSize: 12.5, color: colors.textMuted },
   txPayee: { flex: 1, fontSize: 12.5, color: colors.text },
   txAmount: { fontSize: 12.5, color: colors.text, fontVariant: ['tabular-nums'] },
-  acts: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 8 },
-  act: { fontSize: 13, fontWeight: '600', color: colors.accent },
-  menu: { marginLeft: 'auto' },
 });

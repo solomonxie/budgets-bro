@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { NumberPad } from '../../components/ui/NumberPad';
 import { MenuSheet, RowMenuButton } from '../../components/ui/RowMenuButton';
 import type { MenuItem } from '../../components/ui/RowMenuButton';
@@ -26,6 +26,8 @@ interface CategoryAssignPanelProps {
   closed: boolean;
   currentMonthLabel: string;
   onSave: (cents: number) => void;
+  // Every keypress, evaluated.
+  onDraft: (cents: number) => void;
   onHistory: () => void;
   // This category's balance: when nothing more is typed, taking from
   // another category covers an overspend.
@@ -43,7 +45,7 @@ interface CategoryAssignPanelProps {
 // Past this multiple of the usual month, the assignment reads red.
 const HIGH_VS_AVG = 1.5;
 
-// Assigning money unfolds under the category row, with the app's own pad —
+// Assigning money is part of the open category row, with the app's own pad —
 // the same shape as entering a spend (see AddTransactionScreen). It used to
 // be a popup over a system number-pad keyboard, which could only take digits:
 // deciding what to assign is nearly always arithmetic ("what's there plus
@@ -53,8 +55,8 @@ const HIGH_VS_AVG = 1.5;
 // The row is already open; a menu that slides another sheet over it to offer
 // four things is a layer nobody needs once there is room to just show them.
 //
-// Everything besides typing and Done folds behind the pad's "⋯" key: moving
-// money in, reordering, renaming, deleting. Tapping the row again closes it.
+// Reordering, renaming and deleting fold behind the pad's "⋯" key. Tapping
+// the row again closes it.
 export function CategoryAssignPanel({
   initialCents,
   unassignedCents,
@@ -63,6 +65,7 @@ export function CategoryAssignPanel({
   closed,
   currentMonthLabel,
   onSave,
+  onDraft,
   onHistory,
   balanceCents,
   onTakeFrom,
@@ -166,6 +169,7 @@ export function CategoryAssignPanel({
           value={amount}
           onChange={(next) => {
             setAmount(next);
+            onDraft(amountCents(next));
             if (error) setError(null);
           }}
           submitLabel={t('common.done')}
@@ -177,6 +181,11 @@ export function CategoryAssignPanel({
           extra={{ label: t('budget.more'), onPress: () => setMenuOpen(true) }}
         />
       )}
+      {closed ? null : (
+        <Pressable style={styles.moveMoney} onPress={takeFrom} hitSlop={6}>
+          <Text style={styles.moveMoneyText}>{t('budget.takeFrom')}</Text>
+        </Pressable>
+      )}
       {closed ? (
         <View style={styles.actions}>
           <View style={styles.actionKey}>
@@ -185,7 +194,7 @@ export function CategoryAssignPanel({
         </View>
       ) : null}
       <MenuSheet
-        items={[{ label: t('budget.takeFrom'), onPress: takeFrom }, ...menuItems]}
+        items={menuItems}
         title={menuTitle}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -239,6 +248,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 6,
   },
+  moveMoney: { alignSelf: 'center', paddingVertical: 8 },
+  moveMoneyText: { fontSize: 13, fontWeight: '600', color: colors.accent },
   actionKey: {
     flex: 1,
     height: 44,

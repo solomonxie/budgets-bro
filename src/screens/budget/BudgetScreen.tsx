@@ -18,7 +18,7 @@ import { PromptModal } from '../../components/ui/PromptModal';
 import { DisclosureChevron } from '../../components/ui/DisclosureChevron';
 import { PendingScheduledTransactionsModal } from '../../components/ui/PendingScheduledTransactionsModal';
 import { CategoryAssignPanel } from './CategoryAssignPanel';
-import { TakeFromSheet } from './TakeFromSheet';
+import { TakeFromSheet, takeFromSources } from './TakeFromSheet';
 import { MoveToGroupSheet } from './MoveToGroupSheet';
 import { PlanAttention } from './PlanAttention';
 import { AssignUnplannedSheet, suggestAssignments } from './AssignUnplannedSheet';
@@ -136,9 +136,9 @@ export function BudgetScreen() {
   const groupYs = useRef(new Map<number, number>());
   const rowBoxes = useRef(new Map<number, { y: number; height: number }>());
   const viewportHeight = useRef(0);
+  const scrollY = useRef(0);
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<number[]>([]);
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [assigningId, setAssigningId] = useState<number | null>(null);
   const [prompt, setPrompt] = useState<PromptState>(null);
   const [moving, setMoving] = useState<CategoryBudgetItem | null>(null);
   const [takeFrom, setTakeFrom] = useState<{
@@ -157,22 +157,15 @@ export function BudgetScreen() {
       await setAssigned(s.item.category.id, s.item.assignedThisMonthCents + s.cents);
   };
 
-  const saveAssigned = (categoryId: number, cents: number) => {
-    setAssigned(categoryId, cents);
-    setAssigningId(null);
+  const saveAssigned = (item: CategoryBudgetItem, cents: number) => {
+    if (cents !== item.assignedThisMonthCents) setAssigned(item.category.id, cents);
+    setExpandedId(null);
   };
-
-  const takeFromSources = (target: CategoryBudgetItem, cents: number) =>
-    Object.values(itemsByGroup)
-      .flat()
-      .filter((i) => i.category.id !== target.category.id && i.balanceCents >= cents)
-      .sort((a, b) => b.balanceCents - a.balanceCents);
 
   const pickTakeFrom = async (source: CategoryBudgetItem) => {
     if (!takeFrom) return;
     const { target, cents } = takeFrom;
     setTakeFrom(null);
-    setAssigningId(null);
     await moveAssigned(source.category.id, target.category.id, cents);
   };
 
@@ -180,17 +173,11 @@ export function BudgetScreen() {
     if (!takeFrom) return;
     const { target, cents } = takeFrom;
     setTakeFrom(null);
-    setAssigningId(null);
     setAssigned(target.category.id, target.assignedThisMonthCents + cents);
   };
 
-  // An overspent category goes straight to picking a source for the gap;
-  // otherwise the amount has to be typed first, in the assign panel.
-  const moveMoney = (item: CategoryBudgetItem) => {
-    if (item.balanceCents < 0)
-      setTakeFrom({ target: item, cents: -item.balanceCents });
-    else setAssigningId(item.category.id);
-  };
+  const coverOverspend = (item: CategoryBudgetItem) =>
+    setTakeFrom({ target: item, cents: -item.balanceCents });
 
   const categoryMenuItems = (item: CategoryBudgetItem) => [
     {
@@ -204,14 +191,12 @@ export function BudgetScreen() {
     {
       label: t('budget.moveToGroup'),
       onPress: () => {
-        setAssigningId(null);
         setMoving(item);
       },
     },
     {
       label: t('common.rename'),
       onPress: () => {
-        setAssigningId(null);
         setPrompt({
           type: 'renameCategory',
           categoryId: item.category.id,
@@ -223,31 +208,34 @@ export function BudgetScreen() {
       label: t('common.delete'),
       destructive: true,
       onPress: () => {
-        setAssigningId(null);
         deleteCategory(item.category);
       },
     },
   ];
 
-  const revealRow = (groupId: number, categoryId: number) => {
+  const revealRow = (groupId: number, categoryId: number, justOpened: boolean) => {
     const groupY = groupYs.current.get(groupId);
     const row = rowBoxes.current.get(categoryId);
     const viewport = viewportHeight.current;
     if (groupY == null || row == null || viewport === 0) return;
-    const bottom = groupY + row.y + row.height;
-    scrollRef.current?.scrollTo({
-      y: Math.max(0, bottom - viewport + spacing.md),
-      animated: true,
-    });
+    const top = groupY + row.y;
+    const bottom = top + row.height;
+    // Only as far as needed, and never past the row's own name.
+    const y = Math.min(top, bottom - viewport + spacing.md);
+    // A row closing above can also pull this one off the top.
+    if (y > scrollY.current || (justOpened && top < scrollY.current))
+      scrollRef.current?.scrollTo({ y, animated: true });
   };
+
+  // Next frame: the groups and rows around it report their layout first.
+  const scheduleReveal = (groupId: number, categoryId: number, justOpened = false) =>
+    requestAnimationFrame(() => revealRow(groupId, categoryId, justOpened));
 
   const seeAll = (categoryId: number) => {
     navigation.navigate('Transactions', { categoryId });
-    setAssigningId(null);
   };
 
   const toggleRow = (categoryId: number) => {
-    setAssigningId(null);
     setExpandedId((id) => (id === categoryId ? null : categoryId));
   };
 
@@ -340,6 +328,9 @@ export function BudgetScreen() {
       onScrollViewLayout={(e) => {
         viewportHeight.current = e.nativeEvent.layout.height;
       }}
+      onScroll={(e) => {
+        scrollY.current = e.nativeEvent.contentOffset.y;
+      }}
     >
       <FlowHeader
         month={month}
@@ -363,7 +354,7 @@ export function BudgetScreen() {
       <PlanAttention
         over={outOfMoney}
         unassignedCents={unassignedCents}
-        onFixOver={moveMoney}
+        onFixOver={coverOverspend}
         onAssign={() => setAssignOpen(true)}
       />
 
@@ -455,7 +446,6 @@ export function BudgetScreen() {
               items.map((item) => {
                 const id = item.category.id;
                 const expanded = expandedId === id;
-                const assigning = expanded && assigningId === id;
                 const usual = avgSpentByCategory[id] ?? 0;
                 const menuItems = categoryMenuItems(item);
                 const menuTitle = `${item.category.icon ? item.category.icon + ' ' : ''}${item.category.name}`;
@@ -465,7 +455,7 @@ export function BudgetScreen() {
                     onLayout={(e) => {
                       const { y, height } = e.nativeEvent.layout;
                       rowBoxes.current.set(id, { y, height });
-                      if (assigning) revealRow(group.id, id);
+                      if (expanded) scheduleReveal(group.id, id);
                     }}
                   >
                     <FlowCategoryRow
@@ -476,16 +466,13 @@ export function BudgetScreen() {
                       month={month}
                       boardId={boardId}
                       dataVersion={dataVersion}
-                      onPlanned={() =>
-                        setAssigningId((cur) => (cur === id ? null : id))
-                      }
-                      onMoveMoney={() => moveMoney(item)}
                       onSeeAll={() => seeAll(id)}
-                      menuItems={menuItems}
-                      menuTitle={menuTitle}
                     >
-                      {assigning ? (
+                      {(onDraft) => (
                         <CategoryAssignPanel
+                          // Starts over when the amount changes underneath it.
+                          key={`${month}:${item.assignedThisMonthCents}`}
+                          onDraft={onDraft}
                           initialCents={item.assignedThisMonthCents}
                           unassignedCents={unassignedCents}
                           avgSpentCents={usual}
@@ -499,7 +486,7 @@ export function BudgetScreen() {
                             currentMonth(),
                             localeTag(language),
                           )}
-                          onSave={(cents) => saveAssigned(id, cents)}
+                          onSave={(cents) => saveAssigned(item, cents)}
                           onHistory={() => seeAll(id)}
                           balanceCents={item.balanceCents}
                           onTakeFrom={(cents) =>
@@ -507,9 +494,9 @@ export function BudgetScreen() {
                           }
                           menuItems={menuItems}
                           menuTitle={menuTitle}
-                          onLaidOut={() => revealRow(group.id, id)}
+                          onLaidOut={() => scheduleReveal(group.id, id, true)}
                         />
-                      ) : null}
+                      )}
                     </FlowCategoryRow>
                   </View>
                 );
@@ -548,7 +535,7 @@ export function BudgetScreen() {
         <TakeFromSheet
           cents={takeFrom.cents}
           targetName={takeFrom.target.category.name}
-          sources={takeFromSources(takeFrom.target, takeFrom.cents)}
+          sources={takeFromSources(itemsByGroup, takeFrom.target.category.id, takeFrom.cents)}
           unassignedCents={unassignedCents}
           onPickUnassigned={pickTakeFromUnassigned}
           onPick={pickTakeFrom}

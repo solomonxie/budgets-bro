@@ -1,5 +1,5 @@
 import { PropsWithChildren, ReactNode, RefObject, useState } from 'react';
-import { LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
@@ -20,6 +20,7 @@ interface ScreenContainerProps extends PropsWithChildren {
   // The scroll viewport's own size — what a screen needs to park something
   // at the bottom of the screen rather than the top.
   onScrollViewLayout?: (event: LayoutChangeEvent) => void;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   // Off while a finger is dragging something that lives in the scroll.
   scrollEnabled?: boolean;
   // Pinned above the scroll — a figure that should stay in sight.
@@ -32,6 +33,7 @@ export function ScreenContainer({
   modal,
   scrollRef,
   onScrollViewLayout,
+  onScroll,
   scrollEnabled = true,
   header,
 }: ScreenContainerProps) {
@@ -46,6 +48,8 @@ export function ScreenContainer({
         <ScrollView
           ref={scrollRef}
           onLayout={onScrollViewLayout}
+          onScroll={onScroll}
+          scrollEventThrottle={100}
           scrollEnabled={scrollEnabled && !locked}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"

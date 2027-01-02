@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 # xcodebuild reads env vars as build settings; never ship a test storefront.
-unset BB_STOREFRONT STOREFRONT
+unset WW_STOREFRONT STOREFRONT
 
 SCHEME=WealthWorth
 BUILD=${1:-$(date +%Y%m%d%H%M)}

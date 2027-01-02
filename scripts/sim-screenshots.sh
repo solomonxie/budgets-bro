@@ -19,7 +19,7 @@ xcrun simctl bootstatus "$SIM" -b >/dev/null
 
 xcodebuild -workspace "ios/$SCHEME.xcworkspace" -scheme "$SCHEME" \
   -configuration Release -destination "id=$SIM" -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO BB_STOREFRONT=CAN \
+  CODE_SIGNING_ALLOWED=NO WW_STOREFRONT=CAN \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SCREENSHOTS' build
 xcrun simctl install "$SIM" "$DERIVED/Build/Products/Release-iphonesimulator/$SCHEME.app"
 xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4

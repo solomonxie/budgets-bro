@@ -3,7 +3,7 @@ import React
 import StoreKit
 
 // ISO alpha-3 App Store country ("CHN", "USA"), or nil when unknown.
-// BBStorefrontOverride in Info.plist, set only by a device test build
+// WWStorefrontOverride in Info.plist, set only by a device test build
 // (`make install-ios STOREFRONT=CHN`), wins over the real storefront.
 @objc(Storefront)
 public class Storefront: NSObject {
@@ -13,7 +13,7 @@ public class Storefront: NSObject {
     _ resolve: @escaping RCTPromiseResolveBlock,
     reject: @escaping RCTPromiseRejectBlock
   ) {
-    if let override = Bundle.main.object(forInfoDictionaryKey: "BBStorefrontOverride") as? String,
+    if let override = Bundle.main.object(forInfoDictionaryKey: "WWStorefrontOverride") as? String,
       !override.isEmpty
     {
       resolve(override)

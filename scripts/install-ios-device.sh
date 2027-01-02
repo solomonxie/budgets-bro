@@ -24,7 +24,7 @@ UDID=${1:-$(xcrun devicectl list devices |
 xcodebuild -workspace "ios/$SCHEME.xcworkspace" -scheme "$SCHEME" \
   -configuration Release -destination "id=$UDID" \
   -allowProvisioningUpdates -derivedDataPath "$DERIVED" \
-  BB_STOREFRONT="${STOREFRONT:-CAN}" build
+  WW_STOREFRONT="${STOREFRONT:-CAN}" build
 
 APP="$DERIVED/Build/Products/Release-iphoneos/$SCHEME.app"
 IDENTITY=$(codesign -dvv "$APP" 2>&1 | awk -F'= *' '/^Authority=/{print $2; exit}')

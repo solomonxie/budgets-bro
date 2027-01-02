@@ -23,7 +23,7 @@ UDID=$(xcrun devicectl list devices |
 xcodebuild -workspace "ios/$SCHEME.xcworkspace" -scheme "$SCHEME" \
   -configuration Release -destination "id=$UDID" \
   -allowProvisioningUpdates -derivedDataPath "$DERIVED" \
-  BB_STOREFRONT=CAN SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SCREENSHOTS' build
+  WW_STOREFRONT=CAN SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SCREENSHOTS' build
 xcrun devicectl device install app --device "$UDID" "$DERIVED/Build/Products/Release-iphoneos/$SCHEME.app"
 
 mkdir -p "$OUT"

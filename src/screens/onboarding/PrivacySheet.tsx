@@ -5,7 +5,7 @@ import type { TranslationKey } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-export const SOURCE_URL = 'https://github.com/solomonxie/budgets-bro';
+export const SOURCE_URL = 'https://github.com/solomonxie/wealth-worth';
 
 const ITEMS: { icon: string; tint: string; title: TranslationKey; body: TranslationKey }[] = [
   { icon: '📱', tint: 'rgba(59,130,246,0.2)', title: 'privacy.deviceTitle', body: 'privacy.deviceBody' },

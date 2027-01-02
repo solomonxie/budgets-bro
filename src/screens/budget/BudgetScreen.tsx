@@ -36,11 +36,10 @@ import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import {
   previousMonth,
   lastNMonths,
-  formatMonthLabel,
   currentMonth,
 } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
-import { useI18n, localeTag } from '../../i18n';
+import { useI18n } from '../../i18n';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
@@ -61,7 +60,7 @@ const spentOf = (item: CategoryBudgetItem) =>
   Math.max(0, -item.activityThisMonthCents);
 
 export function BudgetScreen() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const navigation = useNavigation<Nav>();
   const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const month = useAppStore((s) => s.currentMonth);
@@ -157,9 +156,16 @@ export function BudgetScreen() {
       await setAssigned(s.item.category.id, s.item.assignedThisMonthCents + s.cents);
   };
 
-  const saveAssigned = (item: CategoryBudgetItem, cents: number) => {
-    if (cents !== item.assignedThisMonthCents) setAssigned(item.category.id, cents);
+  const saveAssigned = async (
+    item: CategoryBudgetItem,
+    cents: number,
+    sourceId: number | null,
+  ) => {
     setExpandedId(null);
+    const changeCents = cents - item.assignedThisMonthCents;
+    if (changeCents === 0) return;
+    if (sourceId == null) await setAssigned(item.category.id, cents);
+    else await moveAssigned(sourceId, item.category.id, changeCents);
   };
 
   const pickTakeFrom = async (source: CategoryBudgetItem) => {
@@ -467,36 +473,21 @@ export function BudgetScreen() {
                       boardId={boardId}
                       dataVersion={dataVersion}
                       onSeeAll={() => seeAll(id)}
+                      menuItems={menuItems}
+                      menuTitle={menuTitle}
+                      onLaidOut={() => scheduleReveal(group.id, id, true)}
                     >
-                      {(onDraft) => (
+                      {expanded && month >= currentMonth() ? (
                         <CategoryAssignPanel
                           // Starts over when the amount changes underneath it.
                           key={`${month}:${item.assignedThisMonthCents}`}
-                          onDraft={onDraft}
-                          initialCents={item.assignedThisMonthCents}
+                          item={item}
                           unassignedCents={unassignedCents}
-                          avgSpentCents={usual}
-                          rolloverCents={
-                            item.balanceCents -
-                            item.assignedThisMonthCents -
-                            item.activityThisMonthCents
-                          }
-                          closed={month < currentMonth()}
-                          currentMonthLabel={formatMonthLabel(
-                            currentMonth(),
-                            localeTag(language),
-                          )}
-                          onSave={(cents) => saveAssigned(item, cents)}
+                          others={takeFromSources(itemsByGroup, id, -Infinity)}
+                          onSave={(cents, sourceId) => saveAssigned(item, cents, sourceId)}
                           onHistory={() => seeAll(id)}
-                          balanceCents={item.balanceCents}
-                          onTakeFrom={(cents) =>
-                            setTakeFrom({ target: item, cents })
-                          }
-                          menuItems={menuItems}
-                          menuTitle={menuTitle}
-                          onLaidOut={() => scheduleReveal(group.id, id, true)}
                         />
-                      )}
+                      ) : null}
                     </FlowCategoryRow>
                   </View>
                 );

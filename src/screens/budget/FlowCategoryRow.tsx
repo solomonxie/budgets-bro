@@ -1,15 +1,21 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getDb } from '../../db/client';
 import * as budgetsRepo from '../../db/repositories/budgetsRepo';
 import type { RecentCategoryTransaction } from '../../db/repositories/budgetsRepo';
 import { looksLikePaidBill, paceTone } from '../../domain/flowMath';
-import { lastNMonths } from '../../domain/month';
+import { currentMonth, lastNMonths } from '../../domain/month';
 import { formatMoney } from '../../domain/money';
+import { AVERAGE_MONTHS } from '../../domain/categoryTrends';
 import { useI18n, localeTag } from '../../i18n';
 import { colors } from '../../theme/colors';
+import { RowMenuButton } from '../../components/ui/RowMenuButton';
+import type { MenuItem } from '../../components/ui/RowMenuButton';
 import type { CategoryBudgetItem } from '../../hooks/useBudget';
+import { CategorySpendChart } from './CategorySpendChart';
 import { TONE_COLORS, formatDayShort, signedMoneyExact } from './flowFormat';
+
+const CHART_MONTHS = 12;
 
 interface FlowCategoryRowProps {
   item: CategoryBudgetItem;
@@ -20,8 +26,12 @@ interface FlowCategoryRowProps {
   boardId: number;
   dataVersion: number;
   onSeeAll: () => void;
-  // The assign panel; `onDraft` keeps Planned and Left in step with its pad.
-  children: (onDraft: (cents: number) => void) => ReactNode;
+  menuItems: MenuItem[];
+  menuTitle: string;
+  // Once the open row has a size to scroll to.
+  onLaidOut: () => void;
+  // The assign panel; none in a closed month.
+  children?: ReactNode;
 }
 
 export function FlowCategoryRow({
@@ -33,6 +43,9 @@ export function FlowCategoryRow({
   boardId,
   dataVersion,
   onSeeAll,
+  menuItems,
+  menuTitle,
+  onLaidOut,
   children,
 }: FlowCategoryRowProps) {
   const { t } = useI18n();
@@ -59,18 +72,21 @@ export function FlowCategoryRow({
         {paid ? <Text style={styles.check}>✓</Text> : null}
         <Text style={[styles.amount, out && styles.outText]}>
           {formatMoney(spent)}
-          <Text style={styles.of}>{` / ${formatMoney(item.assignedThisMonthCents)}`}</Text>
+          {/* A closed month keeps only what was spent: both are the same. */}
+          {month < currentMonth() ? null : (
+            <Text style={styles.of}>{` / ${formatMoney(item.assignedThisMonthCents)}`}</Text>
+          )}
         </Text>
+        {expanded ? <RowMenuButton title={menuTitle} items={menuItems} /> : null}
       </Pressable>
       {expanded ? (
         <FlowRowDetails
-          item={item}
-          spent={spent}
-          usualCents={usualCents}
+          categoryId={item.category.id}
           month={month}
           boardId={boardId}
           dataVersion={dataVersion}
           onSeeAll={onSeeAll}
+          onLaidOut={onLaidOut}
         >
           {children}
         </FlowRowDetails>
@@ -80,18 +96,20 @@ export function FlowCategoryRow({
 }
 
 function FlowRowDetails({
-  item,
-  spent,
-  usualCents,
+  categoryId,
   month,
   boardId,
   dataVersion,
   onSeeAll,
+  onLaidOut,
   children,
-}: Omit<FlowCategoryRowProps, 'expanded' | 'onToggle'> & { spent: number }) {
+}: Pick<
+  FlowCategoryRowProps,
+  'month' | 'boardId' | 'dataVersion' | 'onSeeAll' | 'onLaidOut' | 'children'
+> & { categoryId: number }) {
   const { t, language } = useI18n();
   const locale = localeTag(language);
-  const categoryId = item.category.id;
+  const laidOut = useRef(false);
   const [series, setSeries] = useState<number[] | null>(null);
   const [recent, setRecent] = useState<RecentCategoryTransaction[] | null>(null);
 
@@ -100,7 +118,7 @@ function FlowRowDetails({
     (async () => {
       const db = await getDb();
       const [s, r] = await Promise.all([
-        budgetsRepo.categorySpentByMonth(db, boardId, categoryId, lastNMonths(month, 6)),
+        budgetsRepo.categorySpentByMonth(db, boardId, categoryId, lastNMonths(month, CHART_MONTHS + AVERAGE_MONTHS - 1)),
         budgetsRepo.recentCategoryTransactions(db, boardId, categoryId, month, 200),
       ]);
       if (!live) return;
@@ -112,58 +130,17 @@ function FlowRowDetails({
     };
   }, [boardId, categoryId, month, dataVersion]);
 
-  const max = series ? Math.max(1, ...series) : 1;
-  const assigned = item.assignedThisMonthCents;
-  // Typed against one saved amount; void once that amount or month changes.
-  const draftKey = `${month}:${assigned}`;
-  const [draft, setDraft] = useState<{ key: string; cents: number } | null>(null);
-  const planned = draft?.key === draftKey ? draft.cents : assigned;
-  const left = item.balanceCents + planned - assigned;
-
   return (
-    <View style={styles.details}>
-      <View style={styles.bars}>
-        {(series ?? [0, 0, 0, 0, 0, 0]).map((v, i) => (
-          <View
-            key={i}
-            style={[
-              styles.bar,
-              {
-                height: Math.max(3, (v / max) * 34),
-                backgroundColor: i === 5 ? colors.accent : colors.border,
-              },
-            ]}
-          />
-        ))}
-      </View>
-      <Text style={styles.muted}>
-        {t('flow.sixMonths', { amount: formatMoney(usualCents) })}
-      </Text>
-      <View style={styles.eq}>
-        <View style={styles.eqCol}>
-          <Text style={styles.boxLabel}>{t('flow.planned')}</Text>
-          <Text style={styles.eqValue}>{signedMoneyExact(planned)}</Text>
-        </View>
-        <Text style={styles.eqOp}>−</Text>
-        <View style={styles.eqCol}>
-          <Text style={styles.boxLabel}>{t('flow.spent')}</Text>
-          <Text style={styles.eqValue}>{signedMoneyExact(spent)}</Text>
-        </View>
-        <Text style={styles.eqOp}>=</Text>
-        <View style={[styles.eqCol, styles.eqLeft]}>
-          <Text style={styles.boxLabel}>{t('flow.left')}</Text>
-          <Text
-            style={[
-              styles.eqValue,
-              styles.eqValueLeft,
-              { color: left < 0 ? colors.negative : colors.positive },
-            ]}
-          >
-            {signedMoneyExact(left)}
-          </Text>
-        </View>
-      </View>
-      {children((cents) => setDraft({ key: draftKey, cents }))}
+    <View
+      style={styles.details}
+      onLayout={() => {
+        if (laidOut.current) return;
+        laidOut.current = true;
+        onLaidOut();
+      }}
+    >
+      <CategorySpendChart months={lastNMonths(month, CHART_MONTHS)} series={series} />
+      {children}
       {recent != null && recent.length > 0 ? (
         <Pressable style={styles.latest} onPress={onSeeAll} hitSlop={6}>
           <Text style={styles.latestLabel}>{t('flow.latest')}</Text>
@@ -222,39 +199,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   details: { paddingHorizontal: 2, paddingTop: 2, paddingBottom: 12 },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', height: 36, gap: 6 },
-  bar: { width: 14, borderRadius: 3 },
   muted: { fontSize: 11, color: colors.textMuted, marginTop: 4 },
-  eq: {
-    flexDirection: 'row',
-    marginTop: 10,
-    marginBottom: 6,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingVertical: 9,
-    paddingHorizontal: 10,
-  },
-  eqCol: { flex: 1 },
-  eqLeft: { flex: 1.25 },
-  eqOp: {
-    width: 22,
-    textAlign: 'center',
-    marginTop: 14,
-    fontSize: 18,
-    lineHeight: 22,
-    color: colors.textMuted,
-  },
-  eqValue: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: colors.text },
-  eqValueLeft: { fontSize: 18 },
-  boxLabel: {
-    fontSize: 10,
-    lineHeight: 14,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
   latest: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginBottom: 2 },
   latestLabel: { fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textMuted },
   latestCount: { fontSize: 12, fontWeight: '600', color: colors.accent },

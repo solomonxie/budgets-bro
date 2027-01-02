@@ -124,3 +124,13 @@ export function priorAverages(totals: number[], window = 12): (number | null)[] 
       : null;
   });
 }
+
+export const AVERAGE_MONTHS = 3;
+
+// Each value averaged with the ones just before it, starting from the first
+// that has a full window.
+export function trailingAverages(values: number[], window = AVERAGE_MONTHS): number[] {
+  return values.slice(window - 1).map((_, i) =>
+    Math.round(values.slice(i, i + window).reduce((s, v) => s + v, 0) / window),
+  );
+}
